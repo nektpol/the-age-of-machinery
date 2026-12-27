@@ -41,10 +41,10 @@
 - [ ] 2.15.3 — Client Action Requests: server-validated Advance and Claim requests bound to the packet sender; no client-supplied progress or target UUID. Implemented; automatic checks passed, live acceptance deferred to 2.15.6 by developer.
 - [ ] 2.15.4 — Client State Consistency: monotonic revisions, correlated action/snapshot reconciliation, connection clearing. Implemented; expanded automatic checks passed at `6dbd576`, grouped live acceptance at 2.15.6.
 - [ ] 2.15.5 — Restrained Progress Feedback: shared committed objective-completion feedback; ordinary progress stays in synced state. Implemented; Gradle and committed-progress regression passed at `6dbd576`; live acceptance pending.
-- [ ] 2.15.6 — Practical Synchronization Tests: check authorized visibility, progress updates, advance/claim, duplicate rejection and reconnect using small fixtures. Combined Windows build and all six regression suites passed (2026-12-27, `6dbd576`); live acceptance pending. Two-account testing remains a separate gate until available.
+- [ ] 2.15.6 — Practical Synchronization Tests: check authorized visibility, progress updates, advance/claim, duplicate rejection and reconnect using small fixtures. Combined Windows build and all nine regression suites passed (2026-12-27, `64f84b0`); live acceptance pending. Two-account testing remains a separate gate until available.
 
 ### 2.16 — Quest and Reward UI
-- [ ] Player-facing journal, ingredient lists, manual advancement and reward claiming — implemented candidate (Active Quest, History, Rewards); standalone projection regression passed, full Gradle/client checks pending.
-- [ ] Graduated hints — implemented candidate; server-disclosed progressive hints and full pack/schema regression passed standalone; full Gradle/live acceptance pending.
-- [ ] Active quest HUD and player-facing milestone notifications — implemented candidate; functional standalone regression passed. Actual GUI-scale, other overlay compatibility and visual polish remain.
+- [ ] Player-facing journal, ingredient lists, manual advancement and reward claiming — implemented candidate (Active Quest, History, Rewards); full Windows Gradle and projection regression passed at `64f84b0`; live checks pending.
+- [ ] Graduated hints — implemented candidate; server-disclosed progressive hints and full pack/schema regression passed; Windows Gradle passed at `64f84b0`; live acceptance pending.
+- [ ] Active quest HUD and player-facing milestone notifications — implemented candidate; functional HUD regression and full Windows Gradle passed at `64f84b0`. Actual GUI-scale, other overlay compatibility and visual polish remain.
 - [ ] Combined playable journal and synchronization acceptance — manual testing deferred by developer.
