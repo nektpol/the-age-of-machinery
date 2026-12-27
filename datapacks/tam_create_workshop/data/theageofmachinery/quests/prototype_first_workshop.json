@@ -12,7 +12,12 @@
       "trigger": {
         "type": "PICKUP_ITEM",
         "item": "minecraft:cobblestone"
-      }
+      },
+      "hints": [
+        "Look beneath the soil for ordinary stone.",
+        "Make a wooden pickaxe and use it to mine stone; the blocks drop cobblestone.",
+        "Mine stone with a pickaxe and collect 16 dropped cobblestone. Picking them up from the ground is what advances this objective."
+      ]
     },
     {
       "id": "gather_logs",
@@ -22,7 +27,12 @@
       "trigger": {
         "type": "PICKUP_ITEM",
         "item": "minecraft:oak_log"
-      }
+      },
+      "hints": [
+        "Look for an oak tree.",
+        "Break the trunk and collect the fallen oak logs, not planks.",
+        "Gather 8 oak logs from the ground. You can also drop and collect oak logs you already own."
+      ]
     }
   ],
   "rewards": {

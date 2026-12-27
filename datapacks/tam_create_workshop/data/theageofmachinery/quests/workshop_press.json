@@ -26,6 +26,11 @@
           "tag": "c:storage_blocks/iron",
           "amount": 1
         }
+      ],
+      "hints": [
+        "Force can reshape a metal workpiece.",
+        "Look up the Mechanical Press recipe and gather the materials shown in this objective.",
+        "Use the crafting table to assemble a Mechanical Press according to the installed recipe; taking the result counts."
       ]
     },
     {
@@ -46,6 +51,11 @@
           "item": "create:andesite_casing",
           "amount": 1
         }
+      ],
+      "hints": [
+        "A workpiece needs somewhere stable to sit.",
+        "Check the Depot recipe and the material checklist.",
+        "Craft the Depot in a crafting table using the installed recipe and collect the result."
       ]
     },
     {
@@ -57,7 +67,12 @@
         "type": "MACHINE_PROCESS",
         "machine": "create:mechanical_press",
         "output": "create:iron_sheet"
-      }
+      },
+      "hints": [
+        "Try applying a powered press to a metal workpiece.",
+        "Place your Mechanical Press above a Depot, with space for the workpiece, and connect rotational power.",
+        "Put an Iron Ingot on the Depot beneath your powered Press, let the cycle finish and produce an Iron Sheet."
+      ]
     },
     {
       "id": "press_gold_sheet",
@@ -68,7 +83,12 @@
         "type": "MACHINE_PROCESS",
         "machine": "create:mechanical_press",
         "output": "create:golden_sheet"
-      }
+      },
+      "hints": [
+        "The same pressing arrangement works with another metal.",
+        "Keep your owned Press powered above the Depot and use a Gold Ingot instead of iron.",
+        "Place a Gold Ingot on the Depot below the rotating Press and wait for it to produce a Golden Sheet."
+      ]
     }
   ],
   "rewards": {

@@ -18,6 +18,11 @@
           "tag": "minecraft:planks",
           "amount": 4
         }
+      ],
+      "hints": [
+        "A larger crafting grid starts with wood.",
+        "Turn a log into planks; the personal crafting grid is enough for the next step.",
+        "Fill all four slots of your 2×2 inventory crafting grid with planks and take the Crafting Table result."
       ]
     },
     {
@@ -34,6 +39,11 @@
           "item": "minecraft:cobblestone",
           "amount": 8
         }
+      ],
+      "hints": [
+        "The stone you collected can form a useful heating chamber.",
+        "Use your crafting table and eight cobblestone.",
+        "Put cobblestone in the eight outer slots of the 3×3 crafting grid, leave the center empty, and take the Furnace."
       ]
     }
   ],

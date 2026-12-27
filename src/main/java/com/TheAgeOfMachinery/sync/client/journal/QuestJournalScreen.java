@@ -40,6 +40,11 @@ public final class QuestJournalScreen extends Screen
     {
     }
 
+    private record HintControl(Button button, JournalContent.Hint row)
+    {
+    }
+
+    private final List<HintControl> hintControls = new ArrayList<>();
     private final Map<JournalContent.Tab, Button> tabs = new EnumMap<>(JournalContent.Tab.class);
     private final List<LayoutRow> layout = new ArrayList<>();
     private final List<ClaimControl> claims = new ArrayList<>();
@@ -77,6 +82,7 @@ public final class QuestJournalScreen extends Screen
 
         tabs.clear();
         claims.clear();
+        hintControls.clear();
 
         int tabWidth = Math.max(1, (panelWidth - 28) / 3);
         addTab(JournalContent.Tab.ACTIVE, "Active quest", contentX, tabWidth);
@@ -158,7 +164,7 @@ public final class QuestJournalScreen extends Screen
 
         for (JournalContent.Row row : rows)
         {
-            int reserve = row instanceof JournalContent.Reward ? 74 : row instanceof JournalContent.Ingredient ? 10 : 0;
+            int reserve = row instanceof JournalContent.Hint ? 104 : row instanceof JournalContent.Reward ? 74 : row instanceof JournalContent.Ingredient ? 10 : 0;
             int textWidth = Math.max(1, contentRight - contentX - reserve);
             List<FormattedCharSequence> lines = font.split(label(rowText(row)), textWidth);
             int textHeight = Math.max(1, lines.size()) * lineSpacing();
@@ -167,6 +173,7 @@ public final class QuestJournalScreen extends Screen
                 case JournalContent.Heading ignored -> textHeight + 9;
                 case JournalContent.Objective ignored -> textHeight + 21;
                 case JournalContent.Reward ignored -> Math.max(22, textHeight + 4);
+                case JournalContent.Hint ignored -> Math.max(22, textHeight + 4);
                 case JournalContent.Ingredient ignored -> textHeight + 3;
                 case JournalContent.Paragraph ignored -> textHeight + 6;
             };
@@ -177,7 +184,7 @@ public final class QuestJournalScreen extends Screen
 
         contentHeight = offset;
         scroll = Math.max(0, Math.min(scroll, maxScroll()));
-        rebuildClaims();
+        rebuildRowControls();
     }
 
     private int lineSpacing()
@@ -193,6 +200,7 @@ public final class QuestJournalScreen extends Screen
             case JournalContent.Paragraph paragraph -> paragraph.text();
             case JournalContent.Objective entry -> (entry.objective().optional() ? "Optional: " : "") + entry.objective().description();
             case JournalContent.Ingredient entry -> "Requires: " + entry.ingredient().amount() + " x " + (entry.ingredient().tag() ? "Any #" + entry.ingredient().resourceId() : itemName(entry.ingredient().resourceId()));
+            case JournalContent.Hint hint -> "Hint " + hint.level() + " of 3";
             case JournalContent.Reward entry -> entry.reward().amount() + (entry.reward().kind() == PlayerCampaignView.RewardKind.EXPERIENCE ? " XP" : " x " + itemName(entry.reward().itemId().orElseThrow()));
         };
     }
@@ -217,7 +225,7 @@ public final class QuestJournalScreen extends Screen
         if (next == scroll) return false;
 
         scroll = next;
-        rebuildClaims();
+        rebuildRowControls();
         return true;
     }
 
@@ -241,7 +249,7 @@ public final class QuestJournalScreen extends Screen
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
-    private void rebuildClaims()
+    private void rebuildRowControls()
     {
         for (ClaimControl control : claims)
         {
@@ -250,6 +258,32 @@ public final class QuestJournalScreen extends Screen
         }
 
         claims.clear();
+
+        for (HintControl control : hintControls)
+        {
+            if (getFocused() == control.button()) setFocused(null);
+            removeWidget(control.button());
+        }
+
+        hintControls.clear();
+
+        if (tab == JournalContent.Tab.ACTIVE)
+        {
+            for (LayoutRow entry : layout)
+            {
+                if (!(entry.row() instanceof JournalContent.Hint hint)) continue;
+                int y = contentY + entry.offset() - scroll;
+                if (y < contentY || y + 20 > contentBottom) continue;
+                String name = switch (hint.level())
+                {
+                    case 1 -> "Show hint";
+                    case 2 -> "More detail";
+                    default -> "Show solution";
+                };
+                Button button = addRenderableWidget(Button.builder(label(name), clicked -> revealHint(hint)).bounds(contentRight - 96, y, 96, 20).build());
+                hintControls.add(new HintControl(button, hint));
+            }
+        }
 
         if (tab == JournalContent.Tab.REWARDS)
         {
@@ -282,6 +316,11 @@ public final class QuestJournalScreen extends Screen
             advance.active = advance.visible && ready && displayed != null && displayed.view().activeQuest().map(PlayerCampaignView.ActiveQuest::canAdvance).orElse(false);
         }
 
+        for (HintControl control : hintControls)
+        {
+            control.button().active = ready && displayed != null && JournalContent.canRevealHint(displayed.view(), control.row());
+        }
+
         for (ClaimControl control : claims)
         {
             var row = control.row();
@@ -307,9 +346,22 @@ public final class QuestJournalScreen extends Screen
         send(current, CampaignActionPayload.Action.CLAIM, row.questId(), row.reward().id());
     }
 
+    private void revealHint(JournalContent.Hint hint)
+    {
+        var current = displayed;
+        if (current == null || !JournalContent.canRevealHint(current.view(), hint)) return;
+
+        reportSend(ClientCampaignActions.revealHint(current, hint.questId(), hint.objectiveId(), hint.level()));
+    }
+
     private void send(PlayerCampaignPayload current, CampaignActionPayload.Action action, String questId, String rewardId)
     {
-        localMessage = switch (ClientCampaignActions.send(current, action, questId, rewardId))
+        reportSend(ClientCampaignActions.send(current, action, questId, rewardId));
+    }
+
+    private void reportSend(ClientCampaignActions.SendResult result)
+    {
+        localMessage = switch (result)
         {
             case SENT -> "";
             case NOT_READY -> "Wait for the server to finish the current update.";
@@ -405,7 +457,7 @@ public final class QuestJournalScreen extends Screen
             case DISCONNECTED -> "Disconnected.";
             case WAITING_FOR_SNAPSHOT -> "Waiting for campaign data...";
             case WAITING_FOR_RESULT -> "Waiting for server response...";
-            case WAITING_FOR_REVISION -> "Refreshing campaign progress...";
+            case WAITING_FOR_REVISION -> "Refreshing campaign data...";
             case RECONNECT_REQUIRED -> "Reconnect to refresh your campaign.";
             case READY -> ClientCampaignState.lastResult().map(CampaignActionResult::status).map(QuestJournalScreen::resultText).orElse(tab == JournalContent.Tab.ACTIVE ? "Advance when mandatory objectives are complete." : "");
         };
@@ -416,6 +468,7 @@ public final class QuestJournalScreen extends Screen
         return switch (status)
         {
             case SUCCESS -> "Action completed.";
+            case HINT_REVEALED -> "Hint revealed.";
             case STALE_STATE -> "State refreshed; try again.";
             case WRONG_SESSION -> "Reconnect to refresh your campaign.";
             case NO_ACTIVE_QUEST -> "No active quest.";

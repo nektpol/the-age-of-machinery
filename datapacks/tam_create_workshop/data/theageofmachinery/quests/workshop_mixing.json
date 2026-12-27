@@ -22,6 +22,11 @@
           "tag": "c:plates/iron",
           "amount": 5
         }
+      ],
+      "hints": [
+        "A rotating mixing head needs a metal framework.",
+        "Look up the Whisk recipe; the checklist gives the amounts of alloy and sheets.",
+        "Craft a Whisk using two Andesite Alloy and five Iron Sheets in the layout shown by the recipe viewer."
       ]
     },
     {
@@ -46,6 +51,11 @@
           "item": "create:whisk",
           "amount": 1
         }
+      ],
+      "hints": [
+        "Some materials need to be combined instead of pressed.",
+        "Use the Mechanical Mixer recipe and the authored checklist, including its mixing head.",
+        "Craft a Mechanical Mixer in the crafting table according to the installed recipe and take the result."
       ]
     },
     {
@@ -62,6 +72,11 @@
           "item": "create:andesite_alloy",
           "amount": 5
         }
+      ],
+      "hints": [
+        "Mixing needs a container underneath.",
+        "Look up the Basin recipe; it uses Andesite Alloy.",
+        "Craft a Basin from five Andesite Alloy arranged in the pattern shown by the installed recipe."
       ]
     },
     {
@@ -73,7 +88,12 @@
         "type": "MACHINE_PROCESS",
         "machine": "create:mechanical_mixer",
         "output": "create:andesite_alloy"
-      }
+      },
+      "hints": [
+        "Some recipes combine stone and a little metal.",
+        "Place your Mixer above a Basin, attach rotational power, and check its required operating speed.",
+        "Put one Andesite and one Iron Nugget into the Basin beneath your rotating Mixer. Wait for the recipe to produce Andesite Alloy."
+      ]
     },
     {
       "id": "mix_dough",
@@ -84,7 +104,12 @@
         "type": "MACHINE_PROCESS",
         "machine": "create:mechanical_mixer",
         "output": "create:dough"
-      }
+      },
+      "hints": [
+        "Flour becomes useful when combined with liquid.",
+        "Use your powered Mixer and put Wheat Flour and water in the Basin.",
+        "Supply one Wheat Flour and 1000 mB of water, run the Mixer and let the Dough recipe finish."
+      ]
     }
   ],
   "rewards": {

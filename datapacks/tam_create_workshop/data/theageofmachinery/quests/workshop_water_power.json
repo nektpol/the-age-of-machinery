@@ -22,6 +22,11 @@
           "item": "create:shaft",
           "amount": 1
         }
+      ],
+      "hints": [
+        "Water can provide rotational power without a fuel supply.",
+        "Use the material checklist and look up the Water Wheel crafting recipe.",
+        "Craft the Water Wheel with eight planks surrounding a shaft in the crafting table."
       ]
     },
     {
@@ -33,7 +38,12 @@
         "type": "KINETIC_ACTIVE",
         "machine": "create:water_wheel",
         "minSpeed": 8
-      }
+      },
+      "hints": [
+        "A water wheel needs flowing water, not just placement.",
+        "Place the wheel yourself and arrange flowing water against its paddles. Use Create's Ponder to inspect its orientation.",
+        "Build a channel with flowing water against the paddles so the wheel rotates at 8 RPM or more; verify that it is not overstressed."
+      ]
     },
     {
       "id": "craft_shafts",
@@ -49,6 +59,11 @@
           "item": "create:andesite_alloy",
           "amount": 2
         }
+      ],
+      "hints": [
+        "Rotational power needs a way to travel.",
+        "Look up the Shaft recipe using Andesite Alloy.",
+        "Craft the batch of eight Shafts from two Andesite Alloy, following the recipe shown in the installed pack."
       ]
     },
     {
@@ -69,6 +84,11 @@
           "tag": "minecraft:planks",
           "amount": 1
         }
+      ],
+      "hints": [
+        "A gear can redirect rotational power between connections.",
+        "Use the Cogwheel recipe and the ingredient checklist.",
+        "Arrange the checklist materials according to the Cogwheel recipe in the recipe viewer and take the crafted result."
       ]
     }
   ],

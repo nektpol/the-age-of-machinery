@@ -113,6 +113,14 @@ public final class CampaignViewCodec
                 buffer.writeBoolean(ingredient.tag());
                 buffer.writeVarInt(ingredient.amount());
             });
+            buffer.writeVarInt(objective.hintCount());
+            buffer.writeVarInt(objective.revealedHints().size());
+
+            for (String hint : objective.revealedHints())
+            {
+                buffer.writeUtf(Objects.requireNonNull(hint), 512);
+                budget();
+            }
         }
 
         private void group(PlayerCampaignView.RewardGroup group)
@@ -182,7 +190,23 @@ public final class CampaignViewCodec
 
         private PlayerCampaignView.Objective objective()
         {
-            return new PlayerCampaignView.Objective(text(), text(), buffer.readVarInt(), buffer.readVarInt(), buffer.readBoolean(), list(() -> new PlayerCampaignView.Ingredient(text(), buffer.readBoolean(), buffer.readVarInt())));
+            String id = text();
+            String description = text();
+            int amount = buffer.readVarInt();
+            int required = buffer.readVarInt();
+            boolean optional = buffer.readBoolean();
+            List<PlayerCampaignView.Ingredient> ingredients = list(() -> new PlayerCampaignView.Ingredient(text(), buffer.readBoolean(), buffer.readVarInt()));
+            int hintCount = buffer.readVarInt();
+            int revealedCount = buffer.readVarInt();
+            if ((hintCount != 0 && hintCount != 3) || revealedCount < 0 || revealedCount > hintCount) throw new IllegalArgumentException("Invalid hint disclosure count.");
+            List<String> hints = new ArrayList<>(revealedCount);
+
+            for (int i = 0; i < revealedCount; i++)
+            {
+                hints.add(buffer.readUtf(512));
+            }
+
+            return new PlayerCampaignView.Objective(id, description, amount, required, optional, ingredients, hintCount, hints);
         }
 
         private PlayerCampaignView.RewardGroup group()

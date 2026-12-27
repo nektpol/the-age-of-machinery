@@ -38,10 +38,11 @@ public record PlayerCampaignView(UUID sessionId, long playerRevision, boolean in
             requireText(title);
             requireText(description);
             objectives = List.copyOf(objectives);
+            if (objectives.stream().anyMatch(objective -> objective.hintCount() != 0)) throw new IllegalArgumentException("Historical objectives cannot disclose hints.");
         }
     }
 
-    public record Objective(String id, String description, int currentAmount, int requiredAmount, boolean optional, List<Ingredient> ingredients)
+    public record Objective(String id, String description, int currentAmount, int requiredAmount, boolean optional, List<Ingredient> ingredients, int hintCount, List<String> revealedHints)
     {
         public Objective
         {
@@ -49,6 +50,19 @@ public record PlayerCampaignView(UUID sessionId, long playerRevision, boolean in
             requireText(description);
             if (requiredAmount <= 0 || currentAmount < 0 || currentAmount > requiredAmount) throw new IllegalArgumentException("Objective amounts are outside their supported range.");
             ingredients = List.copyOf(ingredients);
+            revealedHints = List.copyOf(revealedHints);
+            if ((hintCount != 0 && hintCount != 3) || revealedHints.size() > hintCount || (currentAmount == requiredAmount && hintCount != 0)) throw new IllegalArgumentException("Invalid hint disclosure.");
+
+            for (String hint : revealedHints)
+            {
+                requireText(hint);
+                if (hint.length() > 512) throw new IllegalArgumentException("Hint exceeds the text limit.");
+            }
+        }
+
+        public Objective(String id, String description, int currentAmount, int requiredAmount, boolean optional, List<Ingredient> ingredients)
+        {
+            this(id, description, currentAmount, requiredAmount, optional, ingredients, 0, List.of());
         }
 
         public boolean complete()

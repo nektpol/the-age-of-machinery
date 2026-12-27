@@ -31,6 +31,11 @@ final class PlayerCampaignViewFactory
 
     static PlayerCampaignView create(UUID sessionId, UUID playerId, long revision, CampaignDefinition campaign, Optional<PlayerQuestProgress> quests, Optional<PlayerRewardInventory> inventory)
     {
+        return create(sessionId, playerId, revision, campaign, quests, inventory, null);
+    }
+
+    static PlayerCampaignView create(UUID sessionId, UUID playerId, long revision, CampaignDefinition campaign, Optional<PlayerQuestProgress> quests, Optional<PlayerRewardInventory> inventory, CampaignHintDisclosure disclosure)
+    {
         Objects.requireNonNull(playerId, "Player ID cannot be null.");
         Objects.requireNonNull(campaign, "Campaign cannot be null.");
         Objects.requireNonNull(quests, "Quest state optional cannot be null.");
@@ -59,7 +64,7 @@ final class PlayerCampaignViewFactory
 
             if (definition == null) throw new IllegalStateException("Active quest definition is unavailable.");
 
-            active = Optional.of(new PlayerCampaignView.ActiveQuest(definition.id(), definition.title(), definition.description(), objectives(definition, progress), progress.canAdvance(definition)));
+            active = Optional.of(new PlayerCampaignView.ActiveQuest(definition.id(), definition.title(), definition.description(), objectives(definition, progress, true, disclosure), progress.canAdvance(definition)));
         }
 
         List<PlayerCampaignView.CompletedQuest> history = new ArrayList<>();
@@ -71,7 +76,7 @@ final class PlayerCampaignViewFactory
             if (!player.hasCompletedQuest(definition.id())) continue;
 
             QuestProgress progress = player.getQuestProgress(definition.id()).orElseThrow();
-            history.add(new PlayerCampaignView.CompletedQuest(definition.id(), definition.title(), definition.description(), objectives(definition, progress)));
+            history.add(new PlayerCampaignView.CompletedQuest(definition.id(), definition.title(), definition.description(), objectives(definition, progress, false, null)));
             included.add(definition.id());
         }
 
@@ -119,7 +124,7 @@ final class PlayerCampaignViewFactory
         return new PlayerCampaignView(sessionId, revision, true, complete, active, history, rewards);
     }
 
-    private static List<PlayerCampaignView.Objective> objectives(QuestDefinition definition, QuestProgress progress)
+    private static List<PlayerCampaignView.Objective> objectives(QuestDefinition definition, QuestProgress progress, boolean active, CampaignHintDisclosure disclosure)
     {
         List<PlayerCampaignView.Objective> result = new ArrayList<>();
 
@@ -132,7 +137,10 @@ final class PlayerCampaignViewFactory
                 ingredients.add(new PlayerCampaignView.Ingredient(ingredient.resourceId(), ingredient.tag(), ingredient.amount()));
             }
 
-            result.add(new PlayerCampaignView.Objective(objective.id(), objective.description(), progress.getObjectiveProgress(objective.id()), objective.requiredAmount(), objective.optional(), ingredients));
+            int amount = progress.getObjectiveProgress(objective.id());
+            int hintCount = active && amount < objective.requiredAmount() ? objective.hints().size() : 0;
+            int revealed = hintCount == 0 || disclosure == null ? 0 : Math.min(hintCount, disclosure.count(definition.id(), objective.id()));
+            result.add(new PlayerCampaignView.Objective(objective.id(), objective.description(), amount, objective.requiredAmount(), objective.optional(), ingredients, hintCount, objective.hints().subList(0, revealed)));
         }
 
         return result;

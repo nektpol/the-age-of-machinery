@@ -45,6 +45,7 @@ for quest_id in manifest["quests"]:
     quest = json.loads((SOURCE / f"data/theageofmachinery/quests/{name}.json").read_text())
     validator.validate(quest)
     assert quest["id"] == quest_id
+    assert all(len(objective["hints"]) == 3 for objective in quest["objectives"])
     assert any(not objective["optional"] for objective in quest["objectives"])
     objective_ids = {objective["id"] for objective in quest["objectives"]}
     assert len(objective_ids) == len(quest["objectives"])
@@ -91,7 +92,17 @@ negative = deepcopy(definitions[0])
 del negative["objectives"][0]["ingredients"]
 assert list(validator.iter_errors(negative)), "Missing crafting checklist was accepted"
 
-with ZipFile(ROOT / "docs/datapacks/The_Age_of_Machinery_2.14.6_Create_Workshop.zip") as archive:
+for bad_hints in (None, [], ["one", "two"], ["one", " ", "three"], ["one", 3, "three"], ["one", "two", "x" * 513]):
+    negative = deepcopy(definitions[0])
+    negative["objectives"][0]["hints"] = bad_hints
+    assert not validator.is_valid(negative), "Invalid hints accepted"
+
+legacy = deepcopy(definitions[0])
+for objective in legacy["objectives"]:
+    del objective["hints"]
+validator.validate(legacy)
+
+with ZipFile(ROOT / "docs/datapacks/The_Age_of_Machinery_2.16_Create_Workshop_Hints.zip") as archive:
     assert archive.testzip() is None
     assert json.loads(archive.read("authoring/quest.schema.json")) == schema
     assert "TEST_GUIDE.md" in archive.namelist()

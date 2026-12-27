@@ -84,6 +84,11 @@ public final class CampaignActionHandler
             };
         }
 
+        if (request.action() == CampaignActionPayload.Action.REVEAL_HINT)
+        {
+            return runtime.revealHint(player, request.questId(), request.objectiveId(), request.hintLevel()) ? CampaignActionResult.Status.HINT_REVEALED : CampaignActionResult.Status.INVALID_REQUEST;
+        }
+
         return switch (runtime.claimReward(player, request.questId(), request.rewardId()))
         {
             case SUCCESS -> CampaignActionResult.Status.SUCCESS;
@@ -99,6 +104,7 @@ public final class CampaignActionHandler
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Map<UUID, ConnectionLedger> players = LEDGERS.get(player.getServer());
         if (players != null) players.remove(player.getUUID());
+        CampaignRuntime.findIfStarted(Objects.requireNonNull(player.getServer())).ifPresent(runtime -> runtime.forgetHints(player));
     }
 
     public static void onServerStopped(ServerStoppedEvent event)

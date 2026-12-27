@@ -27,7 +27,7 @@ public final class PlayerCampaignViewRegression
     {
         UUID session = UUID.randomUUID();
         UUID playerId = UUID.randomUUID();
-        QuestObjective craft = new QuestObjective("craft", "Craft a table", 1, false, ObjectiveTrigger.craftItem("minecraft:crafting_table"), List.of(QuestIngredient.tag("minecraft:planks", 4)));
+        QuestObjective craft = new QuestObjective("craft", "Craft a table", 1, false, ObjectiveTrigger.craftItem("minecraft:crafting_table"), List.of(QuestIngredient.tag("minecraft:planks", 4)), List.of("Clue one", "HINT_TWO_SECRET", "HINT_THREE_SECRET"));
         QuestObjective bonus = new QuestObjective("bonus", "Gather extra stone", 2, true, ObjectiveTrigger.pickupItem("minecraft:cobblestone"));
         QuestDefinition first = new QuestDefinition("test:first", "First workshop", "Only this quest is initially visible", List.of(craft, bonus));
         QuestDefinition second = new QuestDefinition("test:second_secret", "SECOND_TITLE_SECRET", "SECOND_DESCRIPTION_SECRET", List.of(new QuestObjective("second_objective_secret", "SECOND_OBJECTIVE_SECRET", 1, false)));
@@ -49,6 +49,14 @@ public final class PlayerCampaignViewRegression
         require(initial.history().isEmpty() && initial.rewards().isEmpty(), "Initial view exposed history or rewards.");
         require(!initial.toString().contains("SECRET") && !initial.toString().contains("test:second") && !initial.toString().contains("test:third"), "Future quest or unearned reward leaked.");
 
+        var disclosure = new CampaignHintDisclosure();
+        require(initial.activeQuest().orElseThrow().objectives().getFirst().hintCount() == 3, "Hint availability lost.");
+        require(disclosure.reveal(initial, first.id(), craft.id(), 1), "Authorized clue request failed.");
+        var hinted = PlayerCampaignViewFactory.create(session, playerId, 7, campaign, Optional.of(player), Optional.of(inventory), disclosure);
+        require(hinted.activeQuest().orElseThrow().objectives().getFirst().revealedHints().equals(List.of("Clue one")), "Projection leaked or discarded authored hints.");
+        require(!hinted.toString().contains("SECRET"), "Unrevealed content leaked after hint request.");
+        require(!view(session, playerId, campaign, player, inventory).toString().contains("Clue one"), "Disclosure leaked into another projection.");
+
         CampaignDefinition changedSecrets = new CampaignDefinition(List.of(new QuestRewardDefinition(first, List.of(new ExperienceReward("CHANGED_REWARD_SECRET", 12345)), Map.of()), thirdRewards));
         require(initial.equals(view(session, playerId, changedSecrets, player, inventory)), "Changing hidden definitions changed the visible active view.");
 
@@ -68,6 +76,8 @@ public final class PlayerCampaignViewRegression
         player.activateQuest(second);
         PlayerRewardInventory earned = PlayerRewardInventory.restore(playerId, Map.of(first.id(), List.of(new RewardEntry(first.id(), new ExperienceReward("earned_xp", 25), RewardClaimState.CLAIMED), new RewardEntry(first.id(), new ItemReward("earned_iron", "minecraft:iron_ingot", 2), RewardClaimState.AVAILABLE))));
         PlayerCampaignView advanced = view(session, playerId, campaign, player, earned);
+        var hintedHistory = PlayerCampaignViewFactory.create(session, playerId, 7, campaign, Optional.of(player), Optional.of(earned), disclosure);
+        require(!hintedHistory.toString().contains("Clue one") && hintedHistory.history().getFirst().objectives().getFirst().hintCount() == 0, "Historical hint text leaked.");
         require(advanced.history().size() == 1 && advanced.history().getFirst().id().equals(first.id()), "Completed history was lost.");
         require(advanced.activeQuest().orElseThrow().id().equals(second.id()), "New active quest missing.");
         require(advanced.rewards().size() == 1 && advanced.rewards().getFirst().entries().size() == 2, "Earned rewards were lost.");

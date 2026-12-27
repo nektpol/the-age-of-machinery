@@ -29,6 +29,11 @@ public final class CampaignActionRegression
         var advance = new CampaignActionPayload(requestId, session, 4, CampaignActionPayload.Action.ADVANCE, active.id(), "");
         var claim = new CampaignActionPayload(UUID.randomUUID(), session, 4, CampaignActionPayload.Action.CLAIM, "test:completed", "main_xp");
 
+        var hint = new CampaignActionPayload(UUID.randomUUID(), session, 4, CampaignActionPayload.Action.REVEAL_HINT, active.id(), "", "main", 1);
+        require(CampaignActionPolicy.rejection(view, hint).isEmpty(), "Fresh hint request rejected.");
+        var futureHint = new CampaignActionPayload(UUID.randomUUID(), session, 4, CampaignActionPayload.Action.REVEAL_HINT, "test:future", "", "main", 1);
+        require(CampaignActionPolicy.rejection(view, futureHint).orElseThrow() == CampaignActionResult.Status.STALE_STATE, "Future quest hint accepted.");
+
         FriendlyByteBuf buffer = new FriendlyByteBuf(Objects.requireNonNull(Unpooled.buffer()));
         try
         {
@@ -37,6 +42,10 @@ public final class CampaignActionRegression
             buffer.clear();
             CampaignActionPayload.CODEC.encode(buffer, claim);
             require(claim.equals(CampaignActionPayload.CODEC.decode(buffer)), "Claim request changed during serialization.");
+
+            buffer.clear();
+            CampaignActionPayload.CODEC.encode(buffer, hint);
+            require(hint.equals(CampaignActionPayload.CODEC.decode(buffer)), "Hint request changed during serialization.");
 
             for (CampaignActionResult.Status status : CampaignActionResult.Status.values())
             {
@@ -57,7 +66,7 @@ public final class CampaignActionRegression
         }
 
         var fields = Arrays.stream(CampaignActionPayload.class.getRecordComponents()).map(component -> component.getName()).collect(Collectors.toSet());
-        require(fields.equals(java.util.Set.of("requestId", "sessionId", "expectedRevision", "action", "questId", "rewardId")), "Action wire format unexpectedly contains authority fields.");
+        require(fields.equals(java.util.Set.of("requestId", "sessionId", "expectedRevision", "action", "questId", "rewardId", "objectiveId", "hintLevel")), "Action wire format unexpectedly contains authority fields.");
         require(CampaignActionPolicy.rejection(view, advance).isEmpty(), "Fresh request was rejected by freshness checks.");
         var wrongSession = new CampaignActionPayload(UUID.randomUUID(), UUID.randomUUID(), 4, CampaignActionPayload.Action.ADVANCE, active.id(), "");
         require(CampaignActionPolicy.rejection(view, wrongSession).orElseThrow() == CampaignActionResult.Status.WRONG_SESSION, "Old server session was accepted.");
@@ -110,7 +119,29 @@ public final class CampaignActionRegression
 
         verifyClientConsistency(view);
 
+        verifyHintReconciliation(session);
         System.out.println("PASS: action/result codecs, authority-free requests, freshness/replay/rate guards, connection-bound correlation, monotonic revisions and action/snapshot reconciliation.");
+    }
+
+    private static void verifyHintReconciliation(UUID session)
+    {
+        Object token = new Object();
+        ClientCampaignState.connected(token);
+        var objective = new PlayerCampaignView.Objective("main", "Main", 0, 1, false, List.of(), 3, List.of());
+        var active = new PlayerCampaignView.ActiveQuest("test:hint", "Hint test", "Description", List.of(objective), false);
+        var view = new PlayerCampaignView(session, 4, true, false, Optional.of(active), List.of(), List.of());
+        require(ClientCampaignState.receive(token, new PlayerCampaignPayload(1, view)), "Initial hint view rejected.");
+        UUID request = UUID.randomUUID();
+        require(ClientCampaignState.registerHintRequest(request, active.id(), objective.id(), 1), "Hint request registration failed.");
+        require(ClientCampaignState.receiveResult(token, new CampaignActionResult(request, CampaignActionResult.Status.HINT_REVEALED, 4)), "Hint result not accepted.");
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.WAITING_FOR_REVISION, "Hint acknowledgement unlocked before disclosure snapshot.");
+        require(ClientCampaignState.receive(token, new PlayerCampaignPayload(2, view)), "Same-revision initial view rejected.");
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.WAITING_FOR_REVISION, "Unrelated refresh released hint request.");
+        var revealed = new PlayerCampaignView.Objective("main", "Main", 0, 1, false, List.of(), 3, List.of("Nudge"));
+        var hinted = new PlayerCampaignView(session, 4, true, false, Optional.of(new PlayerCampaignView.ActiveQuest(active.id(), "Hint test", "Description", List.of(revealed), false)), List.of(), List.of());
+        require(ClientCampaignState.receive(token, new PlayerCampaignPayload(3, hinted)), "Disclosure snapshot rejected.");
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.READY, "Matching hint snapshot did not release actions.");
+        ClientCampaignState.disconnected(token);
     }
 
     private static void verifyClientConsistency(PlayerCampaignView view)

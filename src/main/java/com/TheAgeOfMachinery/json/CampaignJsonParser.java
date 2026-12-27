@@ -129,7 +129,7 @@ public final class CampaignJsonParser
     private static QuestObjective parseObjective(JsonElement element, ResourceLocation sourceId, String path)
     {
         JsonObject json = object(element, sourceId, path);
-        keys(json, sourceId, path, Set.of("id", "description", "requiredAmount", "optional", "trigger", "ingredients"));
+        keys(json, sourceId, path, Set.of("id", "description", "requiredAmount", "optional", "trigger", "ingredients", "hints"));
 
         String id = localId(string(json, "id", sourceId, path + ".id"), sourceId, path + ".id");
         String description = string(json, "description", sourceId, path + ".description");
@@ -157,9 +157,25 @@ public final class CampaignJsonParser
             throw error(sourceId, path + ".ingredients", "Only crafting and kinetic activation objectives can specify ingredients in format v1.");
         }
 
+        List<String> hints = new ArrayList<>();
+
+        if (json.has("hints"))
+        {
+            JsonArray list = array(required(json, "hints", sourceId, path + ".hints"), sourceId, path + ".hints");
+            if (list.size() != 3) throw error(sourceId, path + ".hints", "Expected exactly three ordered hints.");
+
+            for (int i = 0; i < list.size(); i++)
+            {
+                String hintPath = path + ".hints[" + i + "]";
+                String hint = text(list.get(i), sourceId, hintPath);
+                if (hint.isBlank() || hint.length() > 512) throw error(sourceId, hintPath, "Hint text must contain 1–512 characters.");
+                hints.add(hint);
+            }
+        }
+
         try
         {
-            return new QuestObjective(id, description, requiredAmount, optional, trigger, ingredients);
+            return new QuestObjective(id, description, requiredAmount, optional, trigger, ingredients, hints);
         }
         catch (IllegalArgumentException exception)
         {

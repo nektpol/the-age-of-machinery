@@ -23,6 +23,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.TheAgeOfMachinery.json.CampaignDataPackLoader;
 import com.TheAgeOfMachinery.json.CampaignReloadCompatibility;
 
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,7 @@ public final class CampaignRuntime
     private CampaignAdvancementService advancementService;
     private final RewardManager rewardManager;
     private CampaignDefinition campaign;
+    private final Map<UUID, CampaignHintDisclosure> hints = new HashMap<>();
     private String lastReloadStatus = "No successful data-pack reload handled yet.";
 
     private CampaignRuntime(MinecraftServer server)
@@ -155,7 +157,11 @@ public final class CampaignRuntime
         UUID playerId = validateOnlinePlayer(player);
 
         CampaignAdvancementResult result = advancementService.advanceQuest(playerId);
-        if (result == CampaignAdvancementResult.NEXT_QUEST_STARTED || result == CampaignAdvancementResult.CAMPAIGN_COMPLETED) CampaignSyncService.queue(player);
+        if (result == CampaignAdvancementResult.NEXT_QUEST_STARTED || result == CampaignAdvancementResult.CAMPAIGN_COMPLETED)
+        {
+            hints.remove(playerId);
+            CampaignSyncService.queue(player);
+        }
         return result;
     }
 
@@ -193,7 +199,25 @@ public final class CampaignRuntime
         if (result.isEmpty()) return PlayerCampaignViewFactory.create(sessionId, playerId, 0, campaign, Optional.empty(), Optional.empty());
 
         CampaignSavedData.PlayerSnapshot snapshot = result.get();
-        return PlayerCampaignViewFactory.create(sessionId, playerId, snapshot.revision(), campaign, Optional.ofNullable(snapshot.quests()), Optional.ofNullable(snapshot.rewards()));
+        return PlayerCampaignViewFactory.create(sessionId, playerId, snapshot.revision(), campaign, Optional.ofNullable(snapshot.quests()), Optional.ofNullable(snapshot.rewards()), hints.get(playerId));
+    }
+
+    public boolean revealHint(ServerPlayer player, String questId, String objectiveId, int level)
+    {
+        UUID playerId = validateOnlinePlayer(player);
+        PlayerCampaignView view = getPlayerView(player);
+        CampaignHintDisclosure disclosure = hints.get(playerId);
+        if (disclosure == null) disclosure = new CampaignHintDisclosure();
+        if (!disclosure.reveal(view, questId, objectiveId, level)) return false;
+
+        hints.put(playerId, disclosure);
+        CampaignSyncService.queue(player);
+        return true;
+    }
+
+    public void forgetHints(ServerPlayer player)
+    {
+        hints.remove(validatePlayer(player));
     }
 
     public RewardClaimResult claimReward(ServerPlayer player, String questId, String rewardId)

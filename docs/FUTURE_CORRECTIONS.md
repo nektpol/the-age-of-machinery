@@ -1,5 +1,7 @@
 # The Age of Machinery — Future Corrections & Implementation Guide
 
+> **2.16 progressive hints implementation candidate — 27 December 2026:** active incomplete objectives may author three ordered hints; the server reveals only the requested next tier, through the existing sender/session/revision/rate/replay action path. Hints are free, session-scoped, do not advance progression, and reset on logout/advancement. Unrevealed tiers and historical/future hints are omitted from ordinary snapshots. All 27 provisional objectives have hints. Protocol version is now 3; both sides must update. Standalone disclosure/journal regressions and complete pack/schema validation passed; full Gradle and live acceptance remain pending. [Combined acceptance](tests/2.16-hints.md).
+
 > **2.16 Quest Journal implementation candidate — 27 December 2026:** implemented Active Quest, History and Rewards tabs using only the authorized client snapshot; remappable **J** key, `/tamclient journal`, live objective quantities, authored ingredient requirements, manual Advance and earned-only Claim controls. Shared action requests retain server authority and existing session/revision checks. The standalone journal projection regression passed on Java 21; full Gradle build and in-game UI validation are pending. The developer requested postponing manual tests, including 2.15.6, until a larger playable checkpoint. See [combined journal acceptance](tests/2.16-journal.md). The last developer-confirmed full build remains `6dbd576`.
 
 > **2.15.5 implementation candidate — 27 December 2026:** removed per-item progress chat; all runtime objective sources now announce only a committed incomplete-to-complete transition, while progress continues to synchronize normally. Developer-confirmed Windows Gradle build at `6dbd576` passed on 27 December 2026, including all six regression suites; combined live checks remain pending. The 2.15.6 acceptance guide is [ready](tests/2.15.6-sync-acceptance.md); preserve the prior successful build evidence without claiming subsequent candidates are fully validated.
@@ -241,11 +243,11 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 
 ### D-006 — Progressive hints without spoilers
 
-**Status:** `[ ]` **P1**
+**Status:** `[~]` **P1** — implemented candidate; live acceptance pending.
 
-**Current evidence:** Three progressive hint levels are a confirmed product requirement; no hint system is implemented.
+**Current evidence:** Optional three-tier objective hints parsed and authored; server discloses only revealed prefix. Active quest, objective, order, freshness and sender validated; separate per-player session state, no reward/progress mutation.
 
-**Remaining / acceptance:** Add per-objective permitted hint tiers and server-controlled disclosure. Avoid future quest or reward leaks and use recipe/Ponder guidance only when permitted.
+**Remaining / acceptance:** Combined in-game check; two-account verification, final campaign-specific hint review, localization and any future persistence policy. Ponder/recipe viewer references are text guidance, not external links. Bundled JSON in the client JAR can be inspected (P-007); confidentiality of secret authored content requires server-only packs.
 
 ---
 

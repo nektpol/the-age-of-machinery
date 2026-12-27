@@ -13,7 +13,7 @@ import java.util.Objects;
 
 /**
  * Format-v1 live reload policy: only quest titles/descriptions and objective
- * descriptions may change. Everything affecting progression or entitlements
+ * descriptions and hint text may change. Everything affecting progression or entitlements
  * remains identical until explicit save migrations are implemented.
  */
 public final class CampaignReloadCompatibility
@@ -50,6 +50,7 @@ public final class CampaignReloadCompatibility
                 if (oldObjective.optional() != newObjective.optional()) reject(location, "Mandatory/optional flag changed");
                 if (!oldObjective.trigger().equals(newObjective.trigger())) reject(location, "Gameplay trigger changed");
                 if (!oldObjective.ingredients().equals(newObjective.ingredients())) reject(location, "Ingredient checklist changed");
+                if (oldObjective.hints().size() != newObjective.hints().size()) reject(location, "Hint availability changed");
             }
 
             requireSameRewards(questId + "/rewards.main", oldDefinition.mainRewards(), newDefinition.mainRewards());

@@ -17,7 +17,23 @@ public final class ClientCampaignState
         RECONNECT_REQUIRED
     }
 
-    private record PendingAction(UUID requestId, long expectedRevision)
+    private record HintExpectation(String questId, String objectiveId, int level)
+    {
+        boolean satisfied(PlayerCampaignView view)
+        {
+            var active = view.activeQuest().orElse(null);
+            if (active == null || !active.id().equals(questId)) return true;
+
+            for (var objective : active.objectives())
+            {
+                if (objective.id().equals(objectiveId)) return objective.complete() || objective.hintCount() == 0 || objective.revealedHints().size() >= level;
+            }
+
+            return true;
+        }
+    }
+
+    private record PendingAction(UUID requestId, long expectedRevision, HintExpectation hint)
     {
     }
 
@@ -26,6 +42,7 @@ public final class ClientCampaignState
     private static CampaignActionResult lastResult;
     private static PendingAction pending;
     private static long requiredRevision = -1;
+    private static HintExpectation requiredHint;
     private static boolean reconnectRequired;
 
     private ClientCampaignState()
@@ -51,6 +68,7 @@ public final class ClientCampaignState
         lastResult = null;
         pending = null;
         requiredRevision = -1;
+        requiredHint = null;
         reconnectRequired = false;
     }
 
@@ -68,6 +86,7 @@ public final class ClientCampaignState
 
         latest = payload;
         if (payload.view().playerRevision() >= requiredRevision) requiredRevision = -1;
+        if (requiredHint != null && requiredHint.satisfied(payload.view())) requiredHint = null;
         return true;
     }
 
@@ -82,16 +101,26 @@ public final class ClientCampaignState
         if (reconnectRequired) return ActionState.RECONNECT_REQUIRED;
         if (latest == null) return ActionState.WAITING_FOR_SNAPSHOT;
         if (pending != null) return ActionState.WAITING_FOR_RESULT;
-        if (requiredRevision >= 0) return ActionState.WAITING_FOR_REVISION;
+        if (requiredRevision >= 0 || requiredHint != null) return ActionState.WAITING_FOR_REVISION;
         return ActionState.READY;
     }
 
     public static boolean registerRequest(UUID requestId)
     {
+        return register(requestId, null);
+    }
+
+    public static boolean registerHintRequest(UUID requestId, String questId, String objectiveId, int level)
+    {
+        return register(requestId, new HintExpectation(Objects.requireNonNull(questId), Objects.requireNonNull(objectiveId), level));
+    }
+
+    private static boolean register(UUID requestId, HintExpectation hint)
+    {
         Objects.requireNonNull(requestId);
         if (actionState() != ActionState.READY || latest == null) return false;
 
-        pending = new PendingAction(requestId, latest.view().playerRevision());
+        pending = new PendingAction(requestId, latest.view().playerRevision(), hint);
         lastResult = null;
         return true;
     }
@@ -107,18 +136,21 @@ public final class ClientCampaignState
         if (connection == null || token != connection || pending == null || !pending.requestId().equals(result.requestId())) return false;
 
         long expectedRevision = pending.expectedRevision();
+        HintExpectation hint = pending.hint();
         pending = null;
         lastResult = result;
 
-        if (result.status() == CampaignActionResult.Status.WRONG_SESSION || result.playerRevision() < expectedRevision || (result.status() == CampaignActionResult.Status.SUCCESS && result.playerRevision() == expectedRevision))
+        if (result.status() == CampaignActionResult.Status.WRONG_SESSION || result.playerRevision() < expectedRevision || (result.status() == CampaignActionResult.Status.SUCCESS && result.playerRevision() == expectedRevision) || (result.status() == CampaignActionResult.Status.HINT_REVEALED && hint == null))
         {
             latest = null;
             requiredRevision = -1;
+            requiredHint = null;
             reconnectRequired = true;
             return true;
         }
 
         if (latest == null || latest.view().playerRevision() < result.playerRevision()) requiredRevision = result.playerRevision();
+        if (result.status() == CampaignActionResult.Status.HINT_REVEALED && hint != null && (latest == null || !hint.satisfied(latest.view()))) requiredHint = hint;
         return true;
     }
 

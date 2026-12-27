@@ -16,7 +16,7 @@ public final class JournalContent
         REWARDS
     }
 
-    public sealed interface Row permits Heading, Paragraph, Objective, Ingredient, Reward
+    public sealed interface Row permits Heading, Paragraph, Objective, Ingredient, Reward, Hint
     {
     }
 
@@ -37,6 +37,10 @@ public final class JournalContent
     }
 
     public record Reward(String questId, PlayerCampaignView.Reward reward) implements Row
+    {
+    }
+
+    public record Hint(String questId, String objectiveId, int level) implements Row
     {
     }
 
@@ -83,6 +87,13 @@ public final class JournalContent
             {
                 rows.add(new Ingredient(ingredient));
             }
+
+            for (int i = 0; i < objective.revealedHints().size(); i++)
+            {
+                rows.add(new Paragraph("Hint " + (i + 1) + ": " + objective.revealedHints().get(i)));
+            }
+
+            if (objective.revealedHints().size() < objective.hintCount()) rows.add(new Hint(quest.id(), objective.id(), objective.revealedHints().size() + 1));
         }
 
         if (quest.canAdvance()) rows.add(new Paragraph("Mandatory objectives completed. Advance when you are ready; unfinished optional objectives will not earn their rewards."));
@@ -132,6 +143,11 @@ public final class JournalContent
     public static boolean canAdvance(PlayerCampaignView view, String questId)
     {
         return view.activeQuest().filter(quest -> quest.id().equals(questId) && quest.canAdvance()).isPresent();
+    }
+
+    public static boolean canRevealHint(PlayerCampaignView view, Hint hint)
+    {
+        return view.activeQuest().filter(quest -> quest.id().equals(hint.questId())).stream().flatMap(quest -> quest.objectives().stream()).anyMatch(objective -> objective.id().equals(hint.objectiveId()) && !objective.complete() && hint.level() == objective.revealedHints().size() + 1 && hint.level() <= objective.hintCount());
     }
 
     public static boolean canClaim(PlayerCampaignView view, String questId, String rewardId)

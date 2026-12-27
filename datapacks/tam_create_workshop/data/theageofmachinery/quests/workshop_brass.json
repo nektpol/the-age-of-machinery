@@ -22,6 +22,11 @@
           "tag": "c:netherracks",
           "amount": 1
         }
+      ],
+      "hints": [
+        "Some mixing recipes require heat beneath their container.",
+        "Look up the Empty Blaze Burner recipe; use Iron Sheets and Netherrack.",
+        "Craft an Empty Blaze Burner from four Iron Sheets around Netherrack. Filling it with a blaze is a separate operation."
       ]
     },
     {
@@ -33,7 +38,12 @@
         "type": "MACHINE_PROCESS",
         "machine": "create:mechanical_mixer",
         "output": "create:brass_ingot"
-      }
+      },
+      "hints": [
+        "Two metals can combine when the mixing vessel is heated.",
+        "Use a fueled, filled Blaze Burner under a Basin with your powered Mixer above it.",
+        "Supply copper and zinc matching the installed brass recipe, fuel the Burner so the Basin is heated, and run the Mixer until it produces two Brass Ingots."
+      ]
     },
     {
       "id": "press_brass_sheet",
@@ -44,7 +54,12 @@
         "type": "MACHINE_PROCESS",
         "machine": "create:mechanical_press",
         "output": "create:brass_sheet"
-      }
+      },
+      "hints": [
+        "The press can reshape your newly produced alloy.",
+        "Use a powered Press and a Depot, with Brass Ingot as the workpiece.",
+        "Place a Brass Ingot under your owned Mechanical Press on a Depot and let it finish into a Brass Sheet."
+      ]
     }
   ],
   "rewards": {

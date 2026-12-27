@@ -26,6 +26,11 @@
           "item": "minecraft:crafting_table",
           "amount": 1
         }
+      ],
+      "hints": [
+        "Large recipes can use a grid of powered crafting machines.",
+        "Look up the Mechanical Crafter recipe and collect its materials; this objective only requires the first batch.",
+        "Craft the recipe for three Mechanical Crafters and take the result. A complete Crushing Wheel recipe uses 21 crafters, which you can source separately."
       ]
     },
     {
@@ -51,6 +56,11 @@
           "tag": "c:stones",
           "amount": 1
         }
+      ],
+      "hints": [
+        "A pair of large rotating wheels can process items between them.",
+        "Use the Mechanical Crafter recipe layout for the pair of wheels. Place the wheels yourself before connecting power.",
+        "Craft or obtain the pair, place them with the crushing gap between them, connect power and ensure your registered wheel rotates at 16 RPM or more without overstress. Use Ponder for the arrangement."
       ]
     },
     {
@@ -62,7 +72,12 @@
         "type": "MACHINE_PROCESS",
         "machine": "create:crushing_wheel",
         "output": "minecraft:gravel"
-      }
+      },
+      "hints": [
+        "Crushing coarse stone can yield smaller fragments.",
+        "Arrange the two wheels so their facing surfaces pull items into the gap, then connect power.",
+        "Feed Cobblestone between your powered, opposing Crushing Wheels and let the operation produce Gravel."
+      ]
     },
     {
       "id": "crush_sand",
@@ -73,7 +88,12 @@
         "type": "MACHINE_PROCESS",
         "machine": "create:crushing_wheel",
         "output": "minecraft:sand"
-      }
+      },
+      "hints": [
+        "Try processing the smaller fragments again.",
+        "Keep the Crushing Wheels powered and feed Gravel into the same gap.",
+        "Pass Gravel through your owned Crushing Wheels and wait for the output to include Sand."
+      ]
     }
   ],
   "rewards": {

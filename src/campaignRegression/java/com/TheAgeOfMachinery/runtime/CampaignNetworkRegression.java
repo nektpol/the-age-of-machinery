@@ -26,6 +26,9 @@ public final class CampaignNetworkRegression
         var rewards = new PlayerCampaignView.RewardGroup("test:past", "Past quest", List.of(new PlayerCampaignView.Reward("xp", PlayerCampaignView.RewardKind.EXPERIENCE, 25, Optional.empty(), true), new PlayerCampaignView.Reward("iron", PlayerCampaignView.RewardKind.ITEM, 2, Optional.of("minecraft:iron_ingot"), false)));
         PlayerCampaignView view = new PlayerCampaignView(session, 7, true, false, Optional.of(active), List.of(completed), List.of(rewards));
         roundTrip(new PlayerCampaignPayload(1, view));
+        var hinted = new PlayerCampaignView.Objective("craft", "Craft a table", 0, 1, false, List.of(), 3, List.of("First hint"));
+        var hintedView = new PlayerCampaignView(session, 7, true, false, Optional.of(new PlayerCampaignView.ActiveQuest("test:active", "Active", "Description", List.of(hinted), false)), List.of(completed), List.of(rewards));
+        roundTrip(new PlayerCampaignPayload(1, hintedView));
         roundTrip(new PlayerCampaignPayload(2, new PlayerCampaignView(session, 0, false, false, Optional.empty(), List.of(), List.of())));
         roundTrip(new PlayerCampaignPayload(3, new PlayerCampaignView(session, 9, true, true, Optional.empty(), List.of(completed), List.of(rewards))));
 

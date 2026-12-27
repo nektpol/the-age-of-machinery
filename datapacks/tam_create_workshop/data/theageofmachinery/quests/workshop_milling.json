@@ -26,6 +26,11 @@
           "tag": "c:stones",
           "amount": 1
         }
+      ],
+      "hints": [
+        "Not every material needs to be flattened; some need grinding.",
+        "Look up the Millstone recipe and collect its checklist materials.",
+        "Craft the Millstone using the installed recipe and take the crafted result."
       ]
     },
     {
@@ -37,7 +42,12 @@
         "type": "MACHINE_PROCESS",
         "machine": "create:millstone",
         "output": "create:wheat_flour"
-      }
+      },
+      "hints": [
+        "Grain can be broken down into a finer ingredient.",
+        "Place your Millstone yourself, connect power and feed it Wheat.",
+        "Insert Wheat into a rotating, non-overstressed Millstone and let it produce Wheat Flour."
+      ]
     },
     {
       "id": "mill_white_dye",
@@ -48,7 +58,12 @@
         "type": "MACHINE_PROCESS",
         "machine": "create:millstone",
         "output": "minecraft:white_dye"
-      }
+      },
+      "hints": [
+        "Grinding can also prepare pigments.",
+        "Feed Bone Meal into your powered Millstone.",
+        "Process one Bone Meal in the Millstone to produce two White Dye according to the workshop fixture recipe."
+      ]
     }
   ],
   "rewards": {

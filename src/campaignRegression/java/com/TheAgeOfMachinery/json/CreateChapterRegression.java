@@ -4,6 +4,7 @@ import com.TheAgeOfMachinery.quest.ObjectiveTriggerType;
 import com.TheAgeOfMachinery.quest.QuestProgress;
 import com.TheAgeOfMachinery.quest.QuestState;
 import com.TheAgeOfMachinery.reward.QuestRewardDefinition;
+import com.google.gson.JsonParser;
 import net.minecraft.resources.ResourceLocation;
 
 import java.nio.file.Files;
@@ -25,6 +26,7 @@ public final class CreateChapterRegression
         {
             String name = questId.substring(questId.indexOf(':') + 1);
             QuestRewardDefinition definition = CampaignJsonParser.parseQuest(ResourceLocation.parse(questId), Files.readString(resources.resolve("quests/" + name + ".json")));
+            require(definition.quest().objectives().stream().allMatch(objective -> objective.hints().size() == 3), "Authored hint levels missing: " + name);
             require(definition.quest().objectives().stream().anyMatch(objective -> !objective.optional()), "Quest has no mandatory objective: " + name);
             QuestProgress progress = new QuestProgress(questId);
             progress.activate();
@@ -64,7 +66,20 @@ public final class CreateChapterRegression
         require(!zero.equals(crushing), "Negative quantity fixture did not change.");
         assertRejected(crushingId, zero);
 
-        System.out.println("PASS: 8 quests parsed; mandatory gates, manual completion and earned optional rewards checked; kinetic build ingredients accepted and 3 invalid checklist cases rejected.");
+        var legacy = JsonParser.parseString(crushing).getAsJsonObject();
+        for (var element : legacy.getAsJsonArray("objectives"))
+        {
+            element.getAsJsonObject().remove("hints");
+        }
+        require(CampaignJsonParser.parseQuest(crushingId, legacy.toString()).quest().objectives().stream().allMatch(objective -> objective.hints().isEmpty()), "Legacy quest without hints rejected.");
+        for (String invalid : java.util.List.of("[]", "[\"one\",\"two\"]", "[\"one\",\" \",\"three\"]", "[\"one\",42,\"three\"]", "[\"one\",\"two\",\"three\",\"four\"]", "null"))
+        {
+            var bad = JsonParser.parseString(crushing).getAsJsonObject();
+            bad.getAsJsonArray("objectives").get(0).getAsJsonObject().add("hints", JsonParser.parseString(invalid));
+            assertRejected(crushingId, bad.toString());
+        }
+
+        System.out.println("PASS: authored/legacy hints and malformed hint validation; 8 quests parsed; mandatory gates, manual completion and earned optional rewards checked; kinetic build ingredients accepted and 3 invalid checklist cases rejected.");
     }
 
     private static void assertRejected(ResourceLocation id, String json)
@@ -78,7 +93,7 @@ public final class CreateChapterRegression
             return;
         }
 
-        throw new AssertionError("Invalid checklist was accepted: " + id);
+        throw new AssertionError("Invalid quest definition was accepted: " + id);
     }
 
     private static void require(boolean condition, String message)

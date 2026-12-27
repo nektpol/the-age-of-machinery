@@ -1,5 +1,7 @@
 # The Age of Machinery
 
+> **2.16 progressive hints implementation candidate — 27 December 2026:** active incomplete objectives may author three ordered hints; the server reveals only the requested next tier, through the existing sender/session/revision/rate/replay action path. Hints are free, session-scoped, do not advance progression, and reset on logout/advancement. Unrevealed tiers and historical/future hints are omitted from ordinary snapshots. All 27 provisional objectives have hints. Protocol version is now 3; both sides must update. Standalone disclosure/journal regressions and complete pack/schema validation passed; full Gradle and live acceptance remain pending. [Combined acceptance](docs/tests/2.16-hints.md).
+
 > **2.16 Quest Journal implementation candidate — 27 December 2026:** implemented Active Quest, History and Rewards tabs using only the authorized client snapshot; remappable **J** key, `/tamclient journal`, live objective quantities, authored ingredient requirements, manual Advance and earned-only Claim controls. Shared action requests retain server authority and existing session/revision checks. The standalone journal projection regression passed on Java 21; full Gradle build and in-game UI validation are pending. The developer requested postponing manual tests, including 2.15.6, until a larger playable checkpoint. See [combined journal acceptance](docs/tests/2.16-journal.md). The last developer-confirmed full build remains `6dbd576`.
 
 > **2.15.5 implementation candidate — 27 December 2026:** removed per-item progress chat; all runtime objective sources now announce only a committed incomplete-to-complete transition, while progress continues to synchronize normally. Developer-confirmed Windows Gradle build at `6dbd576` passed on 27 December 2026, including all six regression suites; combined live checks remain pending. The 2.15.6 acceptance guide is [ready](docs/tests/2.15.6-sync-acceptance.md); preserve the prior successful build evidence without claiming subsequent candidates are fully validated.
@@ -18,7 +20,7 @@
 
 ## Project vision and gameplay rules
 
-The Age of Machinery is intended to guide players through a discovery-oriented Create/Create+ engineering campaign rather than generic grinding. The bundled default remains the two-quest vanilla prototype. The installable **Create+ Workshop** pack adds six provisional quests after that prelude; its campaign-system smoke test passed. Neither the prelude nor this chapter is an approved final campaign.
+The Age of Machinery is intended to guide players through a discovery-oriented Create/Create+ engineering campaign rather than generic grinding. The bundled default remains the two-quest vanilla prototype. The updated [Create+ Workshop hint datapack](docs/datapacks/The_Age_of_Machinery_2.16_Create_Workshop_Hints.zip) adds six provisional quests after that prelude; its campaign-system smoke test passed. Neither the prelude nor this chapter is an approved final campaign.
 
 - **Exactly one active quest per player.** Completed quests remain in history; future quests are not populated as active progress records.
 - **Mandatory and optional objectives.** Mandatory progress unlocks the right to **manually advance**; optional tasks remain available until advancement and may grant extra rewards.
@@ -26,7 +28,9 @@ The Age of Machinery is intended to guide players through a discovery-oriented C
 - **Independent claims.** Earned XP/item rewards are claimable individually, without partial item delivery; unclaimed rewards survive quest transitions and ordinary world restarts.
 - **Ingredient checklists.** First-time crafting/building tasks should show required ingredient quantities. JSON stores this metadata; the journal displays authored requirements (not inventory possession or recipe verification).
 - **Server-authoritative progress.** Minecraft server events drive supported objective types. The client must never submit arbitrary progress amounts or another player's UUID.
-- **Three progressively more specific hints** are planned; the hint system does not yet exist.
+- **Three progressively more specific hints** are offered per authored, incomplete active objective; reveal the nudge, guidance, then solution on demand. No cost or progression changes.
+
+The complete [quest authoring schema](docs/schemas/quest.schema.json) supports optional `hints` (exactly three nonblank strings, up to 512 characters each). Use the updated full ZIP in place of the older workshop pack, not alongside it.
 
 ## Current functionality
 
@@ -45,7 +49,7 @@ The Age of Machinery is intended to guide players through a discovery-oriented C
 | Mechanical Press — 2.14.4 | Create 6.0.10 Mixins observe real belt, loose-world-item and basin item-output processing; a bridge aggregates outputs and feeds `ProcessingCompletedEvent` to the existing router; developer reports tests passed and committed |
 | Full Create+ IDE debugging | Working per developer report in isolated `run-createplus` runtime; no manual JAR copying required |
 | Other Create processing | **2.14.5 implemented; basic progress confirmed by user** — Millstone, Crushing Wheels and Mixer |
-| Player journal, networking and hints | **2.15–2.16 implemented candidates:** authorized snapshots, restrained completion feedback, journal and reward actions; hints and live acceptance pending |
+| Player journal, networking and hints | **2.15–2.16 implemented candidates:** authorized snapshots, restrained completion feedback, journal, reward actions and server-controlled graduated hints; live acceptance pending |
 | Two-player multiplayer and crash-atomic delivery | **Pending**; cannot infer correctness from single-player / normal-restart tests |
 
 **Verification precision:** For 2.14.4 the developer reports a successful build, 100% success and a commit. No commit SHA, complete exact test log or independent repository inspection was supplied. Do not extrapolate that result into proven multi-account isolation, rare recipes, all item remainders or crash-safe exactly-once semantics. See I-014 and the next-chat handoff guide.
@@ -248,7 +252,7 @@ The 2.14.4 bridge groups outputs by item registry ID and quantity; it intentiona
 - [x] **2.14.6:** Provisional Create campaign fixture accepted; final campaign authoring deferred.
 - [x] **2.14.7:** Basic Create integration and ownership accepted; extended restart/multiplayer checks remain.
 - [ ] **2.15:** Spoiler-safe sync and action protocol implemented; grouped live acceptance deferred.
-- [ ] **2.16:** Quest Journal candidate implemented; hints, further presentation polish and live acceptance remain.
+- [ ] **2.16:** Quest Journal and graduated hints implemented candidates; further presentation polish and live acceptance remain.
 - [ ] **Release hardening:** Invalid data reporting, campaign schema/world-save migration, two-player verification, automated tests, crash recovery, packaging and permissions.
 
 **Current development is not a claim of release readiness.** Exact next actions and reproducible test instructions are in [`docs/NEXT_CHAT_GUIDE.md`](docs/NEXT_CHAT_GUIDE.md).
