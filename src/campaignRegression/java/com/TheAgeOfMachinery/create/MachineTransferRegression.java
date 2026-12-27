@@ -32,7 +32,20 @@ public final class MachineTransferRegression
         require(CreateObjectiveMatcher.matchingAmount(ObjectiveTrigger.pickupItem(iron.toString()), delivery, 32) == 0, "Delivery counted as player pickup.");
         require(CreateObjectiveMatcher.matchingAmount(ObjectiveTrigger.kineticActive(arm.toString(), 16), delivery, 32) == 0, "Delivery counted as rotation.");
 
-        System.out.println("PASS: transfer amount, progress cap, machine/item matching and trigger isolation.");
+        ResourceLocation pump = ResourceLocation.parse("create:mechanical_pump");
+        ResourceLocation water = ResourceLocation.parse("minecraft:water");
+        ObjectiveTrigger fluid = ObjectiveTrigger.machineFluidTransfer(pump.toString(), water.toString());
+        FluidTransferCompletedEvent accepted = new FluidTransferCompletedEvent(location, pump, operation, water, 250);
+
+        require(CreateObjectiveMatcher.matchingAmount(fluid, accepted, 1000) == 250, "Millibuckets were not counted.");
+        require(CreateObjectiveMatcher.matchingAmount(fluid, accepted, 100) == 100, "Fluid progress was not capped.");
+        require(CreateObjectiveMatcher.matchingAmount(fluid, new FluidTransferCompletedEvent(location, pump, operation, ResourceLocation.parse("minecraft:lava"), 250), 1000) == 0, "Wrong fluid credited.");
+        require(CreateObjectiveMatcher.matchingAmount(fluid, new KineticPowerEvent(location, pump, 32, false), 1000) == 0, "Rotation counted as fluid transfer.");
+        require(CreateObjectiveMatcher.matchingAmount(fluid, new MachineTransferCompletedEvent(location, pump, operation, water, 8), 1000) == 0, "Item transfer counted as fluid.");
+        require(CreateObjectiveMatcher.matchingAmount(ObjectiveTrigger.machineProcess(pump.toString(), water.toString()), accepted, 1000) == 0, "Fluid transfer counted as item output.");
+        require(CreateObjectiveMatcher.matchingAmount(transfer, accepted, 1000) == 0, "Fluid transfer counted as arm delivery.");
+
+        System.out.println("PASS: item/fluid transfer quantities, progress caps, machine/resource matching and trigger isolation.");
     }
 
     private static void require(boolean valid, String message)

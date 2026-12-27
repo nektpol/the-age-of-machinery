@@ -23,7 +23,7 @@ MAX_FILE = 16 * 1024 * 1024
 MAX_TOTAL = 256 * 1024 * 1024
 MAX_FILES = 10000
 RESOURCE_ID = re.compile(r"[a-z0-9_.-]+:[a-z0-9_./-]+")
-PROCESSING_MACHINES = {"create:mechanical_press", "create:millstone", "create:crushing_wheel", "create:mechanical_mixer", "create:mechanical_saw", "create:deployer"}
+PROCESSING_MACHINES = {"create:mechanical_press", "create:millstone", "create:crushing_wheel", "create:mechanical_mixer", "create:mechanical_saw", "create:deployer", "create:spout"}
 QUEST_SCHEMA = Draft202012Validator(json.loads((ROOT / "docs/schemas/quest.schema.json").read_text(encoding="utf-8-sig")))
 MANIFEST_SCHEMA = Draft202012Validator(json.loads((ROOT / "docs/schemas/campaign.schema.json").read_text(encoding="utf-8-sig")))
 
@@ -294,6 +294,8 @@ def progression(validation):
                 target += " → " + trigger["output"]
             if trigger["type"] == "MACHINE_TRANSFER":
                 target += " delivers " + trigger["item"]
+            if trigger["type"] == "MACHINE_FLUID_TRANSFER":
+                target += " delivers " + trigger["fluid"] + " (mB)"
             if "minSpeed" in trigger:
                 target += f" ≥ {trigger['minSpeed']} RPM"
             gate = "OPTIONAL" if objective["optional"] else "REQUIRED"
@@ -359,7 +361,7 @@ def new_quest(quest_id):
 
 
 def objective_template(kind, objective_id):
-    if kind not in {"MANUAL", "PICKUP_ITEM", "CRAFT_ITEM", "KINETIC_ACTIVE", "MACHINE_PROCESS", "MACHINE_TRANSFER"}:
+    if kind not in {"MANUAL", "PICKUP_ITEM", "CRAFT_ITEM", "KINETIC_ACTIVE", "MACHINE_PROCESS", "MACHINE_TRANSFER", "MACHINE_FLUID_TRANSFER"}:
         raise ValueError(f"Unsupported trigger: {kind}")
     trigger = {"type": kind}
     if kind in {"CRAFT_ITEM", "PICKUP_ITEM"}:
@@ -373,6 +375,9 @@ def objective_template(kind, objective_id):
     if kind == "MACHINE_TRANSFER":
         trigger["machine"] = "create:mechanical_arm"
         trigger["item"] = "minecraft:iron_ingot"
+    if kind == "MACHINE_FLUID_TRANSFER":
+        trigger["machine"] = "create:mechanical_pump"
+        trigger["fluid"] = "minecraft:water"
     objective = {"id": objective_id, "description": "Describe this objective.", "requiredAmount": 1, "optional": False, "trigger": trigger}
     if kind == "CRAFT_ITEM":
         objective["ingredients"] = [{"item": "minecraft:oak_planks", "amount": 2}]

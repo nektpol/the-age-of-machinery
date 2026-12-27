@@ -3,6 +3,7 @@ package com.TheAgeOfMachinery.create;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /** Correlates a processing proposal with the exact result accepted by its output destination. */
 public final class ProcessingCommitScope<T, K>
@@ -11,6 +12,15 @@ public final class ProcessingCommitScope<T, K>
 
     public void observe(boolean eligible, Runnable operation, Consumer<Map<K, Integer>> completed)
     {
+        observeResult(eligible, () ->
+        {
+            operation.run();
+            return null;
+        }, completed);
+    }
+
+    public <R> R observeResult(boolean eligible, Supplier<R> operation, Consumer<Map<K, Integer>> completed)
+    {
         Frame<T, K> previous = active.get();
         Frame<T, K> frame = new Frame<>();
         frame.invalid = !eligible;
@@ -18,9 +28,11 @@ public final class ProcessingCommitScope<T, K>
 
         try
         {
-            operation.run();
+            R result = operation.get();
 
             if (!frame.invalid && frame.outputs != null && !frame.outputs.isEmpty()) completed.accept(Map.copyOf(frame.outputs));
+
+            return result;
         }
         finally
         {

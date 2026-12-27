@@ -147,6 +147,35 @@
               "$ref": "#/$defs/resourceId"
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "machine",
+            "fluid"
+          ],
+          "properties": {
+            "type": {
+              "const": "MACHINE_FLUID_TRANSFER"
+            },
+            "machine": {
+              "const": "create:mechanical_pump"
+            },
+            "fluid": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/resourceId"
+                },
+                {
+                  "not": {
+                    "const": "minecraft:empty"
+                  }
+                }
+              ]
+            }
+          }
         }
       ]
     },

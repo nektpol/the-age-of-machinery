@@ -67,6 +67,13 @@ public final class CampaignDefinitionAssembler
                     requireRegisteredBlock(objective.trigger().machineId(), path + ".trigger.machine");
                 }
 
+                case MACHINE_FLUID_TRANSFER ->
+                {
+                    requireRegisteredBlock(objective.trigger().machineId(), path + ".trigger.machine");
+                    ResourceLocation fluid = Objects.requireNonNull(ResourceLocation.parse(objective.trigger().itemId()));
+                    if (!BuiltInRegistries.FLUID.containsKey(fluid) || fluid.toString().equals("minecraft:empty")) throw new IllegalArgumentException(path + ".trigger.fluid: Unknown or empty fluid " + fluid);
+                }
+
                 case MACHINE_TRANSFER ->
                 {
                     requireRegisteredBlock(objective.trigger().machineId(), path + ".trigger.machine");

@@ -67,7 +67,7 @@ class CampaignEditor:
         objective_bar.pack(fill="x", pady=(0, 5))
         self.trigger = tk.StringVar(value="PICKUP_ITEM")
         self.optional = tk.BooleanVar()
-        ttk.Combobox(objective_bar, textvariable=self.trigger, values=("PICKUP_ITEM", "CRAFT_ITEM", "KINETIC_ACTIVE", "MACHINE_PROCESS", "MACHINE_TRANSFER", "MANUAL"),
+        ttk.Combobox(objective_bar, textvariable=self.trigger, values=("PICKUP_ITEM", "CRAFT_ITEM", "KINETIC_ACTIVE", "MACHINE_PROCESS", "MACHINE_TRANSFER", "MACHINE_FLUID_TRANSFER", "MANUAL"),
                      state="readonly", width=19).pack(side="left", padx=2)
         ttk.Checkbutton(objective_bar, text="Optional", variable=self.optional).pack(side="left", padx=2)
         ttk.Button(objective_bar, text="+ Objective", command=self.add_objective).pack(side="left", padx=2)

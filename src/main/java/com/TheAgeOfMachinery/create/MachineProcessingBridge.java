@@ -5,6 +5,7 @@ import com.TheAgeOfMachinery.create.workshop.WorkshopRegistry;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.fluids.spout.SpoutBlockEntity;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlockEntity;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlock;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
@@ -79,12 +80,16 @@ public final class MachineProcessingBridge
         publish(machine, produced, UUID.randomUUID(), Set.of());
     }
 
-    public static void publish(KineticBlockEntity machine, Map<ResourceLocation, Integer> outputs, UUID operationId, Set<UUID> excludedOwners)
+    public static void publish(BlockEntity machine, Map<ResourceLocation, Integer> outputs, UUID operationId, Set<UUID> excludedOwners)
     {
         if (!(machine.getLevel() instanceof ServerLevel level)) return;
         if (!level.getServer().isSameThread()) return;
         if (!isInstalled(level, machine)) return;
-        if (!isWorking(machine)) return;
+        if (machine instanceof KineticBlockEntity kinetic)
+        {
+            if (!isWorking(kinetic)) return;
+        }
+        else if (!(machine instanceof SpoutBlockEntity) || !AllBlocks.SPOUT.has(machine.getBlockState())) return;
 
         MachineLocation location = new MachineLocation(level.dimension(), machine.getBlockPos());
         ResourceLocation machineId = BuiltInRegistries.BLOCK.getKey(Objects.requireNonNull(machine.getBlockState().getBlock()));

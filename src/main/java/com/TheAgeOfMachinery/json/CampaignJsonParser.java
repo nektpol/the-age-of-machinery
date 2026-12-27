@@ -234,6 +234,19 @@ public final class CampaignJsonParser
                 return ObjectiveTrigger.kineticActive(machineId, minSpeed);
             }
 
+            case MACHINE_FLUID_TRANSFER ->
+            {
+                keys(json, sourceId, path, Set.of("type", "machine", "fluid"));
+
+                String machineId = resourceId(json, "machine", sourceId, path + ".machine");
+                String fluidId = resourceId(json, "fluid", sourceId, path + ".fluid");
+                if (fluidId.equals("minecraft:empty")) throw error(sourceId, path + ".fluid", "Transferred fluid cannot be empty.");
+
+                if (!machineId.equals("create:mechanical_pump")) throw error(sourceId, path + ".machine", "MACHINE_FLUID_TRANSFER currently supports only create:mechanical_pump.");
+
+                return ObjectiveTrigger.machineFluidTransfer(machineId, fluidId);
+            }
+
             case MACHINE_TRANSFER ->
             {
                 keys(json, sourceId, path, Set.of("type", "machine", "item"));

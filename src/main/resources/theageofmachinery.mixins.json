@@ -13,7 +13,9 @@
     "BeltDeployerCallbacksMixin",
     "BeltInventoryMixin",
     "DepotBehaviourMixin",
-    "ArmBlockEntityMixin"
+    "ArmBlockEntityMixin",
+    "FluidNetworkMixin",
+    "SpoutBlockEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -44,8 +44,39 @@ public final class ProcessingOperationLedgerRegression
 
         verifyAcceptedOutputScope();
         verifyTransferQuantities();
+        verifyFluidPath();
 
-        System.out.println("Processing operation regressions passed: byproducts, replay, cycles, installations, server isolation, bounded eviction and exact destination commitment and arm transfer quantities.");
+        System.out.println("Processing operation regressions passed: byproducts, replay, cycles, installations, server isolation, bounded eviction and exact destination commitment, arm transfer quantities and bounded fluid paths.");
+    }
+
+    private static void verifyFluidPath()
+    {
+        Map<String, FluidPathTrace.Hop<String>> graph = Map.of(
+            "destination", new FluidPathTrace.Hop<>("pump", false),
+            "pump", new FluidPathTrace.Hop<>("source", false),
+            "source", new FluidPathTrace.Hop<>(null, true),
+            "branch", new FluidPathTrace.Hop<>("pump", false),
+            "unrelated", new FluidPathTrace.Hop<>(null, true),
+            "cycle", new FluidPathTrace.Hop<>("cycle", false)
+        );
+
+        require(FluidPathTrace.trace("destination", 8, graph::get).equals(List.of("destination", "pump", "source")), "Valid pump route was lost.");
+        require(FluidPathTrace.trace("branch", 8, graph::get).equals(List.of("branch", "pump", "source")), "Independent branch route was lost.");
+        require(!FluidPathTrace.trace("destination", 8, graph::get).contains("unrelated"), "Unrelated branch included in path.");
+        require(FluidPathTrace.trace("ambiguous", 8, graph::get).isEmpty(), "Unresolved path credited.");
+        require(FluidPathTrace.trace("cycle", 8, graph::get).isEmpty(), "Cycle credited.");
+        require(FluidPathTrace.trace("destination", 2, graph::get).isEmpty(), "Truncated trace credited.");
+
+        ProcessingCommitScope<Object, String> scope = new ProcessingCommitScope<>();
+        Object token = new Object();
+        List<Map<String, Integer>> results = new ArrayList<>();
+        String outcome = scope.observeResult(true, () ->
+        {
+            scope.expect(token);
+            scope.accept(token, Map.of("cake", 2));
+            return "HOLD";
+        }, results::add);
+        require(outcome.equals("HOLD") && results.equals(List.of(Map.of("cake", 2))), "Spout result/scope changed the original operation.");
     }
 
     private static void verifyTransferQuantities()

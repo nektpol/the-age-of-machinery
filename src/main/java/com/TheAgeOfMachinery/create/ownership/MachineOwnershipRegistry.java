@@ -3,6 +3,9 @@ package com.TheAgeOfMachinery.create.ownership;
 
 import com.TheAgeOfMachinery.create.MachineLocation;
 import com.simibubi.create.content.kinetics.base.KineticBlock;
+import com.simibubi.create.content.fluids.spout.SpoutBlock;
+import com.simibubi.create.content.fluids.spout.SpoutBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,6 +24,16 @@ public final class MachineOwnershipRegistry
 {
     private MachineOwnershipRegistry() 
     {
+    }
+
+    static boolean isSupportedBlock(BlockState state)
+    {
+        return state.getBlock() instanceof KineticBlock || state.getBlock() instanceof SpoutBlock;
+    }
+
+    static boolean isSupportedInstallation(BlockState state, BlockEntity entity)
+    {
+        return state.getBlock() instanceof KineticBlock && entity instanceof KineticBlockEntity || state.getBlock() instanceof SpoutBlock && entity instanceof SpoutBlockEntity;
     }
 
     public static MachineOwnership registerPlacement(ServerPlayer builder, BlockPos position) 
@@ -44,7 +57,7 @@ public final class MachineOwnershipRegistry
 
         BlockState state = level.getBlockState(position);
 
-        if (!(state.getBlock() instanceof KineticBlock) || !(level.getBlockEntity(position) instanceof KineticBlockEntity)) throw new IllegalArgumentException("The selected block is not a supported Create kinetic machine");
+        if (!isSupportedInstallation(state, level.getBlockEntity(position))) throw new IllegalArgumentException("The selected block is not a supported Create machine");
 
         MachineLocation location = new MachineLocation(level.dimension(), position);
         MachineOwnershipSavedData savedData = MachineOwnershipSavedData.get(level.getServer());
@@ -68,7 +81,7 @@ public final class MachineOwnershipRegistry
 
         BlockState state = level.getBlockState(position);
 
-        if (!(state.getBlock() instanceof KineticBlock) || !(level.getBlockEntity(position) instanceof KineticBlockEntity)) return Optional.empty();
+        if (!isSupportedInstallation(state, level.getBlockEntity(position))) return Optional.empty();
 
         ResourceLocation currentBlockId = Objects.requireNonNull(BuiltInRegistries.BLOCK.getKey(Objects.requireNonNull(state.getBlock())));
         return ownership.filter(entry -> entry.blockId().equals(currentBlockId));

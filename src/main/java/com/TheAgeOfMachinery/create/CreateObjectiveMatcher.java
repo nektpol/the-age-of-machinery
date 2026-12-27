@@ -23,6 +23,11 @@ final class CreateObjectiveMatcher
             return trigger.itemId().equals(processing.outputItemId().toString()) ? Math.min(processing.outputAmount(), remaining) : 0;
         }
 
+        if (event instanceof FluidTransferCompletedEvent transfer && trigger.type() == ObjectiveTriggerType.MACHINE_FLUID_TRANSFER)
+        {
+            return trigger.itemId().equals(transfer.fluidId().toString()) ? Math.min(transfer.millibuckets(), remaining) : 0;
+        }
+
         if (event instanceof MachineTransferCompletedEvent transfer && trigger.type() == ObjectiveTriggerType.MACHINE_TRANSFER)
         {
             return trigger.itemId().equals(transfer.itemId().toString()) ? Math.min(transfer.amount(), remaining) : 0;

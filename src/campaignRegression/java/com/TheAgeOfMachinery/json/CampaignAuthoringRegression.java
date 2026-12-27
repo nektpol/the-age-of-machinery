@@ -53,6 +53,7 @@ public final class CampaignAuthoringRegression
 
         verifyDrafts(Path.of(args[0]));
         verifyArmTrigger(Path.of(args[0]));
+        verifyFluidTrigger(Path.of(args[0]));
 
         System.out.println("PASS: strict JSON, duplicate keys, trailing content, invalid quantities and aggregated resource diagnostics.");
     }
@@ -72,6 +73,19 @@ public final class CampaignAuthoringRegression
         System.out.println("PASS: strict Mechanical Arm transfer trigger parsing and unsupported field/machine rejection.");
     }
 
+    private static void verifyFluidTrigger(Path project) throws Exception
+    {
+        Path fixture = project.resolve("datapacks/tam_fluid_acceptance/data/theageofmachinery/quests/acceptance_fluid.json");
+        String json = Files.readString(fixture);
+        ResourceLocation id = ResourceLocation.parse("theageofmachinery:acceptance_fluid");
+        var parsed = CampaignJsonParser.parseQuest(id, json);
+        require(parsed.quest().objectives().getFirst().trigger().equals(com.TheAgeOfMachinery.quest.ObjectiveTrigger.machineFluidTransfer("create:mechanical_pump", "minecraft:water")), "Fluid trigger did not preserve the exact resource.");
+        reject(id, json.replace("create:mechanical_pump", "create:mechanical_press"), ".trigger.machine");
+        reject(id, json.replace("minecraft:water", "minecraft:empty"), ".trigger.fluid");
+        reject(id, json.replace("\"fluid\": \"minecraft:water\"", "\"item\": \"minecraft:water\""), ".trigger.item");
+        System.out.println("PASS: strict fluid trigger and unsupported machine/field/empty fluid rejection.");
+    }
+
     private static void verifyDrafts(Path project) throws Exception
     {
         Path foundations = project.resolve("datapacks/tam_foundations");
@@ -89,6 +103,8 @@ public final class CampaignAuthoringRegression
         threeChapters.addAll(List.of("theageofmachinery:movement_precision_saw", "theageofmachinery:movement_precision_transport",
             "theageofmachinery:movement_precision_deployer", "theageofmachinery:movement_precision_precision"));
         verifyDraft(precision, project.resolve("docs/datapacks/The_Age_of_Machinery_2.20.3_Movement_and_Precision_Draft.zip"), threeChapters, "Foundations, Scale and Heat and Movement and Precision");
+
+        verifyDraft(project.resolve("datapacks/tam_fluid_acceptance"), project.resolve("docs/tests/The_Age_of_Machinery_2.20.3_Fluid_Acceptance.zip"), List.of("theageofmachinery:acceptance_fluid"), "Fluid acceptance");
 
         verifyDraft(project.resolve("datapacks/tam_arm_acceptance"), project.resolve("docs/tests/The_Age_of_Machinery_2.20.3_Arm_Acceptance.zip"), List.of("theageofmachinery:acceptance_arm"), "Arm acceptance");
 

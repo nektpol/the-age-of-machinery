@@ -1,8 +1,6 @@
 package com.TheAgeOfMachinery.create.ownership;
 
 import com.TheAgeOfMachinery.create.MachineLocation;
-import com.simibubi.create.content.kinetics.base.KineticBlock;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -51,7 +49,7 @@ public final class MachineOwnershipEvents
         if (event instanceof BlockEvent.EntityMultiPlaceEvent) return;
         if (!(event.getEntity() instanceof ServerPlayer builder)) return;
         if (!(event.getLevel() instanceof ServerLevel level)) return;
-        if (!(event.getPlacedBlock().getBlock() instanceof KineticBlock)) return;
+        if (!MachineOwnershipRegistry.isSupportedBlock(event.getPlacedBlock())) return;
 
         BlockPos position = event.getPos();
 
@@ -77,7 +75,7 @@ public final class MachineOwnershipEvents
 
         BlockEntity originalBlockEntity = level.getBlockEntity(Objects.requireNonNull(position, "position"));
 
-        if (!(originalBlockEntity instanceof KineticBlockEntity)) return;
+        if (originalBlockEntity == null) return;
 
         MachineLocation location = new MachineLocation(level.dimension(), position);
         pendingChange(level.getServer(), location).removal = new PendingRemoval(ownership.get().installationId(), originalBlockEntity);
@@ -113,8 +111,7 @@ public final class MachineOwnershipEvents
             }
 
             if (change.placement == null) continue;
-            if (!(currentState.getBlock() instanceof KineticBlock)) continue;
-            if (!(currentBlockEntity instanceof KineticBlockEntity)) continue;
+            if (!MachineOwnershipRegistry.isSupportedInstallation(currentState, currentBlockEntity)) continue;
 
             ResourceLocation currentBlockId = Objects.requireNonNull(BuiltInRegistries.BLOCK.getKey(Objects.requireNonNull(currentState.getBlock())));
 

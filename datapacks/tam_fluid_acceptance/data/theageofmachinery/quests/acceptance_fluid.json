@@ -1,0 +1,74 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:acceptance_fluid",
+  "title": "Acceptance: Fluids and Filling",
+  "description": "Verify actual pumped millibuckets and accepted Spout outputs. This is a technical fixture, not survival campaign content.",
+  "objectives": [
+    {
+      "id": "water",
+      "description": "Deliver 2,000 mB of Water using a Mechanical Pump.",
+      "requiredAmount": 2000,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_FLUID_TRANSFER",
+        "machine": "create:mechanical_pump",
+        "fluid": "minecraft:water"
+      },
+      "hints": [
+        "Place a powered pump between a source and an empty tank.",
+        "Point the pump toward the destination. Use a simple connected pipe line without merged inputs.",
+        "Fill a source tank with two buckets of Water. Compare the actual amount entering the destination tank; no progress from mere pump rotation."
+      ]
+    },
+    {
+      "id": "cakes",
+      "description": "Produce two Blaze Cakes using a Spout.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:spout",
+        "output": "create:blaze_cake"
+      },
+      "hints": [
+        "A Spout adds fluid to a workpiece.",
+        "Supply Lava to the Spout and place a Blaze Cake Base on a Depot or belt beneath it.",
+        "Each successful filling uses 250 mB of Lava. Process two bases and receive two actual Blaze Cakes."
+      ]
+    },
+    {
+      "id": "honey",
+      "description": "Optional: produce one Honey Bottle using a Spout.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:spout",
+        "output": "minecraft:honey_bottle"
+      },
+      "hints": [
+        "The Spout can fill other recipes too.",
+        "Use a clean Spout supplied with Honey and give it a Glass Bottle.",
+        "The standard filling recipe uses 250 mB Honey. Wait for the accepted Honey Bottle output."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "xp",
+        "type": "EXPERIENCE",
+        "amount": 1
+      }
+    ],
+    "optional": {
+      "honey": [
+        {
+          "id": "honey_xp",
+          "type": "EXPERIENCE",
+          "amount": 1
+        }
+      ]
+    }
+  }
+}

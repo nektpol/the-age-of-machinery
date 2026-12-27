@@ -1,6 +1,7 @@
 package com.TheAgeOfMachinery.create.mixin;
 
 import com.TheAgeOfMachinery.create.DeployerProcessingBridge;
+import com.TheAgeOfMachinery.create.SpoutProcessingBridge;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour.TransportedResult;
@@ -17,6 +18,8 @@ public abstract class BeltInventoryMixin
     @WrapOperation(method = "applyToEachWithin", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/kinetics/belt/behaviour/TransportedItemStackHandlerBehaviour$TransportedResult;getOutputs()Ljava/util/List;"))
     private List<TransportedItemStack> tam$observeAcceptedOutputs(TransportedResult result, Operation<List<TransportedItemStack>> original)
     {
-        return DeployerProcessingBridge.accept(result, original.call(result));
+        List<TransportedItemStack> outputs = original.call(result);
+        SpoutProcessingBridge.accept(result, outputs);
+        return DeployerProcessingBridge.accept(result, outputs);
     }
 }

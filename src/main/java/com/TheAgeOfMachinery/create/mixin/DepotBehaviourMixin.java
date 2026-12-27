@@ -1,6 +1,7 @@
 package com.TheAgeOfMachinery.create.mixin;
 
 import com.TheAgeOfMachinery.create.DeployerProcessingBridge;
+import com.TheAgeOfMachinery.create.SpoutProcessingBridge;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -20,7 +21,9 @@ public abstract class DepotBehaviourMixin
     @WrapOperation(method = "applyToAllItems", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/kinetics/belt/behaviour/TransportedItemStackHandlerBehaviour$TransportedResult;getOutputs()Ljava/util/List;"))
     private List<TransportedItemStack> tam$observeAcceptedOutputs(TransportedResult result, Operation<List<TransportedItemStack>> original)
     {
-        return DeployerProcessingBridge.accept(result, original.call(result));
+        List<TransportedItemStack> outputs = original.call(result);
+        SpoutProcessingBridge.accept(result, outputs);
+        return DeployerProcessingBridge.accept(result, outputs);
     }
 
     @WrapOperation(method = "applyToAllItems", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/items/ItemHandlerHelper;insertItemStacked(Lnet/neoforged/neoforge/items/IItemHandler;Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/item/ItemStack;"))
@@ -28,6 +31,7 @@ public abstract class DepotBehaviourMixin
     {
         ItemStack remainder = original.call(inventory, output, simulate);
         DeployerProcessingBridge.excludeOverflow(result, remainder);
+        SpoutProcessingBridge.excludeOverflow(result, remainder);
         return remainder;
     }
 }

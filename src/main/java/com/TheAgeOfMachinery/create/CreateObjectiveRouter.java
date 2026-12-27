@@ -60,6 +60,11 @@ public final class CreateObjectiveRouter
             if (!rememberOperation(server, attributed.installationId(), transfer.operationId(), transfer.itemId())) return 0;
         }
 
+        if (event instanceof FluidTransferCompletedEvent transfer)
+        {
+            if (!rememberOperation(server, attributed.installationId(), transfer.operationId(), transfer.fluidId())) return 0;
+        }
+
         Optional<CampaignRuntime> runtimeResult = CampaignRuntime.findIfStarted(server);
 
         if (runtimeResult.isEmpty()) return 0;
