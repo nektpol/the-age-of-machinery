@@ -68,6 +68,8 @@ public final class CampaignAuthoringRegression
         verifyDraft(foundations, project.resolve("docs/datapacks/The_Age_of_Machinery_2.20_Foundations_Draft.zip"), firstChapter, "Foundations");
         verifyDraft(combined, project.resolve("docs/datapacks/The_Age_of_Machinery_2.20.3_Scale_and_Heat_Draft.zip"), bothChapters, "Foundations and Scale and Heat");
 
+        verifyDraft(project.resolve("datapacks/tam_precision_acceptance"), project.resolve("docs/tests/The_Age_of_Machinery_2.20.3_Precision_Acceptance.zip"), List.of("theageofmachinery:acceptance_precision"), "Precision acceptance");
+
         for (String id : firstChapter)
         {
             String name = "data/theageofmachinery/quests/" + id.substring(id.indexOf(':') + 1) + ".json";

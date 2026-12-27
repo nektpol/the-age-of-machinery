@@ -1,5 +1,7 @@
 # The Age of Machinery — Future Corrections & Implementation Guide
 
+> **2.20.3 Movement and Precision processing candidate:** Mechanical Saw, Deployer belt/depot and final sequenced-assembly outputs now route through real processing evidence. Incomplete assembly, saw packages, unprocessed input and unretained depot overflow are excluded. JDK-only regression and offline fixture checks passed; Windows Gradle and live Mixin/gameplay validation pending. [Focused acceptance fixture and guide](tests/2.20.3-precision-processing.md). No schema or protocol change; the third chapter and actual Arm transfer evidence remain next.
+
 > **2.20.3 Scale and Heat draft:** four appended quests for brass, steel, wheel operation/sand and bronze; combined 9-quest external native pack preserves the five Foundations files and IDs. All 13 new objectives match the supplied catalog, source/ZIP validation passed; new Windows build and in-game acceptance pending. See [chapter workflow](campaign/2.20.3-scale-and-heat.md). No runtime or schema changes.
 
 > **2.20.2 content audit:** developer supplied the actual Create+ catalog: 149 JARs, 7,601 static recipe candidates, 5,804 language entries and one language read warning. [Installed content and revised campaign proposal](campaign/2.20.2-createplus-audit.md) and 107 selected dependency recipes mapped. Foundations Create recipes match static evidence; Aeronautics active/nested content is still unknown. No new runtime code; design approval, survival balance, live integration and 2.20.1 full Windows build remain unconfirmed.
@@ -473,6 +475,8 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 **Status:** `[~]` **P1** — real Mechanical Press belt/world/basin item outputs implemented and developer-reported tests pass; wider correctness not complete.
 
 **Implemented (2.14.4):** Mixins against Create 6.0.10 report successful belt processing (`tryProcessOnBelt`, nonsimulated output list), loose-world-item pressing (`onItemPressed`), and successful basin item output acceptance with press-specific context (`BasinBlockEntity.acceptOutputs`). `MechanicalPressProcessingBridge` validates server/current installed machine and groups produced item quantities into `ProcessingCompletedEvent` entries; `CreateObjectiveRouter` attributes only to registered matching owners. Belt handling avoids counting both belt result and Create's `onItemPressed` callback. User reports successful build, 100% tests and commit.
+
+**2.20.3 follow-up:** Saw and Deployer adapters add accepted destination identity, exception-safe scope, and final-output filtering; see the precision acceptance guide. Existing Press and other processing contracts remain unchanged; full compile and live callback validation are pending.
 
 **Open edges/risks:**
 

@@ -8,7 +8,11 @@
     "BasinOperatingBlockEntityMixin",
     "BasinRecipeMixin",
     "MillstoneBlockEntityMixin",
-    "CrushingWheelControllerBlockEntityMixin"
+    "CrushingWheelControllerBlockEntityMixin",
+    "SawBlockEntityMixin",
+    "BeltDeployerCallbacksMixin",
+    "BeltInventoryMixin",
+    "DepotBehaviourMixin"
   ],
   "injectors": {
     "defaultRequire": 1

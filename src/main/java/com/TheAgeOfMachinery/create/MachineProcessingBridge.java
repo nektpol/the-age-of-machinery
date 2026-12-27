@@ -3,6 +3,7 @@ package com.TheAgeOfMachinery.create;
 import com.TheAgeOfMachinery.create.ownership.MachineOwnershipRegistry;
 import com.TheAgeOfMachinery.create.workshop.WorkshopRegistry;
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlockEntity;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlock;
@@ -47,6 +48,11 @@ public final class MachineProcessingBridge
         }
 
         return counts;
+    }
+
+    public static Map<ResourceLocation, Integer> countFinishedOutputs(List<ItemStack> outputs)
+    {
+        return countOutputs(outputs.stream().filter(output -> !output.has(AllDataComponents.SEQUENCED_ASSEMBLY)).toList());
     }
 
     public static Map<ResourceLocation, Integer> countInventory(IItemHandler inventory, int firstSlot)

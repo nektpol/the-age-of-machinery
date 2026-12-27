@@ -23,7 +23,7 @@ MAX_FILE = 16 * 1024 * 1024
 MAX_TOTAL = 256 * 1024 * 1024
 MAX_FILES = 10000
 RESOURCE_ID = re.compile(r"[a-z0-9_.-]+:[a-z0-9_./-]+")
-PROCESSING_MACHINES = {"create:mechanical_press", "create:millstone", "create:crushing_wheel", "create:mechanical_mixer"}
+PROCESSING_MACHINES = {"create:mechanical_press", "create:millstone", "create:crushing_wheel", "create:mechanical_mixer", "create:mechanical_saw", "create:deployer"}
 QUEST_SCHEMA = Draft202012Validator(json.loads((ROOT / "docs/schemas/quest.schema.json").read_text(encoding="utf-8-sig")))
 MANIFEST_SCHEMA = Draft202012Validator(json.loads((ROOT / "docs/schemas/campaign.schema.json").read_text(encoding="utf-8-sig")))
 

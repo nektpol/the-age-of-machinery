@@ -1,0 +1,82 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:acceptance_precision",
+  "title": "Acceptance: Movement and Precision",
+  "description": "Verify real saw and item-application outputs, including the final result of sequenced assembly. This is a technical test fixture, not survival campaign content.",
+  "objectives": [
+    {
+      "id": "shafts",
+      "description": "Produce 24 shafts in a Mechanical Saw.",
+      "requiredAmount": 24,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_saw",
+        "output": "create:shaft"
+      },
+      "hints": [
+        "Use the upward-facing saw.",
+        "Select the shaft cutting recipe for Andesite Alloy.",
+        "Feed four Andesite Alloy in total; compare actual output after each batch."
+      ]
+    },
+    {
+      "id": "casings",
+      "description": "Produce two Andesite Casings with a Deployer.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:deployer",
+        "output": "create:andesite_casing"
+      },
+      "hints": [
+        "Use Deploy mode above a transported input.",
+        "Apply Andesite Alloy to stripped logs.",
+        "Process one log on a belt and one on a depot."
+      ]
+    },
+    {
+      "id": "mechanisms",
+      "description": "Finish two actual Precision Mechanisms with Deployers.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:deployer",
+        "output": "create:precision_mechanism"
+      },
+      "hints": [
+        "Start from Gold Sheets.",
+        "Each pass applies a Cogwheel, Large Cogwheel and Iron Nugget, in that order.",
+        "Repeat five passes. Actual final Precision Mechanisms count; retry weighted failures."
+      ]
+    },
+    {
+      "id": "intermediate_probe",
+      "description": "Negative control: this incomplete mechanism objective must stay at zero.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:deployer",
+        "output": "create:incomplete_precision_mechanism"
+      },
+      "hints": [
+        "Incomplete assemblies are not finished products.",
+        "Observe the counter after every partial stage.",
+        "Do not try to complete this optional negative control."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "verified",
+        "type": "EXPERIENCE",
+        "amount": 1
+      }
+    ],
+    "optional": {}
+  }
+}

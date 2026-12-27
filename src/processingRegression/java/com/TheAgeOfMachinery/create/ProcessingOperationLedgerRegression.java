@@ -1,5 +1,8 @@
 package com.TheAgeOfMachinery.create;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 // Runs with the JDK alone; no Minecraft bootstrap or additional testing dependency.
@@ -39,7 +42,94 @@ public final class ProcessingOperationLedgerRegression
             // Expected validation.
         }
 
-        System.out.println("Processing operation regressions passed: byproducts, replay, cycles, installations, server isolation and bounded eviction.");
+        verifyAcceptedOutputScope();
+
+        System.out.println("Processing operation regressions passed: byproducts, replay, cycles, installations, server isolation, bounded eviction and exact destination commitment.");
+    }
+
+    private static void verifyAcceptedOutputScope()
+    {
+        ProcessingCommitScope<Object, String> scope = new ProcessingCommitScope<>();
+        Object proposed = new Object();
+        Object unrelated = new Object();
+        List<Map<String, Integer>> committed = new ArrayList<>();
+
+        scope.observe(true, () ->
+        {
+            scope.expect(proposed);
+            scope.accept(unrelated, Map.of("precision", 1));
+        }, committed::add);
+        require(committed.isEmpty(), "An unrelated or unaccepted result was credited.");
+
+        scope.observe(true, () ->
+        {
+            scope.expect(proposed);
+            scope.accept(proposed, Map.of("shaft", 6, "byproduct", 2));
+            scope.exclude(unrelated, "shaft", 6);
+            scope.exclude(proposed, "shaft", 2);
+            scope.exclude(proposed, "byproduct", 2);
+        }, committed::add);
+        require(committed.equals(List.of(Map.of("shaft", 4))), "Retained quantities were not exact.");
+
+        scope.observe(true, () ->
+        {
+            scope.expect(proposed);
+            scope.accept(proposed, Map.of("shaft", 6));
+            scope.accept(proposed, Map.of("shaft", 6));
+        }, committed::add);
+        require(committed.size() == 1, "Duplicate acceptance was credited.");
+
+        scope.observe(true, () ->
+        {
+            scope.expect(proposed);
+            scope.expect(unrelated);
+            scope.accept(unrelated, Map.of("shaft", 1));
+        }, committed::add);
+        require(committed.size() == 1, "Ambiguous processing proposals were credited.");
+
+        try
+        {
+            scope.observe(true, () ->
+            {
+                scope.expect(proposed);
+                scope.accept(proposed, Map.of("precision", 1));
+                throw new IllegalStateException("activation failed");
+            }, committed::add);
+            throw new AssertionError("Original exception swallowed.");
+        }
+        catch (IllegalStateException expected)
+        {
+            require(committed.size() == 1 && !scope.expects(proposed), "Failed operation leaked its observation.");
+        }
+
+        scope.observe(true, () ->
+        {
+            scope.expect(proposed);
+            scope.observe(false, () ->
+            {
+                scope.expect(proposed);
+                scope.accept(proposed, Map.of("wrong", 1));
+            }, committed::add);
+            scope.observe(true, () ->
+            {
+                scope.expect(unrelated);
+                scope.accept(unrelated, Map.of("inner", 2));
+            }, committed::add);
+            require(scope.expects(proposed), "Nested operation did not restore its caller.");
+            scope.accept(proposed, Map.of("outer", 1));
+        }, committed::add);
+        require(committed.equals(List.of(Map.of("shaft", 4), Map.of("inner", 2), Map.of("outer", 1))), "Nested or disabled operation leaked credit.");
+
+        scope.accept(proposed, Map.of("late", 1));
+        require(!scope.expects(proposed) && committed.size() == 3, "Late callback leaked credit.");
+
+        scope.observe(true, () ->
+        {
+            scope.expect(proposed);
+            scope.accept(proposed, Map.of("shaft", 1));
+            scope.exclude(proposed, "shaft", 1);
+        }, committed::add);
+        require(committed.size() == 3, "Entirely rejected overflow was credited.");
     }
 
     private static void require(boolean condition, String message)
