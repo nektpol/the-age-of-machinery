@@ -1,5 +1,7 @@
 # The Age of Machinery
 
+> **2.20.3 Scale and Heat draft:** four appended quests for brass, steel, wheel operation/sand and bronze; combined 9-quest external native pack preserves the five Foundations files and IDs. All 13 new objectives match the supplied catalog, source/ZIP validation passed; new Windows build and in-game acceptance pending. See [chapter workflow](docs/campaign/2.20.3-scale-and-heat.md). No runtime or schema changes.
+
 > **2.20.2 content audit:** developer supplied the actual Create+ catalog: 149 JARs, 7,601 static recipe candidates, 5,804 language entries and one language read warning. [Installed content and revised campaign proposal](docs/campaign/2.20.2-createplus-audit.md) and 107 selected dependency recipes mapped. Foundations Create recipes match static evidence; Aeronautics active/nested content is still unknown. No new runtime code; design approval, survival balance, live integration and 2.20.1 full Windows build remain unconfirmed.
 
 > **2.19.4 verified build:** developer confirmed `prepareReleaseCandidate` succeeded at `5605da5` after correcting Windows checkout line-ending parity. Consolidated live acceptance, dedicated-server compatibility and actual crash investigation remain pending. [Integrated acceptance](docs/tests/2.19.4-integrated-acceptance.md). Protocol 4; update both sides.
@@ -283,6 +285,8 @@ Run `gradlew.bat prepareReleaseCandidate` to build, verify and stage the mod JAR
 
 The editable `datapacks/tam_foundations` native draft introduces crafting tools, water power, pressing, milling and mixing across five quests. Open it with `py scripts/campaign_authoring.py edit datapacks/tam_foundations`. Collect the actual installed static recipe/addon catalog with `py scripts/campaign_catalog.py .\run-createplus .\createplus-catalog.zip` (no game launch). The developer supplied the catalog and the static content audit is complete: [2.20.2 audit](docs/campaign/2.20.2-createplus-audit.md). Runtime recipe review and design approval remain pending; the draft is not final and remains external to the client JAR. [Design and workflow](docs/campaign/2.20-campaign-design.md).
 
+The combined second chapter is editable at `datapacks/tam_scale_and_heat` using the same editor. See [Scale and Heat](docs/campaign/2.20.3-scale-and-heat.md); the prior Foundations pack remains available. Enable only the combined ZIP in a fresh world.
+
 ## Roadmap
 
 - [x] **2.1–2.6:** Quest models, rewards, XP/item delivery.
@@ -302,7 +306,7 @@ The editable `datapacks/tam_foundations` native draft introduces crafting tools,
 - [ ] **2.17:** Cooperative workshop registration, membership, persistence and Create attribution; implementation candidate, all ten Gradle regressions passed at `40331f3`; live acceptance pending.
 - [ ] **2.18:** Campaign authoring editor, CLI, progression visualization, validated ZIP export and runtime diagnostics — full Windows build passed and editor approved; Minecraft live acceptance pending.
 - [ ] **2.19:** Structural lock, claim-intent review, dev-gated diagnostics and capacity passed previous Windows build; 2.19.4 packaging build passed at `5605da5`; grouped live gate pending.
-- [ ] **2.20:** Foundations draft and catalog exporter implemented; static Create+ dependency audit complete; runtime checks, further chapters and user design approval pending.
+- [ ] **2.20:** Foundations and Scale and Heat combined draft implemented; static Create+ dependency audit complete; full Windows build/live checks and Movement and Precision authoring pending.
 - [ ] **Release hardening:** Invalid data reporting, campaign schema/world-save migration, two-player verification, automated tests, crash recovery, packaging and permissions.
 
 **Current development is not a claim of release readiness.** Exact next actions and reproducible test instructions are in [`docs/NEXT_CHAT_GUIDE.md`](docs/NEXT_CHAT_GUIDE.md).

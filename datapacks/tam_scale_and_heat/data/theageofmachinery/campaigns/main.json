@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:main",
+  "quests": [
+    "theageofmachinery:foundations_workbench",
+    "theageofmachinery:foundations_rotation",
+    "theageofmachinery:foundations_metal",
+    "theageofmachinery:foundations_mill",
+    "theageofmachinery:foundations_mixing",
+    "theageofmachinery:scale_heat_brass",
+    "theageofmachinery:scale_heat_steel",
+    "theageofmachinery:scale_heat_crushing",
+    "theageofmachinery:scale_heat_bronze"
+  ]
+}

@@ -5,6 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -50,23 +51,40 @@ public final class CampaignAuthoringRegression
             require(expected.getMessage().contains("prototype_first_tools.json") && expected.getSuppressed().length == 2, "Missing source/cause diagnostics.");
         }
 
-        verifyFoundations(Path.of(args[0]));
+        verifyDrafts(Path.of(args[0]));
 
         System.out.println("PASS: strict JSON, duplicate keys, trailing content, invalid quantities and aggregated resource diagnostics.");
     }
 
-    private static void verifyFoundations(Path project) throws Exception
+    private static void verifyDrafts(Path project) throws Exception
     {
-        Path source = project.resolve("datapacks/tam_foundations");
-        Path zip = project.resolve("docs/datapacks/The_Age_of_Machinery_2.20_Foundations_Draft.zip");
-        var expected = List.of("theageofmachinery:foundations_workbench", "theageofmachinery:foundations_rotation",
+        Path foundations = project.resolve("datapacks/tam_foundations");
+        Path combined = project.resolve("datapacks/tam_scale_and_heat");
+        var firstChapter = List.of("theageofmachinery:foundations_workbench", "theageofmachinery:foundations_rotation",
             "theageofmachinery:foundations_metal", "theageofmachinery:foundations_mill", "theageofmachinery:foundations_mixing");
-        require(CampaignPackValidation.validate(source).manifest().quests().equals(expected), "Foundations chapter order mismatch.");
+        var bothChapters = new ArrayList<>(firstChapter);
+        bothChapters.addAll(List.of("theageofmachinery:scale_heat_brass", "theageofmachinery:scale_heat_steel",
+            "theageofmachinery:scale_heat_crushing", "theageofmachinery:scale_heat_bronze"));
+        verifyDraft(foundations, project.resolve("docs/datapacks/The_Age_of_Machinery_2.20_Foundations_Draft.zip"), firstChapter, "Foundations");
+        verifyDraft(combined, project.resolve("docs/datapacks/The_Age_of_Machinery_2.20.3_Scale_and_Heat_Draft.zip"), bothChapters, "Foundations and Scale and Heat");
+
+        for (String id : firstChapter)
+        {
+            String name = "data/theageofmachinery/quests/" + id.substring(id.indexOf(':') + 1) + ".json";
+            require(ReleasePackParity.matches(foundations.resolve(name), combined.resolve(name), name), "Combined draft changed a Foundations quest: " + id);
+        }
+
+        System.out.println("PASS: combined campaign preserves all five original Foundations quest definitions and their order.");
+    }
+
+    private static void verifyDraft(Path source, Path zip, List<String> expected, String label) throws Exception
+    {
+        require(CampaignPackValidation.validate(source).manifest().quests().equals(expected), label + " source order mismatch.");
 
         try (var archive = FileSystems.newFileSystem(zip))
         {
             Path root = archive.getPath("/");
-            require(CampaignPackValidation.validate(root).manifest().quests().equals(expected), "Foundations export order mismatch.");
+            require(CampaignPackValidation.validate(root).manifest().quests().equals(expected), label + " export order mismatch.");
             var exported = new HashSet<String>();
 
             try (var paths = Files.walk(root))
@@ -79,14 +97,14 @@ public final class CampaignAuthoringRegression
                 for (Path file : paths.filter(Files::isRegularFile).toList())
                 {
                     String name = source.relativize(file).toString().replace('\\', '/');
-                    require(exported.remove(name) && ReleasePackParity.matches(file, root.resolve(name), name), "Foundations export is stale: " + name);
+                    require(exported.remove(name) && ReleasePackParity.matches(file, root.resolve(name), name), label + " export is stale: " + name);
                 }
             }
 
-            require(exported.isEmpty(), "Foundations export contains unexpected entries.");
+            require(exported.isEmpty(), label + " export contains unexpected entries.");
         }
 
-        System.out.println("PASS: Foundations source and export, five ordered quests, runtime parser, snapshot capacity and content parity.");
+        System.out.println("PASS: " + label + " source and export, " + expected.size() + " ordered quests, runtime parser, snapshot capacity and content parity.");
     }
 
     private static void reject(ResourceLocation id, String json, String expectedMessage)

@@ -1,5 +1,7 @@
 # The Age of Machinery — Future Corrections & Implementation Guide
 
+> **2.20.3 Scale and Heat draft:** four appended quests for brass, steel, wheel operation/sand and bronze; combined 9-quest external native pack preserves the five Foundations files and IDs. All 13 new objectives match the supplied catalog, source/ZIP validation passed; new Windows build and in-game acceptance pending. See [chapter workflow](campaign/2.20.3-scale-and-heat.md). No runtime or schema changes.
+
 > **2.20.2 content audit:** developer supplied the actual Create+ catalog: 149 JARs, 7,601 static recipe candidates, 5,804 language entries and one language read warning. [Installed content and revised campaign proposal](campaign/2.20.2-createplus-audit.md) and 107 selected dependency recipes mapped. Foundations Create recipes match static evidence; Aeronautics active/nested content is still unknown. No new runtime code; design approval, survival balance, live integration and 2.20.1 full Windows build remain unconfirmed.
 
 > **2.19.4 verified build:** developer confirmed `prepareReleaseCandidate` succeeded at `5605da5` after correcting Windows checkout line-ending parity. Consolidated live acceptance, dedicated-server compatibility and actual crash investigation remain pending. [Integrated acceptance](tests/2.19.4-integrated-acceptance.md). Protocol 4; update both sides.
@@ -269,7 +271,7 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 
 ### D-007 — Redesign the final campaign for the whole Create+ inventory
 
-**Status:** `[~]` **P1** — 2.20.1 Foundations draft and catalog tool implemented; 2.20.2 actual-profile static audit complete (149 JARs, 107 selected dependencies). User approval, active recipe/nested content review and further chapters pending.
+**Status:** `[~]` **P1** — 2.20.1 Foundations draft and catalog tool implemented; 2.20.2 actual-profile static audit complete (149 JARs, 107 selected dependencies); 2.20.3 combined Scale and Heat draft implemented. Approval of final campaign, active recipe/nested content review and further chapters pending.
 
 **Observed:** The default quest asks for 16 Cobblestone before crafting a Crafting Table, although obtaining Cobblestone normally requires a pickaxe made using that table. The current prelude and six-quest workshop chapter are provisional system fixtures. Passing 2.14.6 validates quest progression/advancement/rewards, not the campaign design.
 

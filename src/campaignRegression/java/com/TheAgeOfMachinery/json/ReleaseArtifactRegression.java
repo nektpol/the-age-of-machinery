@@ -57,7 +57,7 @@ public final class ReleaseArtifactRegression
                 for (Path entry : paths.filter(Files::isRegularFile).toList())
                 {
                     String name = entry.toString();
-                    require(!name.endsWith("Regression.class") && !name.contains("/datapacks/") && !name.contains("/docs/tests/") && !name.contains("/quests/acceptance_") && !name.contains("/quests/foundations_") && !name.endsWith(".zip") && !name.endsWith(".py") && !name.contains("/com/simibubi/create/"), "Development or third-party artifact leaked into mod JAR: " + name);
+                    require(!name.endsWith("Regression.class") && !name.contains("/datapacks/") && !name.contains("/docs/tests/") && !name.contains("/quests/acceptance_") && !name.contains("/quests/foundations_") && !name.contains("/quests/scale_heat_") && !name.endsWith(".zip") && !name.endsWith(".py") && !name.contains("/com/simibubi/create/"), "Development or third-party artifact leaked into mod JAR: " + name);
                 }
             }
         }

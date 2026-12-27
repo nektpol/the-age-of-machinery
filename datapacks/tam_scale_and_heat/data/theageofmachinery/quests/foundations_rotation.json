@@ -1,0 +1,84 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:foundations_rotation",
+  "title": "The First Turning",
+  "description": "Make motion without repeatedly working by hand. Find a water source or build your own channel. Use the resulting rotation as the beginning of a reusable power network.",
+  "objectives": [
+    {
+      "id": "run_wheel",
+      "description": "Run a Water Wheel at 8 RPM or more. An owned, already built wheel can be reused.",
+      "requiredAmount": 1,
+      "optional": false,
+      "trigger": {
+        "type": "KINETIC_ACTIVE",
+        "machine": "create:water_wheel",
+        "minSpeed": 8
+      },
+      "ingredients": [
+        {
+          "tag": "minecraft:planks",
+          "amount": 8
+        },
+        {
+          "item": "create:shaft",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "The current can do the work for you.",
+        "Find the Water Wheel recipe and use Ponder to learn where water and the shaft belong. For the shaft, look up Andesite Alloy and its crafting recipe.",
+        "Place the Water Wheel yourself so water flows against the paddles. Connect a shaft along its axis; make sure the wheel is turning at least 8 RPM and is not overstressed."
+      ]
+    },
+    {
+      "id": "redirect",
+      "description": "Optional: craft a Cogwheel to redirect power.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:cogwheel"
+      },
+      "ingredients": [
+        {
+          "item": "create:shaft",
+          "amount": 1
+        },
+        {
+          "tag": "minecraft:planks",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "Motion does not need to travel in a straight line.",
+        "Look at the Cogwheel and its Ponder demonstration.",
+        "Craft a Cogwheel with one Shaft and one plank according to the recipe viewer. Mesh gears to change the direction of rotation."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "rotation_xp",
+        "type": "EXPERIENCE",
+        "amount": 25
+      },
+      {
+        "id": "spare_alloy",
+        "type": "ITEM",
+        "amount": 2,
+        "item": "create:andesite_alloy"
+      }
+    ],
+    "optional": {
+      "redirect": [
+        {
+          "id": "spare_shaft",
+          "type": "ITEM",
+          "amount": 2,
+          "item": "create:shaft"
+        }
+      ]
+    }
+  }
+}
