@@ -34,6 +34,14 @@ public record ObjectiveTrigger(ObjectiveTriggerType type, String itemId, String 
                 machineId = normalizeId(machineId, "Machine");
             }
 
+            case MACHINE_TRANSFER ->
+            {
+                if (minSpeed != 0f) throw new IllegalArgumentException("Transfer objectives cannot specify minimum speed.");
+                itemId = normalizeId(itemId, "Transferred item");
+                machineId = normalizeId(machineId, "Machine");
+                if (!machineId.equals("create:mechanical_arm")) throw new IllegalArgumentException("MACHINE_TRANSFER currently supports only create:mechanical_arm.");
+            }
+
             case MACHINE_PROCESS ->
             {
                 if (minSpeed != 0f) throw new IllegalArgumentException("Processing objectives cannot specify minimum speed.");
@@ -71,6 +79,11 @@ public record ObjectiveTrigger(ObjectiveTriggerType type, String itemId, String 
     public static ObjectiveTrigger machineProcess(String machineId, String outputItemId)
     {
         return new ObjectiveTrigger(ObjectiveTriggerType.MACHINE_PROCESS, outputItemId, machineId, 0f);
+    }
+
+    public static ObjectiveTrigger machineTransfer(String machineId, String itemId)
+    {
+        return new ObjectiveTrigger(ObjectiveTriggerType.MACHINE_TRANSFER, itemId, machineId, 0f);
     }
 
     private static String normalizeId(String value, String description)

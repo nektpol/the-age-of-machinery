@@ -43,8 +43,21 @@ public final class ProcessingOperationLedgerRegression
         }
 
         verifyAcceptedOutputScope();
+        verifyTransferQuantities();
 
-        System.out.println("Processing operation regressions passed: byproducts, replay, cycles, installations, server isolation, bounded eviction and exact destination commitment.");
+        System.out.println("Processing operation regressions passed: byproducts, replay, cycles, installations, server isolation, bounded eviction and exact destination commitment and arm transfer quantities.");
+    }
+
+    private static void verifyTransferQuantities()
+    {
+        require(TransferQuantity.accepted(8, 0, false) == 8, "Full delivery lost.");
+        require(TransferQuantity.accepted(8, 5, true) == 3, "Partial delivery miscounted.");
+        require(TransferQuantity.accepted(5, 0, false) == 5, "Remaining delivery miscounted.");
+        require(TransferQuantity.accepted(8, 8, true) == 0, "Rejected deposit credited.");
+        require(TransferQuantity.accepted(0, 0, true) == 0, "Empty claw credited.");
+        require(TransferQuantity.accepted(8, 2, false) == 0, "Ambiguous changed remainder credited.");
+        require(TransferQuantity.accepted(8, 9, true) == 0, "Growing remainder credited.");
+        require(TransferQuantity.accepted(8, -1, true) == 0, "Invalid negative remainder credited.");
     }
 
     private static void verifyAcceptedOutputScope()

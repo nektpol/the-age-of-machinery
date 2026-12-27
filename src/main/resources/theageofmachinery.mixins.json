@@ -12,7 +12,8 @@
     "SawBlockEntityMixin",
     "BeltDeployerCallbacksMixin",
     "BeltInventoryMixin",
-    "DepotBehaviourMixin"
+    "DepotBehaviourMixin",
+    "ArmBlockEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

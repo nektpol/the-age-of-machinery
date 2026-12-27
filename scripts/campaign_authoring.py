@@ -292,6 +292,8 @@ def progression(validation):
             target = trigger.get("machine", trigger.get("item", ""))
             if "output" in trigger:
                 target += " → " + trigger["output"]
+            if trigger["type"] == "MACHINE_TRANSFER":
+                target += " delivers " + trigger["item"]
             if "minSpeed" in trigger:
                 target += f" ≥ {trigger['minSpeed']} RPM"
             gate = "OPTIONAL" if objective["optional"] else "REQUIRED"
@@ -357,7 +359,7 @@ def new_quest(quest_id):
 
 
 def objective_template(kind, objective_id):
-    if kind not in {"MANUAL", "PICKUP_ITEM", "CRAFT_ITEM", "KINETIC_ACTIVE", "MACHINE_PROCESS"}:
+    if kind not in {"MANUAL", "PICKUP_ITEM", "CRAFT_ITEM", "KINETIC_ACTIVE", "MACHINE_PROCESS", "MACHINE_TRANSFER"}:
         raise ValueError(f"Unsupported trigger: {kind}")
     trigger = {"type": kind}
     if kind in {"CRAFT_ITEM", "PICKUP_ITEM"}:
@@ -368,6 +370,9 @@ def objective_template(kind, objective_id):
         trigger["minSpeed"] = 16
     if kind == "MACHINE_PROCESS":
         trigger["output"] = "create:iron_sheet"
+    if kind == "MACHINE_TRANSFER":
+        trigger["machine"] = "create:mechanical_arm"
+        trigger["item"] = "minecraft:iron_ingot"
     objective = {"id": objective_id, "description": "Describe this objective.", "requiredAmount": 1, "optional": False, "trigger": trigger}
     if kind == "CRAFT_ITEM":
         objective["ingredients"] = [{"item": "minecraft:oak_planks", "amount": 2}]

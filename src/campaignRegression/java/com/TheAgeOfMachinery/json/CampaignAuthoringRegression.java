@@ -52,8 +52,24 @@ public final class CampaignAuthoringRegression
         }
 
         verifyDrafts(Path.of(args[0]));
+        verifyArmTrigger(Path.of(args[0]));
 
         System.out.println("PASS: strict JSON, duplicate keys, trailing content, invalid quantities and aggregated resource diagnostics.");
+    }
+
+    private static void verifyArmTrigger(Path project) throws Exception
+    {
+        Path fixture = project.resolve("datapacks/tam_arm_acceptance/data/theageofmachinery/quests/acceptance_arm.json");
+        String json = Files.readString(fixture);
+        ResourceLocation id = ResourceLocation.parse("theageofmachinery:acceptance_arm");
+        var parsed = CampaignJsonParser.parseQuest(id, json);
+        var trigger = parsed.quest().objectives().getFirst().trigger();
+
+        require(trigger.equals(com.TheAgeOfMachinery.quest.ObjectiveTrigger.machineTransfer("create:mechanical_arm", "minecraft:iron_ingot")), "Transfer trigger did not preserve the exact machine/item.");
+        reject(id, json.replace("create:mechanical_arm", "create:mechanical_press"), ".trigger.machine");
+        reject(id, json.replace("\"item\": \"minecraft:iron_ingot\"", "\"output\": \"minecraft:iron_ingot\""), ".trigger.output");
+        reject(id, json.replace("\"item\": \"minecraft:iron_ingot\"", "\"minSpeed\": 16"), ".trigger.minSpeed");
+        System.out.println("PASS: strict Mechanical Arm transfer trigger parsing and unsupported field/machine rejection.");
     }
 
     private static void verifyDrafts(Path project) throws Exception
@@ -73,6 +89,8 @@ public final class CampaignAuthoringRegression
         threeChapters.addAll(List.of("theageofmachinery:movement_precision_saw", "theageofmachinery:movement_precision_transport",
             "theageofmachinery:movement_precision_deployer", "theageofmachinery:movement_precision_precision"));
         verifyDraft(precision, project.resolve("docs/datapacks/The_Age_of_Machinery_2.20.3_Movement_and_Precision_Draft.zip"), threeChapters, "Foundations, Scale and Heat and Movement and Precision");
+
+        verifyDraft(project.resolve("datapacks/tam_arm_acceptance"), project.resolve("docs/tests/The_Age_of_Machinery_2.20.3_Arm_Acceptance.zip"), List.of("theageofmachinery:acceptance_arm"), "Arm acceptance");
 
         verifyDraft(project.resolve("datapacks/tam_precision_acceptance"), project.resolve("docs/tests/The_Age_of_Machinery_2.20.3_Precision_Acceptance.zip"), List.of("theageofmachinery:acceptance_precision"), "Precision acceptance");
 

@@ -6,5 +6,6 @@ public enum ObjectiveTriggerType
     CRAFT_ITEM,
     PICKUP_ITEM,
     KINETIC_ACTIVE,
-    MACHINE_PROCESS
+    MACHINE_PROCESS,
+    MACHINE_TRANSFER
 }

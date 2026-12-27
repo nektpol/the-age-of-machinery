@@ -234,6 +234,18 @@ public final class CampaignJsonParser
                 return ObjectiveTrigger.kineticActive(machineId, minSpeed);
             }
 
+            case MACHINE_TRANSFER ->
+            {
+                keys(json, sourceId, path, Set.of("type", "machine", "item"));
+
+                String machineId = resourceId(json, "machine", sourceId, path + ".machine");
+                String itemId = resourceId(json, "item", sourceId, path + ".item");
+
+                if (!machineId.equals("create:mechanical_arm")) throw error(sourceId, path + ".machine", "MACHINE_TRANSFER currently supports only create:mechanical_arm.");
+
+                return ObjectiveTrigger.machineTransfer(machineId, itemId);
+            }
+
             case MACHINE_PROCESS ->
             {
                 keys(json, sourceId, path, Set.of("type", "machine", "output"));

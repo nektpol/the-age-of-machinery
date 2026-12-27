@@ -67,6 +67,12 @@ public final class CampaignDefinitionAssembler
                     requireRegisteredBlock(objective.trigger().machineId(), path + ".trigger.machine");
                 }
 
+                case MACHINE_TRANSFER ->
+                {
+                    requireRegisteredBlock(objective.trigger().machineId(), path + ".trigger.machine");
+                    requireRegisteredItem(objective.trigger().itemId(), path + ".trigger.item");
+                }
+
                 case MACHINE_PROCESS ->
                 {
                     requireRegisteredBlock(objective.trigger().machineId(), path + ".trigger.machine");

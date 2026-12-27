@@ -27,7 +27,7 @@ public final class CampaignObjectiveRouter
         Objects.requireNonNull(eventType, "Event type cannot be null.");
         Objects.requireNonNull(itemStack, "Item stack cannot be null.");
 
-        if (eventType == ObjectiveTriggerType.MANUAL) return;
+        if (eventType != ObjectiveTriggerType.CRAFT_ITEM && eventType != ObjectiveTriggerType.PICKUP_ITEM) return;
         if (itemStack.isEmpty() || amount <= 0) return;
 
         MinecraftServer server = player.getServer();

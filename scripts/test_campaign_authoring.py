@@ -157,6 +157,28 @@ class CampaignAuthoringTests(unittest.TestCase):
         self.assertTrue(arm["optional"])
         self.assertEqual(arm["trigger"], {"type": "CRAFT_ITEM", "item": "create:mechanical_arm"})
 
+    def test_arm_transfer_schema_and_export(self):
+        pack = read_pack(ROOT / "datapacks/tam_arm_acceptance")
+        validated = validate_pack(pack)
+        self.assertTrue(validated.valid, validated.format())
+        self.assertFalse(validated.diagnostics, validated.format())
+        objective = validated.quests[0]["objectives"][0]
+        self.assertEqual(objective["trigger"], objective_template("MACHINE_TRANSFER", "arm")["trigger"])
+        self.assertIn("create:mechanical_arm delivers minecraft:iron_ingot", progression(validated))
+        archive = read_pack(ROOT / "docs/tests/The_Age_of_Machinery_2.20.3_Arm_Acceptance.zip")
+        self.assertEqual(archive.keys(), pack.keys())
+        for name, content in pack.items():
+            self.assertEqual(archive[name].replace(b"\r\n", b"\n"), content.replace(b"\r\n", b"\n"))
+        path = quest_path(validated.quests[0]["id"])
+        for bad in [{"type": "MACHINE_TRANSFER", "machine": "create:mechanical_press", "item": "minecraft:iron_ingot"},
+                    {"type": "MACHINE_TRANSFER", "machine": "create:mechanical_arm", "output": "minecraft:iron_ingot"},
+                    {"type": "MACHINE_TRANSFER", "machine": "create:mechanical_arm", "item": "minecraft:iron_ingot", "minSpeed": 16}]:
+            quest = copy.deepcopy(validated.quests[0])
+            quest["objectives"][0]["trigger"] = bad
+            invalid = dict(pack)
+            invalid[path] = json_bytes(quest)
+            self.assertFalse(validate_pack(invalid).valid)
+
     def test_cli_and_draft_workflow(self):
         with tempfile.TemporaryDirectory() as temp:
             draft = Path(temp) / "draft"

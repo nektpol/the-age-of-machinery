@@ -1,0 +1,58 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:acceptance_arm",
+  "title": "Acceptance: Controlled Delivery",
+  "description": "A dedicated fixture for actual Mechanical Arm delivery quantities, not campaign content.",
+  "objectives": [
+    {
+      "id": "iron_delivery",
+      "description": "Deliver 32 Iron Ingots with a Mechanical Arm.",
+      "requiredAmount": 32,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_TRANSFER",
+        "machine": "create:mechanical_arm",
+        "item": "minecraft:iron_ingot"
+      },
+      "hints": [
+        "Choose a source and destination with the arm item before placing it.",
+        "Use a Depot as the input and another Depot or a funnel attached to a chest as output.",
+        "Power the arm and compare the actual amounts arriving at the output. Only successful deposits count."
+      ]
+    },
+    {
+      "id": "gold_delivery",
+      "description": "Optional: deliver 8 Gold Ingots with a Mechanical Arm.",
+      "requiredAmount": 8,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_TRANSFER",
+        "machine": "create:mechanical_arm",
+        "item": "minecraft:gold_ingot"
+      },
+      "hints": [
+        "The arm may route different items through the same arrangement.",
+        "Clear the destination or change its routing so gold can fit.",
+        "Put eight Gold Ingots at the input and let the arm deposit them. Iron and other items do not count for this objective."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "xp",
+        "type": "EXPERIENCE",
+        "amount": 1
+      }
+    ],
+    "optional": {
+      "gold_delivery": [
+        {
+          "id": "gold_xp",
+          "type": "EXPERIENCE",
+          "amount": 1
+        }
+      ]
+    }
+  }
+}

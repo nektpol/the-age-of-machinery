@@ -1,7 +1,5 @@
 package com.TheAgeOfMachinery.create;
 
-import com.TheAgeOfMachinery.quest.ObjectiveTrigger;
-import com.TheAgeOfMachinery.quest.ObjectiveTriggerType;
 import com.TheAgeOfMachinery.quest.PlayerQuestProgress;
 import com.TheAgeOfMachinery.quest.QuestDefinition;
 import com.TheAgeOfMachinery.quest.QuestObjective;
@@ -57,6 +55,11 @@ public final class CreateObjectiveRouter
             if (!rememberOperation(server, attributed.installationId(), processing.operationId(), processing.outputItemId())) return 0;
         }
 
+        if (event instanceof MachineTransferCompletedEvent transfer)
+        {
+            if (!rememberOperation(server, attributed.installationId(), transfer.operationId(), transfer.itemId())) return 0;
+        }
+
         Optional<CampaignRuntime> runtimeResult = CampaignRuntime.findIfStarted(server);
 
         if (runtimeResult.isEmpty()) return 0;
@@ -87,14 +90,12 @@ public final class CreateObjectiveRouter
 
             for (QuestObjective objective : definition.objectives())
             {
-                if (!matches(objective.trigger(), event)) continue;
-
                 int current = activeProgress.getObjectiveProgress(objective.id());
                 int remaining = objective.requiredAmount() - current;
 
-                if (remaining <= 0) continue;
+                int amount = CreateObjectiveMatcher.matchingAmount(objective.trigger(), event, remaining);
 
-                int amount = event instanceof ProcessingCompletedEvent processing ? Math.min(processing.outputAmount(), remaining) : 1;
+                if (amount <= 0) continue;
 
                 if (runtime.addObjectiveProgress(player, objective.id(), amount))
                 {
@@ -104,28 +105,6 @@ public final class CreateObjectiveRouter
         }
 
         return updatedObjectives;
-    }
-
-    private static boolean matches(ObjectiveTrigger trigger, CreateMachineEvent event)
-    {
-        if (!trigger.machineId().equals(event.machineBlockId().toString())) return false;
-
-        if (event instanceof KineticPowerEvent kinetic)
-        {
-            if (trigger.type() != ObjectiveTriggerType.KINETIC_ACTIVE) return false;
-            if (kinetic.overstressed()) return false;
-
-            return Math.abs(kinetic.speed()) >= trigger.minSpeed();
-        }
-
-        if (event instanceof ProcessingCompletedEvent processing)
-        {
-            if (trigger.type() != ObjectiveTriggerType.MACHINE_PROCESS) return false;
-
-            return trigger.itemId().equals(processing.outputItemId().toString());
-        }
-
-        return false;
     }
 
     private static boolean rememberOperation(MinecraftServer server, UUID installationId, UUID operationId, ResourceLocation outputItemId)

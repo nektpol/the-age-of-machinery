@@ -342,6 +342,7 @@ tasks.register('processingRegression', JavaExec) {
 
 tasks.named('check') {
     dependsOn tasks.named('processingRegression')
+    dependsOn tasks.named('machineTransferRegression')
     dependsOn tasks.named('campaignRegression')
     dependsOn tasks.named('playerViewRegression')
     dependsOn tasks.named('campaignNetworkRegression')
@@ -525,5 +526,14 @@ idea {
     module {
         downloadSources = true
         downloadJavadoc = true
+    }
+}
+
+tasks.register('machineTransferRegression', JavaExec) {
+    dependsOn tasks.named('campaignRegressionClasses')
+    classpath = sourceSets.campaignRegression.runtimeClasspath
+    mainClass = 'com.TheAgeOfMachinery.create.MachineTransferRegression'
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
     }
 }

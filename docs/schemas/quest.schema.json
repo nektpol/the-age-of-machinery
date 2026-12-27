@@ -127,6 +127,26 @@
               "$ref": "#/$defs/resourceId"
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "machine",
+            "item"
+          ],
+          "properties": {
+            "type": {
+              "const": "MACHINE_TRANSFER"
+            },
+            "machine": {
+              "const": "create:mechanical_arm"
+            },
+            "item": {
+              "$ref": "#/$defs/resourceId"
+            }
+          }
         }
       ]
     },
