@@ -79,7 +79,7 @@ public final class ReleaseArtifactRegression
                     String name = sourcePack.relativize(source).toString().replace('\\', '/');
                     sources.add(name);
                     Path packaged = archive.getPath("/" + name);
-                    require(Files.mismatch(source, packaged) == -1, "Acceptance ZIP is stale: " + name);
+                    require(ReleasePackParity.matches(source, packaged, name), "Acceptance ZIP is stale: " + name);
                 }
             }
 
