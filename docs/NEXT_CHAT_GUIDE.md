@@ -1,6 +1,6 @@
 # The Age of Machinery — fresh-chat continuation guide
 
-> **2.20.1 campaign design:** first five-quest Foundations draft and a read-only static Create+ catalog exporter. Open the draft in the existing editor; see [campaign design and catalog instructions](campaign/2.20-campaign-design.md). The user must review the campaign; full pack inventory, live balance and new Windows build remain pending.
+> **2.20.2 content audit:** developer supplied the actual Create+ catalog: 149 JARs, 7,601 static recipe candidates, 5,804 language entries and one language read warning. [Installed content and revised campaign proposal](campaign/2.20.2-createplus-audit.md) and 107 selected dependency recipes mapped. Foundations Create recipes match static evidence; Aeronautics active/nested content is still unknown. No new runtime code; design approval, survival balance, live integration and 2.20.1 full Windows build remain unconfirmed.
 
 > **2.19.4 verified build:** developer confirmed `prepareReleaseCandidate` succeeded at `5605da5` after correcting Windows checkout line-ending parity. Consolidated live acceptance, dedicated-server compatibility and actual crash investigation remain pending. [Integrated acceptance](tests/2.19.4-integrated-acceptance.md). Protocol 4; update both sides.
 
@@ -26,7 +26,7 @@
 
 > **Current work — 2.15.3 implemented, live acceptance pending (28 October 2026):** 2.15.2 was accepted, committed and pushed as `b2246eb`. New `CampaignActionPayload`, result packet, server policy/ledger/handler and `/tamclient advance` / `claim <questId> <rewardId>` route actions through the authoritative runtime. The player comes only from the packet context. Automatic codec/freshness/replay/rate/reply-correlation regressions and null analysis pass. Use [the short guide](tests/2.15.3-actions.md) to test early denial, valid client advancement and one-time claim after restarting the full Create+ client. Do not mark the new live path passed yet. No machines/datapack are needed. User authorizes commit/push after completed checks; include commit title/description after acceptance, then proceed to 2.16 after the combined 2.15.6 live gate. Campaign design remains deferred.
 
-**Checkpoint:** 2026-12-27 · **2.20.1 Foundations draft; latest confirmed full Windows build `5605da5`; grouped live acceptance deferred**
+**Checkpoint:** 2026-12-27 · **2.20.2 actual-profile static audit; latest confirmed full Windows build `5605da5`; grouped live acceptance deferred**
 **Working branch:** `feature/2.15.3-local-candidate` (do not switch to develop or merge until ready).
 **Repo (local):** `C:\the-age-of-machinery`  
 **Minecraft:** 1.21.1 · **NeoForge:** 21.1.233 · **Java:** 21  
@@ -184,6 +184,6 @@ See `docs/FUTURE_CORRECTIONS.md` for complete issue ledger; **preserve all exist
 
 ## 6. Suggested first user message in a fresh chat
 
-> Continue on `feature/2.15.3-local-candidate` from 2.20.1. Read milestones.md, README, FUTURE_CORRECTIONS and docs/campaign/2.20-campaign-design.md. Developer confirmed the 2.19.4 candidate build at `5605da5`; live gates remain pending. Open or review the Foundations native draft in the editor. Collect the local Create+ catalog with `py scripts/campaign_catalog.py .\run-createplus .\createplus-catalog.zip`, then build the full dependency map and propose later chapters. Do not mark the draft as approved without the user, bundle unreached content in the client JAR, or modify existing structurally locked worlds.
+> Continue on `feature/2.15.3-local-candidate` from 2.20.2. Read milestones.md, README, FUTURE_CORRECTIONS and docs/campaign/2.20.2-createplus-audit.md, the 107-recipe evidence and the native Foundations draft. Developer supplied the 149-JAR catalog; do not ask for another export without a profile change or actual evidence gap. Developer confirmed 2.19.4 at `5605da5`; live gates and the 2.20.1 full Windows build are unconfirmed. Proposed next step is Stage II native Scale and Heat draft, using existing item-output events for brass, steel, sand and bronze after design approval. Do not claim unsupported processes, publish content prematurely, or alter structurally locked worlds.
 
 Combined acceptance instructions: [2.19.4 integrated session](tests/2.19.4-integrated-acceptance.md), [2.19 release hardening](tests/2.19-release-hardening.md), [2.18 authoring](tests/2.18-authoring.md), [2.17 workshops](tests/2.17-workshops.md), [2.16 HUD and notifications](tests/2.16-hud.md), [2.16 hints](tests/2.16-hints.md), [2.16 journal](tests/2.16-journal.md) and [2.15.6 synchronization](tests/2.15.6-sync-acceptance.md). Do not mark either passed until confirmed.

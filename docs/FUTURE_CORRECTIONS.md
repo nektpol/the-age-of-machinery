@@ -1,6 +1,6 @@
 # The Age of Machinery — Future Corrections & Implementation Guide
 
-> **2.20.1 campaign design:** first five-quest Foundations draft and a read-only static Create+ catalog exporter. Open the draft in the existing editor; see [campaign design and catalog instructions](campaign/2.20-campaign-design.md). The user must review the campaign; full pack inventory, live balance and new Windows build remain pending.
+> **2.20.2 content audit:** developer supplied the actual Create+ catalog: 149 JARs, 7,601 static recipe candidates, 5,804 language entries and one language read warning. [Installed content and revised campaign proposal](campaign/2.20.2-createplus-audit.md) and 107 selected dependency recipes mapped. Foundations Create recipes match static evidence; Aeronautics active/nested content is still unknown. No new runtime code; design approval, survival balance, live integration and 2.20.1 full Windows build remain unconfirmed.
 
 > **2.19.4 verified build:** developer confirmed `prepareReleaseCandidate` succeeded at `5605da5` after correcting Windows checkout line-ending parity. Consolidated live acceptance, dedicated-server compatibility and actual crash investigation remain pending. [Integrated acceptance](tests/2.19.4-integrated-acceptance.md). Protocol 4; update both sides.
 
@@ -269,11 +269,11 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 
 ### D-007 — Redesign the final campaign for the whole Create+ inventory
 
-**Status:** `[~]` **P1** — 2.20.1 initial Foundations draft and static catalog tool implemented; full installed content audit and user approval pending.
+**Status:** `[~]` **P1** — 2.20.1 Foundations draft and catalog tool implemented; 2.20.2 actual-profile static audit complete (149 JARs, 107 selected dependencies). User approval, active recipe/nested content review and further chapters pending.
 
 **Observed:** The default quest asks for 16 Cobblestone before crafting a Crafting Table, although obtaining Cobblestone normally requires a pickaxe made using that table. The current prelude and six-quest workshop chapter are provisional system fixtures. Passing 2.14.6 validates quest progression/advancement/rewards, not the campaign design.
 
-**Acceptance:** After the mod systems are complete, inventory the full installed Create+ pack and its addons, map actual recipe/build dependencies, and design progression from the beginning. Cover the whole Create+ inventory rather than only the few machines currently hooked. Ensure prerequisite tools and workstations precede tasks that require them, avoid pointless recrafting/grinding, and review the proposed campaign with the user before treating it as final. Do not require a playthrough of the rejected opening as an integration-test gate. See the [five-quest Foundations draft and catalog workflow](campaign/2.20-campaign-design.md); this corrects the opening prerequisite inversion, but actual installed recipe/addon coverage remains pending.
+**Acceptance:** After the mod systems are complete, inventory the full installed Create+ pack and its addons, map actual recipe/build dependencies, and design progression from the beginning. Cover the whole Create+ inventory rather than only the few machines currently hooked. Ensure prerequisite tools and workstations precede tasks that require them, avoid pointless recrafting/grinding, and review the proposed campaign with the user before treating it as final. Do not require a playthrough of the rejected opening as an integration-test gate. See the [five-quest Foundations draft and catalog workflow](campaign/2.20-campaign-design.md); this corrects the opening prerequisite inversion, and its Create recipe checklists match the supplied static catalog. See [the installed content audit](campaign/2.20.2-createplus-audit.md); active recipe and nested Aeronautics coverage remains pending.
 
 ---
 

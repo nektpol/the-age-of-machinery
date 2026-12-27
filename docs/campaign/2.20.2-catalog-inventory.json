@@ -1,0 +1,915 @@
+{
+  "catalogFormatVersion": 1,
+  "catalogZipSha256": "35d3274f188e532ed24bad1137aeb9ce4afdeffec7686c9250028c188b33c44a",
+  "scope": "Static candidates from top-level profile mod JARs and kubejs/data; not the active Minecraft registries.",
+  "limitations": [
+    "Recipe duplicates are preserved; active overrides and conditions are not resolved.",
+    "Language keys are display-name candidates, not proof of registered item IDs.",
+    "Nested mod JARs, externally loaded pack recipes, generated recipes and script effects are not scanned.",
+    "KubeJS script filenames are reported without script contents; world data, logs and other configs are not read."
+  ],
+  "counts": {
+    "modJars": 149,
+    "recipeCandidates": 7601,
+    "uniqueRecipeIds": 7600,
+    "languageEntries": 5804,
+    "readWarnings": 1
+  },
+  "modSources": [
+    {
+      "jar": "aeroencasedpipe-1.0.7.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 16
+    },
+    {
+      "jar": "aileron-1.21.1-neoforge-1.1.4.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "alloyed-3.0.9+1.21.1-neoforge.jar",
+      "staticRecipeCandidates": 156,
+      "languageEntries": 86
+    },
+    {
+      "jar": "amendments-1.21-2.0.15-neoforge.jar",
+      "staticRecipeCandidates": 2,
+      "languageEntries": 65
+    },
+    {
+      "jar": "another_furniture-neoforge-4.0.2.jar",
+      "staticRecipeCandidates": 234,
+      "languageEntries": 186
+    },
+    {
+      "jar": "appleskin-neoforge-mc1.21-3.0.9.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "architectury-13.0.8-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "ArmorStatues-v21.1.0-1.21.1-NeoForge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "asynclogger-1.1.4+1.21.1-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "AsyncParticles-21.1.0b-beta.2+1.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "AxesAreWeapons-1.10.2-neoforge-1.21.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "BadOptimizations-2.4.1-1.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "ballastmod-0.1.0.jar",
+      "staticRecipeCandidates": 1,
+      "languageEntries": 2
+    },
+    {
+      "jar": "balm-neoforge-1.21.1-21.0.58.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "bellsandwhistles-0.4.7-1.21.1.jar",
+      "staticRecipeCandidates": 53,
+      "languageEntries": 36
+    },
+    {
+      "jar": "betterbiomeblend-1.5.2.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "bits_n_bobs-0.0.44.jar",
+      "staticRecipeCandidates": 170,
+      "languageEntries": 139
+    },
+    {
+      "jar": "bookshelf-neoforge-1.21.1-21.1.81.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "brick_and_mortar-neoforge-1.21.1-1.1.0.jar",
+      "staticRecipeCandidates": 564,
+      "languageEntries": 312
+    },
+    {
+      "jar": "c2me-neoforge-mc1.21.1-0.3.0+alpha.0.93.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "carryon-neoforge-1.21.1-2.2.4.4.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "CarryOnAeroCompat-1.21.1-1.1.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "cerulean-neoforge-1.0.0-1.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "chat_heads-0.15.2-neoforge-1.21.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "cloth-config-15.0.140-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "Companion-1.21.1-NeoForge-6.2.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "ConfiguredDefaults-v21.1.3-1.21.1-NeoForge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "connectiblechains-neoforge-1.21.1-2.1.0.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "connector-2.0.0-beta.14+1.21.1-full.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "ConnectorExtras-1.12.1+1.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "continuity-3.0.0+1.21.neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "Controlling-neoforge-1.21.1-19.0.5.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "coroutil-neoforge-1.21.0-1.3.8.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "Create Components and Additions 2.3.jar",
+      "staticRecipeCandidates": 10,
+      "languageEntries": 7
+    },
+    {
+      "jar": "create-1.21.1-6.0.10.jar",
+      "staticRecipeCandidates": 1884,
+      "languageEntries": 905
+    },
+    {
+      "jar": "create-aeronautics-bundled-1.21.1-1.3.0.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "create-cardboarded-conveynience-1.21.1-neoforge-1.0.0.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "create-enchantment-industry-2.4.2.jar",
+      "staticRecipeCandidates": 43,
+      "languageEntries": 34
+    },
+    {
+      "jar": "create-extended-wrenches-1.21.1-2.0.2.jar",
+      "staticRecipeCandidates": 70,
+      "languageEntries": 6
+    },
+    {
+      "jar": "create-shufflefilter-2.1.0-neo.jar",
+      "staticRecipeCandidates": 8,
+      "languageEntries": 23
+    },
+    {
+      "jar": "create_factory-0.7a-1.21.1.jar",
+      "staticRecipeCandidates": 82,
+      "languageEntries": 54
+    },
+    {
+      "jar": "create_pattern_schematics-2.0.10.jar",
+      "staticRecipeCandidates": 4,
+      "languageEntries": 10
+    },
+    {
+      "jar": "createbigcannons-5.11.6+mc.1.21.1.jar",
+      "staticRecipeCandidates": 151,
+      "languageEntries": 394
+    },
+    {
+      "jar": "CreateDragonsPlus-1.11.2b.jar",
+      "staticRecipeCandidates": 119,
+      "languageEntries": 118
+    },
+    {
+      "jar": "createframed-1.21.1-1.7.3.jar",
+      "staticRecipeCandidates": 345,
+      "languageEntries": 265
+    },
+    {
+      "jar": "createprism-1.2.2.jar",
+      "staticRecipeCandidates": 20,
+      "languageEntries": 45
+    },
+    {
+      "jar": "CutThrough-v21.1.0-1.21.1-NeoForge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "DetailArmorBarReconstructed-5.0.1+1.21.1-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "Ding-1.21-NeoForge-1.5.0.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "distractingtrims-neoforge-1.21.1-21.1.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "dynamic-fps-3.11.4+minecraft-1.21.0-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "e4mc-neoforge-6.1.2.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "EasyAnvils-v21.1.0-1.21.1-NeoForge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "eatinganimation-1.21.0-6.0.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "ecologics-1.21.1-2.3.6.jar",
+      "staticRecipeCandidates": 101,
+      "languageEntries": 121
+    },
+    {
+      "jar": "eg-inventory-blur-1.0.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "emi-1.1.24+1.21.1+neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "emi_loot-0.7.9+1.21+neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "emixx-neoforge-2.2.0.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "ends_delight-2.6+neoforge.1.21.1.jar",
+      "staticRecipeCandidates": 75,
+      "languageEntries": 63
+    },
+    {
+      "jar": "entity_model_features-3.2.4-1.21-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "entity_texture_features_1.21-neoforge-7.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "entityculling-neoforge-1.10.2-mc1.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "explosiveenhancement-neoforge-1.21.1-1.1.2.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "FarmersDelight-1.21.1-1.3.2.jar",
+      "staticRecipeCandidates": 333,
+      "languageEntries": 236
+    },
+    {
+      "jar": "fastpaintings-1.21-1.3.0-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 1
+    },
+    {
+      "jar": "ferritecore-7.0.3-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "flerovium-neoforge-1.21.1-1.0.18-all.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "forgified-fabric-api-0.116.7+2.2.4+1.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "fzzy_config-0.7.6+1.21+neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "gml-6.0.2.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "GPUTape-1.20.6-1.21x-1.0.3.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "iChunUtil-1.21-NeoForge-1.0.3.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "ImmediatelyFast-NeoForge-1.6.10+1.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "Ixeris-4.4.4+1.21.1-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "Kerria-1.3.0+1.21.1-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "Kiwi-1.21.1-NeoForge-15.8.4.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 2
+    },
+    {
+      "jar": "konkrete_neoforge_1.9.9_MC_1.21.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "kotlinforforge-5.11.0-all.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "lambdynamiclights-4.8.8+1.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "lithium-neoforge-0.15.3+mc1.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "lodestone-1.21.1-1.8.2.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "lootr-neoforge-1.21.1-1.11.37.120.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 9
+    },
+    {
+      "jar": "map_atlases-neoforge-1.21-6.6.0.jar",
+      "staticRecipeCandidates": 4,
+      "languageEntries": 14
+    },
+    {
+      "jar": "minersdelight-1.21.1-1.4.5.jar",
+      "staticRecipeCandidates": 66,
+      "languageEntries": 95
+    },
+    {
+      "jar": "modelfix-1.21-1.10.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "modernfix-neoforge-5.27.12+mc1.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "moonlight-neoforge-1.21.1-3.0.17.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 3
+    },
+    {
+      "jar": "more_sounds-1.21.x-0.3.0-beta.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "moreculling-neoforge-1.21.1-1.0.8.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "MouseTweaks-neoforge-mc1.21-2.26.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "mru-1.0.19+LTS+1.21.1+neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "MyNethersDelight-1.21.1-1.10.2.jar",
+      "staticRecipeCandidates": 134,
+      "languageEntries": 119
+    },
+    {
+      "jar": "neobeefix-1.21.1-2.0.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "netherite_horse_armor-neoforge-1.21.1-2.0a.jar",
+      "staticRecipeCandidates": 1,
+      "languageEntries": 1
+    },
+    {
+      "jar": "netherportalfix-neoforge-1.21.1-21.1.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "Not Enough Recipe Book-NEOFORGE-0.4.3+1.21.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "notenoughanimations-neoforge-1.12.3-mc1.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "OctoLib-NEOFORGE-0.6.2+1.21.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "ParticleEffects-1.4.0+1.21.1+neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "polytone-neoforge-1.21-3.7.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "potionstacks-1.0.0.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "prickle-neoforge-1.21.1-21.1.11.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "progresspeek-1.0.1+1.21.1-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "PuzzlesLib-v21.1.51-1.21.1-NeoForge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "Quark-4.1-480.jar",
+      "staticRecipeCandidates": 1503,
+      "languageEntries": 921
+    },
+    {
+      "jar": "quick-pack-neoforge-1.3.2+1.21.8.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "railways-0.2.1+neoforge-mc1.21.1.jar",
+      "staticRecipeCandidates": 1071,
+      "languageEntries": 1064
+    },
+    {
+      "jar": "reeses-sodium-options-neoforge-2.0.5+mc1.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "reliable_advancements-neoforge-1.21.1-4.0.0.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "resourcefulconfig-neoforge-1.21-3.0.11.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "Resourcify (1.21.1-neoforge)-1.8.3.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "ritchiesprojectilelib-2.1.2+mc.1.21.1-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "sable-neoforge-1.21.1-2.0.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "sablebeyond-neoforge-1.21.1-v0.4.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "sablephysicscompat-1.3.0.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 2
+    },
+    {
+      "jar": "scholar-neoforge-1.21.1-1.1.16.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "seamlesssleep-neoforge-1.21-2.5.3.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 1
+    },
+    {
+      "jar": "Searchables-neoforge-1.21.1-1.0.2.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "sliceanddice-forge-4.2.4.jar",
+      "staticRecipeCandidates": 8,
+      "languageEntries": 5
+    },
+    {
+      "jar": "smart_bounds-1.0.0.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "SmartBlockPlacement-2.0.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "smarterfarmers-1.21-2.2.4-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "smoothswapping-0.9.3.2-1.21.1-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "sodium-extra-neoforge-0.8.7+mc1.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "sodium-neoforge-0.8.12-beta.1+mc1.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "sophisticatedbackpacks-1.21.1-3.25.63.1912.jar",
+      "staticRecipeCandidates": 75,
+      "languageEntries": 137
+    },
+    {
+      "jar": "sophisticatedcore-1.21.1-1.4.58.2026.jar",
+      "staticRecipeCandidates": 1,
+      "languageEntries": 11
+    },
+    {
+      "jar": "sounds-2.4.22+lts+1.21.1-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "statuseffectbars-1.21.1-NeoForge-1.0.2.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "structure_layout_optimizer-neoforge-1.0.12.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "supplementaries-neoforge-1.21.1-3.6.8.jar",
+      "staticRecipeCandidates": 313,
+      "languageEntries": 296
+    },
+    {
+      "jar": "toomanyrecipeviewers-0.8.1+mc.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "trashslot-neoforge-1.21.1-21.1.11.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "txnilib-neoforge-1.0.24-1.21.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "Updating World Icon-neoforge-1.21.1-1.0.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "voicechat-neoforge-1.21.1-2.6.18.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "yeetusexperimentus-neoforge-87.0.0.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "YungsApi-1.21.1-NeoForge-5.1.6.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "YungsBetterDesertTemples-1.21.1-NeoForge-4.1.5.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "YungsBetterDungeons-1.21.1-NeoForge-5.1.4.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "YungsBetterNetherFortresses-1.21.1-NeoForge-3.1.5.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "YungsBetterOceanMonuments-1.21.1-NeoForge-4.1.2.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "YungsBetterStrongholds-1.21.1-NeoForge-5.1.3.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "YungsExtras-1.21.1-NeoForge-5.1.1.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "Zeta-1.1-40.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "zfastnoise-1.0.11+2+1.21.1+neoforge.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    },
+    {
+      "jar": "zume-1.2.2.jar",
+      "staticRecipeCandidates": 0,
+      "languageEntries": 0
+    }
+  ],
+  "recipeNamespaceCounts": {
+    "alloyed": 156,
+    "amendments": 2,
+    "another_furniture": 234,
+    "ballastmod": 1,
+    "bellsandwhistles": 53,
+    "bits_n_bobs": 156,
+    "brewinandchewin": 1,
+    "brick_and_mortar": 564,
+    "create": 1899,
+    "create_ca": 10,
+    "create_dragons_plus": 119,
+    "create_enchantment_industry": 43,
+    "create_factory": 82,
+    "create_pattern_schematics": 4,
+    "createbigcannons": 148,
+    "createframed": 345,
+    "createprism": 20,
+    "createshufflefilter": 8,
+    "ecologics": 101,
+    "ends_delight": 75,
+    "extendedwrenches": 70,
+    "farmersdelight": 339,
+    "farmersrespite": 1,
+    "map_atlases": 4,
+    "minecraft": 7,
+    "minersdelight": 63,
+    "mynethersdelight": 124,
+    "mypersonaldelight": 1,
+    "netherite_horse_armor": 1,
+    "quark": 1503,
+    "railways": 1071,
+    "sliceanddice": 7,
+    "sophisticatedbackpacks": 75,
+    "sophisticatedcore": 1,
+    "supplementaries": 313
+  },
+  "serializerCounts": {
+    "alloyed:forging": 3,
+    "alloyed:forging_shaped": 15,
+    "amendments:dye_bottle": 1,
+    "brewinandchewin:fermenting": 1,
+    "brick_and_mortar:kiln_firing": 70,
+    "crafting_shapeless": 1,
+    "create:compacting": 26,
+    "create:crushing": 212,
+    "create:cutting": 51,
+    "create:deploying": 169,
+    "create:emptying": 11,
+    "create:filling": 55,
+    "create:haunting": 23,
+    "create:item_application": 44,
+    "create:item_copying": 1,
+    "create:mechanical_crafting": 88,
+    "create:milling": 255,
+    "create:mixing": 146,
+    "create:pressing": 48,
+    "create:sandpaper_polishing": 1,
+    "create:sequenced_assembly": 356,
+    "create:splashing": 67,
+    "create:toolbox_dyeing": 1,
+    "create_dragons_plus:ending": 7,
+    "create_dragons_plus:freezing": 4,
+    "create_enchantment_industry:grinding": 7,
+    "create_enchantment_industry:infusing": 1,
+    "createbigcannons:autocannon_ammo_container_filling_deployer": 1,
+    "createbigcannons:big_cartridge_filling": 1,
+    "createbigcannons:big_cartridge_filling_deployer": 1,
+    "createbigcannons:cartridge_assembly": 1,
+    "createbigcannons:cartridge_assembly_deployer": 1,
+    "createbigcannons:fuze_removal": 1,
+    "createbigcannons:melting": 12,
+    "createbigcannons:munition_fuzing": 1,
+    "createbigcannons:munition_fuzing_deployer": 1,
+    "createbigcannons:tracer_application": 1,
+    "createbigcannons:tracer_application_deployer": 1,
+    "createbigcannons:tracer_removal": 1,
+    "extendedwrenches:wrench_dye": 1,
+    "extendedwrenches:wrench_material_swap": 65,
+    "farmersdelight:cooking": 73,
+    "farmersdelight:cutting": 152,
+    "farmersdelight:dough": 1,
+    "farmersdelight:food_serving": 2,
+    "immersiveengineering:cloche": 4,
+    "immersiveengineering:crusher": 8,
+    "immersiveengineering:fermenter": 1,
+    "immersiveengineering:metal_press": 1,
+    "immersiveengineering:squeezer": 2,
+    "jeed:effect_provider": 2,
+    "jeed:potion_provider": 1,
+    "map_atlases:adding_atlas": 1,
+    "map_atlases:antique_atlas": 1,
+    "map_atlases:crafting_atlas": 1,
+    "map_atlases:cutting_atlas": 1,
+    "minecraft:blasting": 36,
+    "minecraft:campfire_cooking": 29,
+    "minecraft:crafting_shaped": 2571,
+    "minecraft:crafting_shapeless": 1299,
+    "minecraft:smelting": 117,
+    "minecraft:smithing_transform": 13,
+    "minecraft:smithing_trim": 1,
+    "minecraft:smoking": 34,
+    "minecraft:stonecutting": 1417,
+    "neoforge:conditional": 3,
+    "quark:dye_item": 1,
+    "quark:elytra_duplication": 1,
+    "quark:exclusion": 1,
+    "quark:mixed_exclusion": 4,
+    "quark:slab_to_block": 1,
+    "quark:smithing_rune": 18,
+    "sophisticatedbackpacks:backpack_dye": 1,
+    "sophisticatedbackpacks:backpack_upgrade": 5,
+    "sophisticatedbackpacks:basic_backpack": 1,
+    "sophisticatedbackpacks:smithing_backpack_upgrade": 1,
+    "sophisticatedcore:upgrade_clear": 1,
+    "sophisticatedcore:upgrade_next_tier": 22,
+    "supplementaries:add_charges": 3,
+    "supplementaries:antique_book": 2,
+    "supplementaries:bamboo_spikes_tipped": 1,
+    "supplementaries:blackboard_duplicate": 1,
+    "supplementaries:confetti_dye": 1,
+    "supplementaries:flag_from_banner": 1,
+    "supplementaries:item_lore": 2,
+    "supplementaries:present_dye": 1,
+    "supplementaries:safe": 1,
+    "supplementaries:soap_clearing": 1,
+    "supplementaries:sus_crafting": 3,
+    "supplementaries:trapped_present": 1,
+    "supplementaries:weathered_map": 2
+  },
+  "duplicateRecipeIds": {
+    "create:crafting/appliances/slime_ball": [
+      {
+        "source": "mods/create-1.21.1-6.0.10.jar",
+        "entry": "data/create/recipe/crafting/appliances/slime_ball.json"
+      },
+      {
+        "source": "mods/sliceanddice-forge-4.2.4.jar",
+        "entry": "data/create/recipe/crafting/appliances/slime_ball.json"
+      }
+    ]
+  },
+  "kubejsScriptNames": [],
+  "readWarnings": [
+    {
+      "source": "mods/ParticleEffects-1.4.0+1.21.1+neoforge.jar",
+      "entry": "assets/particle_effects/lang/en_us.json",
+      "reason": "JSONDecodeError"
+    }
+  ]
+}

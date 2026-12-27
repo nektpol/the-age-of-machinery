@@ -72,6 +72,6 @@
 ### 2.20 — Campaign design and content production
 - [x] 2.19.4 automated build/staging confirmed at `5605da5` (user report); separate live gate remains open.
 - [ ] 2.20.1 — First chapter Foundations: five native draft quests, 14 objectives, progressive hints, modest rewards, external ZIP and runtime authoring regression; offline source/export checks passed, new Windows build and design approval pending.
-- [ ] 2.20.2 — Installed Create+ content catalog and dependency audit: standalone local read-only catalog exporter implemented and fixture-tested; actual profile export and review pending.
+- [x] 2.20.2 — Installed Create+ static content catalog and dependency audit: actual profile export supplied (149 JARs, 7,601 candidates, 5,804 language entries); 107 selected recipes mapped, full derived inventory and revised campaign proposal recorded. **Design approval, active recipe/registry and nested Aeronautics inspection remain pending.** See `docs/campaign/2.20.2-createplus-audit.md`.
 - [ ] 2.20.3 — Author further approved chapters from the actual installed pack, map unsupported gameplay goals to trusted objective evidence before adding engine features.
 - [ ] 2.20.4 — Final chapter flow and reward balance, schema/runtime capacity, fresh survival playthrough and final distribution review. See `docs/campaign/2.20-campaign-design.md`.
