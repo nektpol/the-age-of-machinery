@@ -38,8 +38,8 @@
 ### 2.15 — Client Synchronization and Visibility
 - [x] 2.15.1 — Authorized Player State Model: active quest, objective progress, ingredient quantities, completed history and earned rewards; exclude future quests and unearned rewards. Completed; automatic checks passed, accepted for commit without a manual game test.
 - [x] 2.15.2 — Server-to-Client Synchronization: player-scoped delivery, batching, join/rejoin and reload refresh (automatic and full Create+ live checks passed; user confirmed 2026-10-28).
-- [ ] 2.15.3 — Client Action Requests: server-validated Advance and Claim requests bound to the packet sender; no client-supplied progress or target UUID. Implemented; automatic checks passed, short live acceptance pending.
-- [ ] 2.15.4 — Client State Consistency: apply revisions, handle stale state/action results and clear cached state when leaving a world.
+- [ ] 2.15.3 — Client Action Requests: server-validated Advance and Claim requests bound to the packet sender; no client-supplied progress or target UUID. Implemented; automatic checks passed, live acceptance deferred to 2.15.6 by developer.
+- [ ] 2.15.4 — Client State Consistency: monotonic revisions, correlated action/snapshot reconciliation, connection clearing. Implementation candidate; expanded automatic checks pending build, grouped live acceptance at 2.15.6.
 - [ ] 2.15.5 — Restrained Progress Feedback: replace per-item chat spam with state updates and one-time completion feedback; keep administrator diagnostics.
 - [ ] 2.15.6 — Practical Synchronization Tests: check authorized visibility, progress updates, advance/claim, duplicate rejection and reconnect using small fixtures. Two-account testing remains a separate gate until available.
 

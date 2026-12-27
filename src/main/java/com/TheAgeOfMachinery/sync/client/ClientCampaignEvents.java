@@ -55,7 +55,7 @@ public final class ClientCampaignEvents
 
         if (snapshot.isEmpty() || snapshot.get().view().activeQuest().isEmpty())
         {
-            message(source, "No active quest is available in the client snapshot.");
+            message(source, "No active quest is available in the client snapshot. Action state: " + ClientCampaignState.actionState());
             return 0;
         }
 
@@ -68,7 +68,7 @@ public final class ClientCampaignEvents
 
         if (snapshot.isEmpty())
         {
-            message(source, "Wait for the campaign snapshot before requesting an action.");
+            message(source, "Campaign actions are not ready: " + ClientCampaignState.actionState());
             return 0;
         }
 
@@ -77,7 +77,7 @@ public final class ClientCampaignEvents
 
         if (!ClientCampaignState.registerRequest(requestId))
         {
-            message(source, "Wait for pending campaign actions to finish.");
+            message(source, "Campaign actions are not ready: " + ClientCampaignState.actionState());
             return 0;
         }
 
@@ -100,13 +100,14 @@ public final class ClientCampaignEvents
 
         if (snapshot.isEmpty())
         {
-            message(source, "No campaign snapshot received on this connection.");
+            message(source, "No campaign snapshot received on this connection. Action state: " + ClientCampaignState.actionState());
             return 0;
         }
 
         var payload = snapshot.get();
         PlayerCampaignView view = payload.view();
-        ClientCampaignState.lastResult().ifPresent(result -> message(source, "Last campaign action: " + result.status()));
+        ClientCampaignState.lastResult().ifPresent(result -> message(source, "Last campaign action: " + result.status() + "; server revision " + result.playerRevision()));
+        message(source, "Campaign actions: " + ClientCampaignState.actionState());
         message(source, "Campaign snapshot #" + payload.sequence() + "; player revision " + view.playerRevision() + "; initialized=" + view.initialized() + "; complete=" + view.campaignComplete());
 
         if (view.activeQuest().isPresent())

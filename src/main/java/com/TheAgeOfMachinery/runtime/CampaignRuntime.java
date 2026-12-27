@@ -176,6 +176,11 @@ public final class CampaignRuntime
         return rewardManager.getPlayerRewardsSnapshot(playerId);
     }
 
+    public long getPlayerRevision(ServerPlayer player)
+    {
+        return savedData.getPlayerRevision(validateOnlinePlayer(player));
+    }
+
     public PlayerCampaignView getPlayerView(ServerPlayer player)
     {
         UUID playerId = validateOnlinePlayer(player);

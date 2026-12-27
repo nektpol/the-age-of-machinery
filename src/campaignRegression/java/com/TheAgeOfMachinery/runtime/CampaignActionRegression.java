@@ -41,10 +41,15 @@ public final class CampaignActionRegression
             for (CampaignActionResult.Status status : CampaignActionResult.Status.values())
             {
                 buffer.clear();
-                var result = new CampaignActionResult(requestId, status);
+                var result = new CampaignActionResult(requestId, status, 5);
                 CampaignActionResult.CODEC.encode(buffer, result);
                 require(result.equals(CampaignActionResult.CODEC.decode(buffer)), "Action result changed during serialization.");
             }
+
+            buffer.clear();
+            var unavailable = new CampaignActionResult(requestId, CampaignActionResult.Status.REJECTED, -1);
+            CampaignActionResult.CODEC.encode(buffer, unavailable);
+            require(unavailable.equals(CampaignActionResult.CODEC.decode(buffer)), "Unavailable revision sentinel changed during serialization.");
         }
         finally
         {
@@ -103,23 +108,101 @@ public final class CampaignActionRegression
         require(limited.execute(claim, 0, () -> { throw new AssertionError("Rate-limited action executed."); }) == CampaignActionResult.Status.TOO_MANY_REQUESTS, "Request rate was not bounded.");
         require(limited.execute(claim, 20, () -> CampaignActionResult.Status.SUCCESS) == CampaignActionResult.Status.SUCCESS, "Rate window did not reset.");
 
+        verifyClientConsistency(view);
+
+        System.out.println("PASS: action/result codecs, authority-free requests, freshness/replay/rate guards, connection-bound correlation, monotonic revisions and action/snapshot reconciliation.");
+    }
+
+    private static void verifyClientConsistency(PlayerCampaignView view)
+    {
         Object connection = new Object();
         Object otherConnection = new Object();
+        UUID firstId = UUID.randomUUID();
+        UUID secondId = UUID.randomUUID();
+        UUID thirdId = UUID.randomUUID();
         ClientCampaignState.connected(connection);
-        ClientCampaignState.receive(connection, new PlayerCampaignPayload(1, view));
-        ClientCampaignState.registerRequest(requestId);
-        var result = new CampaignActionResult(requestId, CampaignActionResult.Status.SUCCESS);
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.WAITING_FOR_SNAPSHOT, "Client was ready before receiving its initial snapshot.");
+        require(!ClientCampaignState.registerRequest(firstId), "Request allowed before an initial snapshot.");
+        require(ClientCampaignState.receive(connection, new PlayerCampaignPayload(1, view)), "Initial snapshot rejected.");
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.READY, "Client not ready after initial snapshot.");
+
+        // Result arrives before its authoritative mutation snapshot.
+        require(ClientCampaignState.registerRequest(firstId), "Action was not registered.");
+        require(!ClientCampaignState.registerRequest(secondId), "Second action was accepted while the first was pending.");
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.WAITING_FOR_RESULT, "In-flight action not tracked.");
+        var result = new CampaignActionResult(firstId, CampaignActionResult.Status.SUCCESS, 5);
         require(!ClientCampaignState.receiveResult(otherConnection, result), "Another connection supplied an action result.");
         require(ClientCampaignState.receiveResult(connection, result), "Pending action result was lost.");
         require(!ClientCampaignState.receiveResult(connection, result), "Duplicate action result was accepted.");
-        require(!ClientCampaignState.receiveResult(connection, new CampaignActionResult(UUID.randomUUID(), CampaignActionResult.Status.SUCCESS)), "Unsolicited action result was accepted.");
-        ClientCampaignState.registerRequest(claim.requestId());
+        require(!ClientCampaignState.receiveResult(connection, new CampaignActionResult(UUID.randomUUID(), CampaignActionResult.Status.SUCCESS, 5)), "Unsolicited action result was accepted.");
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.WAITING_FOR_REVISION, "Success unlocked actions before the updated snapshot.");
+        require(!ClientCampaignState.registerRequest(secondId), "Second action accepted before the committed revision.");
+        require(ClientCampaignState.receive(connection, new PlayerCampaignPayload(2, view)), "Same-revision refresh was rejected.");
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.WAITING_FOR_REVISION, "Presentation refresh incorrectly satisfied a mutation.");
+        var updated = revision(view, 5);
+        require(ClientCampaignState.receive(connection, new PlayerCampaignPayload(3, updated)), "Committed snapshot was rejected.");
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.READY, "Committed snapshot did not unlock actions.");
+        require(!ClientCampaignState.receive(connection, new PlayerCampaignPayload(4, view)), "Higher delivery sequence rolled back player revision.");
+        require(ClientCampaignState.snapshot().orElseThrow().view().playerRevision() == 5, "Revision rollback changed the cached state.");
+
+        // Snapshot arrives before the result, including a newer unrelated progress revision.
+        require(ClientCampaignState.registerRequest(secondId), "Second action was not registered.");
+        require(ClientCampaignState.receive(connection, new PlayerCampaignPayload(5, revision(view, 7))), "Newer snapshot rejected.");
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.WAITING_FOR_RESULT, "Snapshot released an unacknowledged request.");
+        require(!ClientCampaignState.receiveResult(connection, result), "Delayed first result affected the second request.");
+        require(ClientCampaignState.receiveResult(connection, new CampaignActionResult(secondId, CampaignActionResult.Status.SUCCESS, 6)), "Earlier committed result did not correlate.");
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.READY, "Already newer snapshot did not satisfy the result.");
+
+        // Rejected stale request still waits for the server revision; normal denial does not.
+        require(ClientCampaignState.registerRequest(thirdId), "Third action was not registered.");
+        require(ClientCampaignState.receiveResult(connection, new CampaignActionResult(thirdId, CampaignActionResult.Status.STALE_STATE, 8)), "Stale request result lost.");
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.WAITING_FOR_REVISION, "Stale request allowed retry against old state.");
+        require(ClientCampaignState.receive(connection, new PlayerCampaignPayload(6, revision(view, 9))), "Fresh replacement snapshot rejected.");
+        UUID denialId = UUID.randomUUID();
+        require(ClientCampaignState.registerRequest(denialId), "Action not allowed after stale-state recovery.");
+        require(ClientCampaignState.receiveResult(connection, new CampaignActionResult(denialId, CampaignActionResult.Status.NOT_EARNED, 9)), "Normal denial was lost.");
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.READY, "Unchanged-revision denial blocked future requests.");
+
+        UUID cancelled = UUID.randomUUID();
+        require(ClientCampaignState.registerRequest(cancelled), "Cancellation fixture not registered.");
+        ClientCampaignState.cancelRequest(UUID.randomUUID());
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.WAITING_FOR_RESULT, "Unrelated cancellation released the active request.");
+        ClientCampaignState.cancelRequest(cancelled);
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.READY, "Failed send did not release its own request.");
+        require(!ClientCampaignState.receiveResult(connection, new CampaignActionResult(cancelled, CampaignActionResult.Status.SUCCESS, 10)), "Cancelled request result was accepted.");
+
+        UUID wrongSession = UUID.randomUUID();
+        require(ClientCampaignState.registerRequest(wrongSession), "Wrong-session fixture not registered.");
+        require(ClientCampaignState.receiveResult(connection, new CampaignActionResult(wrongSession, CampaignActionResult.Status.WRONG_SESSION, 0)), "Wrong-session result was lost.");
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.RECONNECT_REQUIRED && ClientCampaignState.snapshot().isEmpty(), "Wrong session retained stale state.");
+        require(!ClientCampaignState.receive(connection, new PlayerCampaignPayload(7, revision(view, 10))), "Invalidated connection accepted another snapshot.");
+        require(!ClientCampaignState.registerRequest(UUID.randomUUID()), "Invalidated connection allowed actions.");
+
         ClientCampaignState.connected(otherConnection);
         require(ClientCampaignState.lastResult().isEmpty(), "Reconnect retained an old action result.");
-        require(!ClientCampaignState.receiveResult(otherConnection, new CampaignActionResult(claim.requestId(), CampaignActionResult.Status.SUCCESS)), "Reconnect retained old pending actions.");
+        require(!ClientCampaignState.receiveResult(otherConnection, new CampaignActionResult(wrongSession, CampaignActionResult.Status.SUCCESS, 10)), "Reconnect retained old pending actions.");
+        require(!ClientCampaignState.receive(connection, new PlayerCampaignPayload(99, revision(view, 99))), "Old connection updated a new session.");
+        var freshSession = new PlayerCampaignView(UUID.randomUUID(), 1, true, false, view.activeQuest(), view.history(), view.rewards());
+        require(ClientCampaignState.receive(otherConnection, new PlayerCampaignPayload(1, freshSession)), "New session did not reset the revision baseline.");
+        UUID inconsistent = UUID.randomUUID();
+        require(ClientCampaignState.registerRequest(inconsistent), "New connection could not register request.");
+        require(ClientCampaignState.receiveResult(otherConnection, new CampaignActionResult(inconsistent, CampaignActionResult.Status.SUCCESS, 1)), "Inconsistent response was not handled.");
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.RECONNECT_REQUIRED, "Successful mutation without revision advance was accepted as consistent.");
         ClientCampaignState.disconnected(otherConnection);
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.DISCONNECTED && ClientCampaignState.snapshot().isEmpty() && ClientCampaignState.lastResult().isEmpty(), "Disconnect retained client data.");
 
-        System.out.println("PASS: action/result codecs, fixed authority-free request fields, session/revision/quest guards, replay/body/reentrancy/exception guards, rate limits and connection-bound result correlation.");
+        ClientCampaignState.connected(connection);
+        require(ClientCampaignState.receive(connection, new PlayerCampaignPayload(1, revision(view, 4))), "Reconnect failed after inconsistency.");
+        UUID unavailable = UUID.randomUUID();
+        require(ClientCampaignState.registerRequest(unavailable), "Unavailable fixture not registered.");
+        require(ClientCampaignState.receiveResult(connection, new CampaignActionResult(unavailable, CampaignActionResult.Status.REJECTED, -1)), "Runtime-unavailable result was not handled.");
+        require(ClientCampaignState.actionState() == ClientCampaignState.ActionState.RECONNECT_REQUIRED, "Unavailable runtime retained usable client state.");
+        ClientCampaignState.disconnected(connection);
+    }
+
+    private static PlayerCampaignView revision(PlayerCampaignView view, long revision)
+    {
+        return new PlayerCampaignView(view.sessionId(), revision, view.initialized(), view.campaignComplete(), view.activeQuest(), view.history(), view.rewards());
     }
 
     private static void require(boolean condition, String message)

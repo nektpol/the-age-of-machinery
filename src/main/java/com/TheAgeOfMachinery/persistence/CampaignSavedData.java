@@ -153,6 +153,13 @@ public class CampaignSavedData extends SavedData
         return PlayerRewardInventoryCodec.read(PlayerRewardInventoryCodec.write(inventory));
     }
 
+    public long getPlayerRevision(UUID playerId)
+    {
+        Objects.requireNonNull(playerId, "Player ID cannot be null.");
+        PlayerState state = players.get(playerId);
+        return state == null ? 0 : state.revision();
+    }
+
     public Optional<PlayerSnapshot> getPlayerSnapshot(UUID playerId)
     {
         Objects.requireNonNull(playerId, "Player ID cannot be null.");

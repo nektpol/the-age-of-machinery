@@ -9,7 +9,7 @@ import javax.annotation.Nonnull;
 import java.util.Objects;
 import java.util.UUID;
 
-public record CampaignActionResult(UUID requestId, Status status) implements CustomPacketPayload
+public record CampaignActionResult(UUID requestId, Status status, long playerRevision) implements CustomPacketPayload
 {
     public enum Status
     {
@@ -34,7 +34,7 @@ public record CampaignActionResult(UUID requestId, Status status) implements Cus
         @Nonnull
         public CampaignActionResult decode(@Nonnull FriendlyByteBuf buffer)
         {
-            return new CampaignActionResult(buffer.readUUID(), buffer.readEnum(Status.class));
+            return new CampaignActionResult(buffer.readUUID(), buffer.readEnum(Status.class), buffer.readVarLong());
         }
 
         @Override
@@ -42,6 +42,7 @@ public record CampaignActionResult(UUID requestId, Status status) implements Cus
         {
             buffer.writeUUID(Objects.requireNonNull(result.requestId()));
             buffer.writeEnum(Objects.requireNonNull(result.status()));
+            buffer.writeVarLong(result.playerRevision());
         }
     };
 
@@ -49,6 +50,7 @@ public record CampaignActionResult(UUID requestId, Status status) implements Cus
     {
         Objects.requireNonNull(requestId);
         Objects.requireNonNull(status);
+        if (playerRevision < -1 || (playerRevision == -1 && status != Status.REJECTED)) throw new IllegalArgumentException("Invalid action result revision.");
     }
 
     @Override

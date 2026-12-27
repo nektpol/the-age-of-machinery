@@ -1,5 +1,7 @@
 # The Age of Machinery — fresh-chat continuation guide
 
+> **2.15.4 implementation candidate — 27 December 2026:** continued from the developer’s build-passing 2.15.3 checkpoint `a5e565f`. Client state now reconciles action replies with authoritative revisions, blocks overlapping requests, rejects revision rollback and clears invalid sessions. Java syntax/source review passed; full build and updated regressions remain pending. The developer deferred manual checks until the combined 2.15.6 acceptance. See [the consistency guide](tests/2.15.4-consistency.md). Do not mark either live gate passed yet.
+
 > **Current work — 2.15.3 implemented, live acceptance pending (28 October 2026):** 2.15.2 was accepted, committed and pushed as `b2246eb`. New `CampaignActionPayload`, result packet, server policy/ledger/handler and `/tamclient advance` / `claim <questId> <rewardId>` route actions through the authoritative runtime. The player comes only from the packet context. Automatic codec/freshness/replay/rate/reply-correlation regressions and null analysis pass. Use [the short guide](tests/2.15.3-actions.md) to test early denial, valid client advancement and one-time claim after restarting the full Create+ client. Do not mark the new live path passed yet. No machines/datapack are needed. User authorizes commit/push after completed checks; include commit title/description after acceptance, then proceed to 2.15.4. Campaign design remains deferred.
 
 **Checkpoint:** 2026-10-28 · **2.15.2 pushed; 2.15.3 implemented/automatic checks passed, live acceptance pending**

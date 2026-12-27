@@ -116,6 +116,9 @@ public final class CampaignNetworkRegression
         var refreshed = new PlayerCampaignView(session, 7, true, false, Optional.of(renamed), view.history(), view.rewards());
         require(ClientCampaignState.receive(connection, new PlayerCampaignPayload(2, refreshed)), "Cosmetic reload at unchanged player revision was rejected.");
         require(!ClientCampaignState.receive(connection, new PlayerCampaignPayload(1, view)), "Stale state replaced a newer snapshot.");
+        var rolledBack = new PlayerCampaignView(session, 6, true, false, view.activeQuest(), view.history(), view.rewards());
+        require(!ClientCampaignState.receive(connection, new PlayerCampaignPayload(3, rolledBack)), "A newer sequence rolled back the player revision.");
+        require(ClientCampaignState.snapshot().orElseThrow().view().playerRevision() == 7, "Rollback modified the cache.");
         var otherSession = new PlayerCampaignView(UUID.randomUUID(), 7, true, false, view.activeQuest(), view.history(), view.rewards());
         require(!ClientCampaignState.receive(connection, new PlayerCampaignPayload(3, otherSession)), "Unexpected server session overwrote the current session.");
         ClientCampaignState.connected(otherConnection);

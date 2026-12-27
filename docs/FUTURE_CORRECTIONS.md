@@ -1,5 +1,7 @@
 # The Age of Machinery — Future Corrections & Implementation Guide
 
+> **2.15.4 implementation candidate — 27 December 2026:** continued from the developer’s build-passing 2.15.3 checkpoint `a5e565f`. Client state now reconciles action replies with authoritative revisions, blocks overlapping requests, rejects revision rollback and clears invalid sessions. Java syntax/source review passed; full build and updated regressions remain pending. The developer deferred manual checks until the combined 2.15.6 acceptance. See [the consistency guide](tests/2.15.4-consistency.md). Do not mark either live gate passed yet.
+
 > **2.15.3 implemented — 28 October 2026:** server-validated client Advance/Claim packets, per-connection replay/rate controls and correlated replies are implemented. Build/regressions and null analysis pass; new live request-path acceptance is pending. 2.15.2 was user-confirmed and pushed as `b2246eb`. No client progress amount or target-player UUID is accepted. The bounded session ledger does not close reward crash atomicity, multiplayer or large-history work. Campaign content remains provisional.
 
 **Project:** The Age of Machinery  

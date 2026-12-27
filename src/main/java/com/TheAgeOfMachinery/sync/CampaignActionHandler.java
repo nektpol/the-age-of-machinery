@@ -34,6 +34,15 @@ public final class CampaignActionHandler
         if (!server.isSameThread()) throw new IllegalStateException("Campaign actions require the server thread.");
         if (server.getPlayerList().getPlayer(Objects.requireNonNull(player.getUUID())) != player) return;
 
+        var activeRuntime = CampaignRuntime.findIfStarted(server);
+
+        if (activeRuntime.isEmpty())
+        {
+            PacketDistributor.sendToPlayer(player, new CampaignActionResult(request.requestId(), CampaignActionResult.Status.REJECTED, -1));
+            return;
+        }
+
+        CampaignRuntime runtime = activeRuntime.get();
         Map<UUID, ConnectionLedger> players = LEDGERS.computeIfAbsent(server, ignored -> new HashMap<>());
         ConnectionLedger connection = players.get(player.getUUID());
 
@@ -47,7 +56,7 @@ public final class CampaignActionHandler
 
         try
         {
-            status = connection.ledger().execute(request, server.getTickCount(), () -> perform(player, request));
+            status = connection.ledger().execute(request, server.getTickCount(), () -> perform(runtime, player, request));
         }
         catch (RuntimeException exception)
         {
@@ -55,13 +64,12 @@ public final class CampaignActionHandler
             status = CampaignActionResult.Status.REJECTED;
         }
 
-        PacketDistributor.sendToPlayer(player, new CampaignActionResult(request.requestId(), status));
+        PacketDistributor.sendToPlayer(player, new CampaignActionResult(request.requestId(), status, runtime.getPlayerRevision(player)));
         if (status != CampaignActionResult.Status.TOO_MANY_REQUESTS) CampaignSyncService.queue(player);
     }
 
-    private static CampaignActionResult.Status perform(ServerPlayer player, CampaignActionPayload request)
+    private static CampaignActionResult.Status perform(CampaignRuntime runtime, ServerPlayer player, CampaignActionPayload request)
     {
-        CampaignRuntime runtime = CampaignRuntime.get(Objects.requireNonNull(player.getServer()));
         var rejection = CampaignActionPolicy.rejection(runtime.getPlayerView(player), request);
         if (rejection.isPresent()) return rejection.get();
 
