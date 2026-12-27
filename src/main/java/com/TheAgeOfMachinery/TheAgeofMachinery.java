@@ -4,6 +4,8 @@ package com.TheAgeOfMachinery;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import com.TheAgeOfMachinery.sync.client.hud.CampaignHudConfig;
 import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
 
@@ -52,6 +54,7 @@ public class TheAgeofMachinery
     public TheAgeofMachinery(IEventBus modEventBus, ModContainer modContainer) 
     {
         LOGGER.info("The Age of Machinery initialized.");
+        modContainer.registerConfig(ModConfig.Type.CLIENT, CampaignHudConfig.SPEC);
         modEventBus.addListener(CampaignNetwork::register);
         NeoForge.EVENT_BUS.addListener(CampaignActionHandler::onLogout);
         NeoForge.EVENT_BUS.addListener(CampaignActionHandler::onServerStopped);

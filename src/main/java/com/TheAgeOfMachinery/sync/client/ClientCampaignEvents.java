@@ -4,6 +4,8 @@ import com.TheAgeOfMachinery.sync.ClientCampaignState;
 import com.TheAgeOfMachinery.sync.PlayerCampaignView;
 import com.TheAgeOfMachinery.sync.CampaignActionPayload;
 import com.TheAgeOfMachinery.sync.client.journal.ClientJournalInput;
+import com.TheAgeOfMachinery.sync.client.hud.CampaignHud;
+import com.TheAgeOfMachinery.sync.client.hud.CampaignHudConfig;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.CommandSourceStack;
@@ -28,12 +30,14 @@ public final class ClientCampaignEvents
     public static void onLogin(ClientPlayerNetworkEvent.LoggingIn event)
     {
         ClientCampaignState.connected(event.getConnection());
+        CampaignHud.clear();
     }
 
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event)
     {
         ClientCampaignState.disconnected(event.getConnection());
+        CampaignHud.clear();
     }
 
     @SubscribeEvent
@@ -41,6 +45,12 @@ public final class ClientCampaignEvents
     {
         event.getDispatcher().register(Commands.literal("tamclient")
             .then(Commands.literal("state").executes(context -> inspect(context.getSource())))
+            .then(Commands.literal("hud").executes(context ->
+            {
+                if (!CampaignHudConfig.SPEC.isLoaded()) return 0;
+                message(context.getSource(), "Quest tracker " + (CampaignHudConfig.toggleTracker() ? "enabled." : "hidden."));
+                return 1;
+            }))
             .then(Commands.literal("journal").executes(context ->
             {
                 ClientJournalInput.requestOpen();
@@ -76,7 +86,7 @@ public final class ClientCampaignEvents
             return 0;
         }
 
-        var result = ClientCampaignActions.send(snapshot.get(), action, questId, rewardId);
+        var result = ClientCampaignActions.sendDiagnostic(snapshot.get(), action, questId, rewardId);
         if (result == ClientCampaignActions.SendResult.SENT) return 1;
 
         message(source, "Campaign request not sent: " + result);

@@ -1,0 +1,38 @@
+package com.TheAgeOfMachinery.sync.client.hud;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+public final class CampaignHudConfig
+{
+    public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.BooleanValue TRACKER;
+    public static final ModConfigSpec.BooleanValue NOTIFICATIONS;
+    public static final ModConfigSpec.BooleanValue RIGHT_ALIGNED;
+    public static final ModConfigSpec.IntValue HORIZONTAL_OFFSET;
+    public static final ModConfigSpec.IntValue VERTICAL_OFFSET;
+
+    static
+    {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        builder.push("questHud");
+        TRACKER = builder.comment("Show the active quest tracker. Toggle in game via the configured key or /tamclient hud.").define("tracker", true);
+        NOTIFICATIONS = builder.comment("Show brief notifications for observed quest milestones.").define("notifications", true);
+        RIGHT_ALIGNED = builder.comment("Anchor the tracker and notices to the right instead of the left.").define("rightAligned", false);
+        HORIZONTAL_OFFSET = builder.comment("Distance from the selected screen edge in GUI pixels.").defineInRange("horizontalOffset", 8, 0, 200);
+        VERTICAL_OFFSET = builder.comment("Distance from the top of the screen in GUI pixels.").defineInRange("verticalOffset", 24, 0, 200);
+        builder.pop();
+        SPEC = builder.build();
+    }
+
+    private CampaignHudConfig()
+    {
+    }
+
+    public static boolean toggleTracker()
+    {
+        boolean enabled = !TRACKER.get();
+        TRACKER.set(enabled);
+        SPEC.save();
+        return enabled;
+    }
+}

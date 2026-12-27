@@ -14,6 +14,8 @@ public final class JournalKeyMappings
 {
     public static final KeyMapping OPEN_JOURNAL = new KeyMapping("key.theageofmachinery.journal", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.theageofmachinery");
 
+    public static final KeyMapping TOGGLE_HUD = new KeyMapping("key.theageofmachinery.hud", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "key.categories.theageofmachinery");
+
     private JournalKeyMappings()
     {
     }
@@ -22,5 +24,6 @@ public final class JournalKeyMappings
     public static void register(RegisterKeyMappingsEvent event)
     {
         event.register(OPEN_JOURNAL);
+        event.register(TOGGLE_HUD);
     }
 }

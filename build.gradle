@@ -281,6 +281,16 @@ tasks.named('check') {
     dependsOn tasks.named('campaignProgressFeedbackRegression')
     dependsOn tasks.named('journalContentRegression')
     dependsOn tasks.named('campaignHintRegression')
+    dependsOn tasks.named('campaignHudRegression')
+}
+
+tasks.register('campaignHudRegression', JavaExec) {
+    dependsOn tasks.named('campaignRegressionClasses')
+    classpath = sourceSets.campaignRegression.runtimeClasspath
+    mainClass = 'com.TheAgeOfMachinery.sync.client.hud.CampaignHudRegression'
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
 }
 
 tasks.register('campaignHintRegression', JavaExec) {

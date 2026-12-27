@@ -120,7 +120,26 @@ public final class CampaignActionRegression
         verifyClientConsistency(view);
 
         verifyHintReconciliation(session);
+        verifyDiagnosticRouting(session);
         System.out.println("PASS: action/result codecs, authority-free requests, freshness/replay/rate guards, connection-bound correlation, monotonic revisions and action/snapshot reconciliation.");
+    }
+
+    private static void verifyDiagnosticRouting(UUID session)
+    {
+        Object token = new Object();
+        ClientCampaignState.connected(token);
+        var view = new PlayerCampaignView(session, 4, true, true, Optional.empty(), List.of(), List.of());
+        require(ClientCampaignState.receive(token, new PlayerCampaignPayload(1, view)), "Initial diagnostic view rejected.");
+        UUID ordinary = UUID.randomUUID();
+        require(ClientCampaignState.registerRequest(ordinary), "Ordinary request rejected.");
+        require(!ClientCampaignState.isDiagnosticRequest(ordinary), "Journal request leaked to diagnostic chat.");
+        require(ClientCampaignState.receiveResult(token, new CampaignActionResult(ordinary, CampaignActionResult.Status.NOT_EARNED, 4)), "Ordinary result rejected.");
+        UUID diagnostic = UUID.randomUUID();
+        require(ClientCampaignState.registerDiagnosticRequest(diagnostic), "Diagnostic request rejected.");
+        require(ClientCampaignState.isDiagnosticRequest(diagnostic) && !ClientCampaignState.isDiagnosticRequest(ordinary), "Diagnostic result routing not request-bound.");
+        require(ClientCampaignState.receiveResult(token, new CampaignActionResult(diagnostic, CampaignActionResult.Status.NOT_EARNED, 4)), "Diagnostic result rejected.");
+        require(!ClientCampaignState.isDiagnosticRequest(diagnostic), "Consumed diagnostic request retained.");
+        ClientCampaignState.disconnected(token);
     }
 
     private static void verifyHintReconciliation(UUID session)

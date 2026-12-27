@@ -14,7 +14,6 @@ import com.TheAgeOfMachinery.reward.RewardManager;
 import com.TheAgeOfMachinery.sync.PlayerCampaignView;
 import com.TheAgeOfMachinery.sync.CampaignSyncService;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -148,7 +147,6 @@ public final class CampaignRuntime
         if (change.isEmpty()) return false;
 
         CampaignSyncService.queue(player);
-        CampaignProgressFeedback.completionMessage(change.get()).ifPresent(message -> player.sendSystemMessage(Objects.requireNonNull(Component.literal(Objects.requireNonNull(message)))));
         return true;
     }
 

@@ -46,5 +46,5 @@
 ### 2.16 — Quest and Reward UI
 - [ ] Player-facing journal, ingredient lists, manual advancement and reward claiming — implemented candidate (Active Quest, History, Rewards); standalone projection regression passed, full Gradle/client checks pending.
 - [ ] Graduated hints — implemented candidate; server-disclosed progressive hints and full pack/schema regression passed standalone; full Gradle/live acceptance pending.
-- [ ] Remaining UI presentation polish and combined playable checkpoint.
+- [ ] Active quest HUD and player-facing milestone notifications — implemented candidate; functional standalone regression passed. Actual GUI-scale, other overlay compatibility and visual polish remain.
 - [ ] Combined playable journal and synchronization acceptance — manual testing deferred by developer.

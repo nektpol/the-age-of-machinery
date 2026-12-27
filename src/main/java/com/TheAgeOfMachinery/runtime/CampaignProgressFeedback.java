@@ -10,12 +10,16 @@ public final class CampaignProgressFeedback
     {
     }
 
-    // Ordinary progress is visible in the synchronized view, not in chat.
+    // Shared wording for a committed completion transition; ordinary progress stays in the synchronized view.
     public static Optional<String> completionMessage(ObjectiveProgressChange change)
     {
         if (!change.completedNow()) return Optional.empty();
 
-        String label = change.optional() ? "Optional objective completed: " : "Quest objective completed: ";
-        return Optional.of(label + change.description());
+        return Optional.of(completionLabel(change.optional()) + ": " + change.description());
+    }
+
+    public static String completionLabel(boolean optional)
+    {
+        return optional ? "Optional objective completed" : "Quest objective completed";
     }
 }

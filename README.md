@@ -1,5 +1,7 @@
 # The Age of Machinery
 
+> **2.16 HUD and notifications implementation candidate — 27 December 2026:** active quest tracker uses accepted authorized snapshots, with mandatory-first unfinished objective rows, quantities, progress bars, advancement readiness and earned unclaimed reward count. Routine progress/new-quest chat is replaced by brief observed-transition notices; Journal actions report inside the Journal, explicit diagnostic commands retain their result chat. Initial/reconnect and same-revision refreshes do not replay notices. Persisted client-only settings control tracker, notifications, anchor and offsets; `/tamclient hud` or remappable Toggle Quest Tracker controls the tracker. Standalone HUD, journal and hint regressions passed; full Gradle and real Create+ rendering/overlay compatibility remain pending. [Grouped acceptance](docs/tests/2.16-hud.md).
+
 > **2.16 progressive hints implementation candidate — 27 December 2026:** active incomplete objectives may author three ordered hints; the server reveals only the requested next tier, through the existing sender/session/revision/rate/replay action path. Hints are free, session-scoped, do not advance progression, and reset on logout/advancement. Unrevealed tiers and historical/future hints are omitted from ordinary snapshots. All 27 provisional objectives have hints. Protocol version is now 3; both sides must update. Standalone disclosure/journal regressions and complete pack/schema validation passed; full Gradle and live acceptance remain pending. [Combined acceptance](docs/tests/2.16-hints.md).
 
 > **2.16 Quest Journal implementation candidate — 27 December 2026:** implemented Active Quest, History and Rewards tabs using only the authorized client snapshot; remappable **J** key, `/tamclient journal`, live objective quantities, authored ingredient requirements, manual Advance and earned-only Claim controls. Shared action requests retain server authority and existing session/revision checks. The standalone journal projection regression passed on Java 21; full Gradle build and in-game UI validation are pending. The developer requested postponing manual tests, including 2.15.6, until a larger playable checkpoint. See [combined journal acceptance](docs/tests/2.16-journal.md). The last developer-confirmed full build remains `6dbd576`.
@@ -32,6 +34,8 @@ The Age of Machinery is intended to guide players through a discovery-oriented C
 
 The complete [quest authoring schema](docs/schemas/quest.schema.json) supports optional `hints` (exactly three nonblank strings, up to 512 characters each). Use the updated full ZIP in place of the older workshop pack, not alongside it.
 
+**HUD controls:** Tracker enabled by default; `/tamclient hud` toggles and saves it. Bind **Toggle Quest Tracker** in Controls (unbound by default to avoid conflicts). Settings in `config/theageofmachinery-client.toml` also control notifications and HUD anchor/offsets. The HUD hides with F1, F3, player list and other screens.
+
 ## Current functionality
 
 | Subsystem | Implementation status |
@@ -49,7 +53,7 @@ The complete [quest authoring schema](docs/schemas/quest.schema.json) supports o
 | Mechanical Press — 2.14.4 | Create 6.0.10 Mixins observe real belt, loose-world-item and basin item-output processing; a bridge aggregates outputs and feeds `ProcessingCompletedEvent` to the existing router; developer reports tests passed and committed |
 | Full Create+ IDE debugging | Working per developer report in isolated `run-createplus` runtime; no manual JAR copying required |
 | Other Create processing | **2.14.5 implemented; basic progress confirmed by user** — Millstone, Crushing Wheels and Mixer |
-| Player journal, networking and hints | **2.15–2.16 implemented candidates:** authorized snapshots, restrained completion feedback, journal, reward actions and server-controlled graduated hints; live acceptance pending |
+| Player journal, networking and hints | **2.15–2.16 implemented candidates:** authorized snapshots, restrained completion feedback, journal, reward actions, graduated hints, active quest HUD and restrained notifications; live acceptance pending |
 | Two-player multiplayer and crash-atomic delivery | **Pending**; cannot infer correctness from single-player / normal-restart tests |
 
 **Verification precision:** For 2.14.4 the developer reports a successful build, 100% success and a commit. No commit SHA, complete exact test log or independent repository inspection was supplied. Do not extrapolate that result into proven multi-account isolation, rare recipes, all item remainders or crash-safe exactly-once semantics. See I-014 and the next-chat handoff guide.
@@ -181,7 +185,7 @@ These commands are for testing and diagnosis, **not** the finished player experi
 
 Additional test harness commands exist for persistence, staged advancement and reward failures. Operator commands that display full campaign IDs are spoiler-sensitive and must not be accessible to ordinary players.
 
-**Progress feedback:** 2.15.5 emits a notification only on committed objective completion. The 2.16 journal displays synchronized quantities. Production `LOGGER` errors/warnings for administrators are a separate channel and should not be disabled with chat feedback.
+**Progress feedback:** The 2.16 Journal and HUD display synchronized quantities. Observed committed completion, readiness, advancement and reward claim transitions produce one brief HUD notice per delivered snapshot; several changes may be summarized. No routine quest progress or action-result chat for Journal users. Diagnostic client commands retain explicit action results. Production `LOGGER` errors/warnings for administrators are a separate channel and should not be disabled with chat feedback.
 
 ## Create integration architecture and milestones (2.14)
 
@@ -252,7 +256,7 @@ The 2.14.4 bridge groups outputs by item registry ID and quantity; it intentiona
 - [x] **2.14.6:** Provisional Create campaign fixture accepted; final campaign authoring deferred.
 - [x] **2.14.7:** Basic Create integration and ownership accepted; extended restart/multiplayer checks remain.
 - [ ] **2.15:** Spoiler-safe sync and action protocol implemented; grouped live acceptance deferred.
-- [ ] **2.16:** Quest Journal and graduated hints implemented candidates; further presentation polish and live acceptance remain.
+- [ ] **2.16:** Quest Journal, graduated hints and active quest HUD/notifications implemented candidates; combined live acceptance and visual polish remain.
 - [ ] **Release hardening:** Invalid data reporting, campaign schema/world-save migration, two-player verification, automated tests, crash recovery, packaging and permissions.
 
 **Current development is not a claim of release readiness.** Exact next actions and reproducible test instructions are in [`docs/NEXT_CHAT_GUIDE.md`](docs/NEXT_CHAT_GUIDE.md).

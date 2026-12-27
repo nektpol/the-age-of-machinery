@@ -1,5 +1,7 @@
 # The Age of Machinery — Future Corrections & Implementation Guide
 
+> **2.16 HUD and notifications implementation candidate — 27 December 2026:** active quest tracker uses accepted authorized snapshots, with mandatory-first unfinished objective rows, quantities, progress bars, advancement readiness and earned unclaimed reward count. Routine progress/new-quest chat is replaced by brief observed-transition notices; Journal actions report inside the Journal, explicit diagnostic commands retain their result chat. Initial/reconnect and same-revision refreshes do not replay notices. Persisted client-only settings control tracker, notifications, anchor and offsets; `/tamclient hud` or remappable Toggle Quest Tracker controls the tracker. Standalone HUD, journal and hint regressions passed; full Gradle and real Create+ rendering/overlay compatibility remain pending. [Grouped acceptance](tests/2.16-hud.md).
+
 > **2.16 progressive hints implementation candidate — 27 December 2026:** active incomplete objectives may author three ordered hints; the server reveals only the requested next tier, through the existing sender/session/revision/rate/replay action path. Hints are free, session-scoped, do not advance progression, and reset on logout/advancement. Unrevealed tiers and historical/future hints are omitted from ordinary snapshots. All 27 provisional objectives have hints. Protocol version is now 3; both sides must update. Standalone disclosure/journal regressions and complete pack/schema validation passed; full Gradle and live acceptance remain pending. [Combined acceptance](tests/2.16-hints.md).
 
 > **2.16 Quest Journal implementation candidate — 27 December 2026:** implemented Active Quest, History and Rewards tabs using only the authorized client snapshot; remappable **J** key, `/tamclient journal`, live objective quantities, authored ingredient requirements, manual Advance and earned-only Claim controls. Shared action requests retain server authority and existing session/revision checks. The standalone journal projection regression passed on Java 21; full Gradle build and in-game UI validation are pending. The developer requested postponing manual tests, including 2.15.6, until a larger playable checkpoint. See [combined journal acceptance](tests/2.16-journal.md). The last developer-confirmed full build remains `6dbd576`.
@@ -423,15 +425,17 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 
 ### I-012 — Replace per-item quest chat spam with UI-driven progress feedback
 
-**Status:** `[~]` **P1** — 2.15.5 implementation candidate; live acceptance at 2.15.6.
+**Status:** `[~]` **P1** — 2.15.5 and 2.16 implementation candidates; combined live acceptance deferred.
 
 **Observed (2.13.6):** `CampaignObjectiveRouter` currently sends quest-update chat/system messages when each matching ground-item pickup or craft event advances an objective. Rapid pickups can flood the player's chat even though progression itself is correct.
 
 **Implemented in candidate 2.15.5:** Ordinary progress remains visible via authorized snapshots. `CampaignRuntime` now emits one completion message from the successfully committed transition result returned by `QuestManager`, including for Create and optional objectives. No chat on partial/no-op/failed commits, no replay from initial snapshots; diagnostics and action results remain intact.
 
+**2.16 implemented:** HUD notices derive from successive authorized snapshots; no routine chat, no snapshot replay, one notice per delivered batch (not a durable per-event log). Tracker and notifications have separate client settings.
+
 **Required behavior:** When the Quest Journal/client state sync is implemented (2.15), **stop sending a chat line for each item pickup**. Present current objective quantities and completed states in journal/HUD UI using authorized server-to-client state or deltas. Optionally send one restrained notification on objective completion or significant milestones, not on every item event. Make verbose progress chat developer-only/configurable if it remains useful for testing. Preserve separate `LOGGER` error/warning output for administrators; disabling chat feedback must **not** suppress validation diagnostics.
 
-**Acceptance tests:** Pick up many one-item stacks and a large stack; no chat flooding in normal play, while progress remains accurate and UI updates within the expected sync cycle. Confirm completion notification happens once, completed/future objectives do not leak, reconnect restores display state and multiple matching objectives behave consistently. Test UI-disabled/dev logging separately.
+**Acceptance tests:** Pick up many one-item stacks and a large stack; no chat flooding in normal play, while progress remains accurate and UI updates within the expected sync cycle. Confirm completion notification happens once, completed/future objectives do not leak, reconnect restores display state and multiple matching objectives behave consistently. Test UI-disabled/dev logging separately. Use the [HUD acceptance guide](tests/2.16-hud.md) for updated notification expectations.
 
 
 ### I-013 — Create machinery ownership and player progress attribution

@@ -1,5 +1,8 @@
 package com.TheAgeOfMachinery.sync;
 
+import com.TheAgeOfMachinery.sync.client.hud.CampaignHudFeedback;
+import com.TheAgeOfMachinery.sync.client.hud.CampaignHudModel;
+
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,10 +36,11 @@ public final class ClientCampaignState
         }
     }
 
-    private record PendingAction(UUID requestId, long expectedRevision, HintExpectation hint)
+    private record PendingAction(UUID requestId, long expectedRevision, HintExpectation hint, boolean diagnostic)
     {
     }
 
+    private static final CampaignHudFeedback HUD_FEEDBACK = new CampaignHudFeedback();
     private static Object connection;
     private static PlayerCampaignPayload latest;
     private static CampaignActionResult lastResult;
@@ -65,6 +69,7 @@ public final class ClientCampaignState
     private static void reset()
     {
         latest = null;
+        HUD_FEEDBACK.clear();
         lastResult = null;
         pending = null;
         requiredRevision = -1;
@@ -84,6 +89,7 @@ public final class ClientCampaignState
             if (payload.view().playerRevision() < latest.view().playerRevision()) return false;
         }
 
+        HUD_FEEDBACK.accept(latest == null ? null : latest.view(), payload.view(), System.nanoTime());
         latest = payload;
         if (payload.view().playerRevision() >= requiredRevision) requiredRevision = -1;
         if (requiredHint != null && requiredHint.satisfied(payload.view())) requiredHint = null;
@@ -93,6 +99,11 @@ public final class ClientCampaignState
     public static Optional<PlayerCampaignPayload> snapshot()
     {
         return Optional.ofNullable(latest);
+    }
+
+    public static Optional<CampaignHudModel.Notice> hudNotice()
+    {
+        return HUD_FEEDBACK.visible(System.nanoTime());
     }
 
     public static ActionState actionState()
@@ -107,20 +118,30 @@ public final class ClientCampaignState
 
     public static boolean registerRequest(UUID requestId)
     {
-        return register(requestId, null);
+        return register(requestId, null, false);
+    }
+
+    public static boolean registerDiagnosticRequest(UUID requestId)
+    {
+        return register(requestId, null, true);
+    }
+
+    public static boolean isDiagnosticRequest(UUID requestId)
+    {
+        return pending != null && pending.diagnostic() && pending.requestId().equals(requestId);
     }
 
     public static boolean registerHintRequest(UUID requestId, String questId, String objectiveId, int level)
     {
-        return register(requestId, new HintExpectation(Objects.requireNonNull(questId), Objects.requireNonNull(objectiveId), level));
+        return register(requestId, new HintExpectation(Objects.requireNonNull(questId), Objects.requireNonNull(objectiveId), level), false);
     }
 
-    private static boolean register(UUID requestId, HintExpectation hint)
+    private static boolean register(UUID requestId, HintExpectation hint, boolean diagnostic)
     {
         Objects.requireNonNull(requestId);
         if (actionState() != ActionState.READY || latest == null) return false;
 
-        pending = new PendingAction(requestId, latest.view().playerRevision(), hint);
+        pending = new PendingAction(requestId, latest.view().playerRevision(), hint, diagnostic);
         lastResult = null;
         return true;
     }
@@ -143,6 +164,7 @@ public final class ClientCampaignState
         if (result.status() == CampaignActionResult.Status.WRONG_SESSION || result.playerRevision() < expectedRevision || (result.status() == CampaignActionResult.Status.SUCCESS && result.playerRevision() == expectedRevision) || (result.status() == CampaignActionResult.Status.HINT_REVEALED && hint == null))
         {
             latest = null;
+            HUD_FEEDBACK.clear();
             requiredRevision = -1;
             requiredHint = null;
             reconnectRequired = true;

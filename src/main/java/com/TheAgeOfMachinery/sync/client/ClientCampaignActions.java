@@ -25,15 +25,20 @@ public final class ClientCampaignActions
     // The displayed snapshot is the request precondition; never silently target a newer quest.
     public static SendResult send(PlayerCampaignPayload expected, CampaignActionPayload.Action action, String questId, String rewardId)
     {
-        return send(expected, action, questId, rewardId, "", 0);
+        return send(expected, action, questId, rewardId, "", 0, false);
+    }
+
+    public static SendResult sendDiagnostic(PlayerCampaignPayload expected, CampaignActionPayload.Action action, String questId, String rewardId)
+    {
+        return send(expected, action, questId, rewardId, "", 0, true);
     }
 
     public static SendResult revealHint(PlayerCampaignPayload expected, String questId, String objectiveId, int level)
     {
-        return send(expected, CampaignActionPayload.Action.REVEAL_HINT, questId, "", objectiveId, level);
+        return send(expected, CampaignActionPayload.Action.REVEAL_HINT, questId, "", objectiveId, level, false);
     }
 
-    private static SendResult send(PlayerCampaignPayload expected, CampaignActionPayload.Action action, String questId, String rewardId, String objectiveId, int hintLevel)
+    private static SendResult send(PlayerCampaignPayload expected, CampaignActionPayload.Action action, String questId, String rewardId, String objectiveId, int hintLevel, boolean diagnostic)
     {
         Objects.requireNonNull(expected);
 
@@ -43,7 +48,7 @@ public final class ClientCampaignActions
         UUID requestId = UUID.randomUUID();
         boolean registered = action == CampaignActionPayload.Action.REVEAL_HINT
             ? ClientCampaignState.registerHintRequest(requestId, questId, objectiveId, hintLevel)
-            : ClientCampaignState.registerRequest(requestId);
+            : diagnostic ? ClientCampaignState.registerDiagnosticRequest(requestId) : ClientCampaignState.registerRequest(requestId);
         if (!registered) return SendResult.NOT_READY;
 
         try
