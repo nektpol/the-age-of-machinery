@@ -1,6 +1,8 @@
 package com.TheAgeOfMachinery.json;
 
 import net.minecraft.resources.ResourceLocation;
+import com.TheAgeOfMachinery.quest.CampaignDefinition;
+import com.TheAgeOfMachinery.sync.CampaignCapacity;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -29,7 +31,8 @@ public final class CampaignPackValidation
     static CampaignDocumentLoader.Documents validate(Path root)
     {
         CampaignDocumentLoader.Documents documents = CampaignDocumentLoader.read(file -> readFile(root, file));
-        System.out.println("PASS: runtime document parser validated " + documents.manifest().quests().size() + " ordered quests. Registry, active tags and recipes require Minecraft.");
+        CampaignCapacity.requireFits(new CampaignDefinition(documents.manifest().quests().stream().map(documents.definitions()::get).toList()));
+        System.out.println("PASS: runtime document parser and Journal capacity validated " + documents.manifest().quests().size() + " ordered quests. Registry, active tags and recipes require Minecraft.");
         return documents;
     }
 

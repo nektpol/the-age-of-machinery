@@ -9,6 +9,7 @@ import com.TheAgeOfMachinery.sync.client.hud.CampaignHudConfig;
 import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
 
+import com.TheAgeOfMachinery.command.CampaignAdminCommands;
 import com.TheAgeOfMachinery.command.RewardTestCommand;
 import com.TheAgeOfMachinery.command.RewardClaimTestCommand;
 import com.TheAgeOfMachinery.command.SaveTestCommand;
@@ -65,23 +66,31 @@ public class TheAgeofMachinery
         NeoForge.EVENT_BUS.addListener(CampaignSyncService::onRespawn);
         NeoForge.EVENT_BUS.addListener(CampaignSyncService::onDimensionChange);
         NeoForge.EVENT_BUS.addListener(CampaignSyncService::onServerStopped);
-        NeoForge.EVENT_BUS.addListener(RewardTestCommand::register);
-        NeoForge.EVENT_BUS.addListener(RewardClaimTestCommand::register);
-        NeoForge.EVENT_BUS.addListener(RewardClaimTestCommand::reset);
-        NeoForge.EVENT_BUS.addListener(SaveTestCommand::register);
-        NeoForge.EVENT_BUS.addListener(QuestPersistenceTestCommand::register);
-        NeoForge.EVENT_BUS.addListener(RewardPersistenceTestCommand::register);
-        NeoForge.EVENT_BUS.addListener(ManagerIntegrationTestCommand::register);
-        NeoForge.EVENT_BUS.addListener(CampaignAdvancementTestCommand::register);
-        NeoForge.EVENT_BUS.addListener(StateIsolationTestCommand::register);
-        NeoForge.EVENT_BUS.addListener(QuestRevisionTestCommand::register);
-        NeoForge.EVENT_BUS.addListener(RewardRevisionTestCommand::register);
-        NeoForge.EVENT_BUS.addListener(CampaignFailureTestCommand::register);
-        NeoForge.EVENT_BUS.addListener(CampaignRuntimeTestCommand::register);
-        NeoForge.EVENT_BUS.addListener(CampaignJsonParserTestCommand::register);
-        NeoForge.EVENT_BUS.addListener(CampaignRegistryTestCommand::register);
-        NeoForge.EVENT_BUS.addListener(CampaignReloadTestCommand::register);
-        
+        NeoForge.EVENT_BUS.addListener(CampaignAdminCommands::register);
+        if (Boolean.getBoolean("theageofmachinery.devCommands"))
+        {
+            LOGGER.warn("The Age of Machinery development-only commands are enabled. Do not enable on production servers.");
+            NeoForge.EVENT_BUS.addListener(RewardTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(RewardClaimTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(RewardClaimTestCommand::reset);
+            NeoForge.EVENT_BUS.addListener(SaveTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(QuestPersistenceTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(RewardPersistenceTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(ManagerIntegrationTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(CampaignAdvancementTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(StateIsolationTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(QuestRevisionTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(RewardRevisionTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(CampaignFailureTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(CampaignRuntimeTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(CampaignJsonParserTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(CampaignRegistryTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(CampaignReloadTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(MachineOwnershipTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(CreateObjectiveTestCommand::register);
+            NeoForge.EVENT_BUS.addListener(CreateKineticStatusCommand::register);
+        }
+
         NeoForge.EVENT_BUS.addListener(CampaignRuntime::onServerStarted);
         NeoForge.EVENT_BUS.addListener(CampaignRuntime::onServerStopped);
         NeoForge.EVENT_BUS.addListener(CampaignPlayerEvents::onPlayerLoggedIn);
@@ -90,15 +99,12 @@ public class TheAgeofMachinery
         NeoForge.EVENT_BUS.addListener(CampaignItemPickupEvents::onItemPickedUp);
         NeoForge.EVENT_BUS.addListener(CampaignReloadEvents::onDatapackSync);
 
-        NeoForge.EVENT_BUS.addListener(MachineOwnershipTestCommand::register);
         NeoForge.EVENT_BUS.addListener(MachineOwnershipEvents::onPlacement);
         NeoForge.EVENT_BUS.addListener(MachineOwnershipEvents::onBreak);
         NeoForge.EVENT_BUS.addListener(MachineOwnershipEvents::onServerTick);
         NeoForge.EVENT_BUS.addListener(MachineOwnershipEvents::onServerStopped);
-        NeoForge.EVENT_BUS.addListener(CreateObjectiveTestCommand::register);
         NeoForge.EVENT_BUS.addListener(CreateObjectiveRouter::onServerStopped);
         NeoForge.EVENT_BUS.addListener(CreateKineticMonitor::onServerTick);
-        NeoForge.EVENT_BUS.addListener(CreateKineticStatusCommand::register);
     }
 }
 

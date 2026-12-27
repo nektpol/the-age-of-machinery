@@ -96,6 +96,7 @@ public final class CampaignActionHandler
             case ALREADY_CLAIMED -> CampaignActionResult.Status.ALREADY_CLAIMED;
             case DELIVERY_FAILED -> CampaignActionResult.Status.DELIVERY_FAILED;
             case CLAIM_IN_PROGRESS -> CampaignActionResult.Status.IN_PROGRESS;
+            case REVIEW_REQUIRED -> CampaignActionResult.Status.REVIEW_REQUIRED;
         };
     }
 

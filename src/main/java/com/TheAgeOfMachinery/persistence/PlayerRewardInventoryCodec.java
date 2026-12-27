@@ -101,7 +101,7 @@ public final class PlayerRewardInventoryCodec
         UUID playerId = tag.getUUID(TAG_PLAYER_ID);
         Map<String, List<RewardEntry>> savedRewards = new LinkedHashMap<>();
 
-        ListTag groupsTag = tag.getList(TAG_GROUPS, Tag.TAG_COMPOUND);
+        ListTag groupsTag = CampaignSavedData.compoundList(tag, TAG_GROUPS);
 
         for (int groupIndex = 0; groupIndex < groupsTag.size(); groupIndex++)
         {
@@ -111,7 +111,7 @@ public final class PlayerRewardInventoryCodec
             if (questId.isBlank()) throw new IllegalArgumentException("Saved quest ID cannot be empty.");
             if (!groupTag.contains(TAG_REWARDS, Tag.TAG_LIST)) throw new IllegalArgumentException("Saved reward list is missing.");
 
-            ListTag rewardsTag = groupTag.getList(TAG_REWARDS, Tag.TAG_COMPOUND);
+            ListTag rewardsTag = CampaignSavedData.compoundList(groupTag, TAG_REWARDS);
             List<RewardEntry> entries = new ArrayList<>();
 
             for (int rewardIndex = 0; rewardIndex < rewardsTag.size(); rewardIndex++)
@@ -120,6 +120,7 @@ public final class PlayerRewardInventoryCodec
 
                 String rewardId = rewardTag.getString(TAG_REWARD_ID);
                 String rewardType = rewardTag.getString(TAG_TYPE);
+                if (!rewardTag.contains(TAG_AMOUNT, Tag.TAG_INT)) throw new IllegalArgumentException("Invalid saved reward amount type.");
                 int amount = rewardTag.getInt(TAG_AMOUNT);
 
                 RewardClaimState state = RewardClaimState.valueOf(rewardTag.getString(TAG_STATE));

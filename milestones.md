@@ -62,6 +62,12 @@
 - [ ] 2.18.3 — Ordered progression, mandatory/optional requirements, materials and reward visualization — implemented, offline report verified on eight quests.
 - [ ] 2.18.4 — Validated full datapack export/draft copies and runtime-parser preflight — Python roundtrip passed, Gradle preflight pending. See `docs/tests/2.18-authoring.md`.
 
+### 2.19 — Release hardening and integrated acceptance
+- [x] 2.18 Windows build and editor approved by developer at `732bc00`.
+- [ ] 2.19.1 — World structural contract, legacy adoption, history/reward validation and corrupt-list refusal — implemented candidate; real filesystem regression passed; Java runtime validation pending.
+- [ ] 2.19.2 — Durable reward claim-intent review and conservative anti-replay — implemented candidate; refused/reopened/uncertain filesystem cases passed. Actual player/campaign crash durability and compensation remain open.
+- [ ] 2.19.3 — Production command gating and operator-only recovery, snapshot capacity preflight — implemented candidate; full build/live checks pending.
+- [ ] 2.19.4 — Consolidated live acceptance, performance/compatibility and remaining release risks (including pagination if needed, packaging, final content distribution) — pending. See `docs/tests/2.19-release-hardening.md`.
+
 ### Proposed next steps
-- 2.19 — Combined gameplay acceptance and release hardening (including unresolved save compatibility, crash recovery, diagnostic permissions and live multiplayer).
 - 2.20 — Actual campaign design and content production; existing eight quests remain provisional fixtures.

@@ -52,6 +52,7 @@ public class MinecraftRewardDelivery implements RewardDelivery
 
         Item item = BuiltInRegistries.ITEM.get(itemId);
         ItemStack template = new ItemStack(item);
+        if (template.isEmpty()) return false;
         Inventory inventory = player.getInventory();
 
         ItemStack[] plannedStacks = new ItemStack[Inventory.INVENTORY_SIZE];

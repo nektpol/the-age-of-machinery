@@ -150,6 +150,10 @@ neoForge {
         }
 
         configureEach {
+            // Development runs retain test commands; distributed installations default to disabled.
+            systemProperty 'theageofmachinery.devCommands', providers.gradleProperty('tamDevCommands').orElse('true').get()
+            systemProperty 'theageofmachinery.adoptLegacyCampaign', providers.gradleProperty('tamAdoptLegacyCampaign').orElse('false').get()
+
             systemProperty 'forge.logging.markers', 'REGISTRIES'
 
             logLevel = org.slf4j.event.Level.DEBUG
@@ -284,6 +288,16 @@ tasks.named('check') {
     dependsOn tasks.named('campaignHudRegression')
     dependsOn tasks.named('workshopRegression')
     dependsOn tasks.named('campaignAuthoringRegression')
+    dependsOn tasks.named('campaignReleaseRegression')
+}
+
+tasks.register('campaignReleaseRegression', JavaExec) {
+    dependsOn tasks.named('campaignRegressionClasses')
+    classpath = sourceSets.campaignRegression.runtimeClasspath
+    mainClass = 'com.TheAgeOfMachinery.persistence.CampaignReleaseRegression'
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
 }
 
 tasks.register('campaignAuthoringRegression', JavaExec) {

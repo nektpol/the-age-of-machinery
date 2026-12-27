@@ -1,5 +1,9 @@
 # The Age of Machinery — Future Corrections & Implementation Guide
 
+> **2.19 first release-hardening candidate:** world-local structural campaign contract, legacy adoption/loaded-progress checks, durable reward claim-intent review, development-command gating and Journal capacity preflight. Standalone Java filesystem regression passed; full Windows Gradle and integrated live acceptance pending. Protocol 4; update both sides. Existing worlds with progress require explicit one-time adoption of matching original content. See [release-hardening guide](tests/2.19-release-hardening.md).
+
+> **2.18 verification:** developer confirmed the full Gradle build at `732bc00` and approved the standalone editor. Minecraft live acceptance remains deferred.
+
 > **2.18 authoring tools candidate — 27 December 2026:** native JSON desktop editor and CLI validation, linear progression report, safe draft/ZIP export, shared strict Java document reader and aggregated resource diagnostics. Python functional regression and the eight-quest folder/ZIP validation passed; Java syntax checked, full Windows Gradle build and desktop/live acceptance pending. [Authoring guide](tests/2.18-authoring.md).
 
 > **2.17 build verification:** Windows Gradle build at `40331f3` succeeded in 11s on 27 December 2026; all ten regression tasks passed, including workshop NBT roundtrip and malformed save rejection. Live multiplayer acceptance remains deferred.
@@ -490,11 +494,11 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 
 ### I-016 — Large authorized-history delivery
 
-**Status:** `[ ]` **P1** — the initial 2.15.2 full-snapshot codec has explicit limits.
+**Status:** `[~]` **P1** — conservative codec preflight implemented; pagination remains pending.
 
 **Current evidence:** Codec tests reject snapshots above 512 KiB and bound nested list/string sizes. Current fixtures fit; rejection never truncates the player's history or rewards. A full Create+ campaign can eventually need more history than a single payload supports.
 
-**Acceptance:** Add history pagination or bounded chunked delivery before final campaigns exceed the limits. Reject oversized snapshots clearly on the server before network encoding can disconnect a player. Test large earned histories, chunk/session/sequence boundaries and reconnect without mixing players, leaking future data or silently losing entries. Do not describe the current codec as unlimited history support.
+**2.19 candidate:** startup/reload and Java authoring preflight check worst-case earned history plus active hints using the actual bounded codec. Oversized content is refused before activation. Add history pagination or bounded chunked delivery before final campaigns exceed the limits. Reject oversized snapshots clearly on the server before network encoding can disconnect a player. Test large earned histories, chunk/session/sequence boundaries and reconnect without mixing players, leaking future data or silently losing entries. Do not describe the current codec as unlimited history support.
 
 ## 8. Persistence integration and recovery
 
@@ -520,7 +524,7 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 
 **Current evidence:** NBT v3 stores player progress by stable IDs; 2.13's loader assembles current data-pack campaign on server startup. During a running session, `CampaignReloadCompatibility` rejects structural differences and permits text changes. Screenshots confirmed this for changing `gather_cobblestone` quantity 16↔32.
 
-**Remaining / acceptance:** **Critical limitation:** A world/server restart may load structurally changed JSON into the runtime without checking the definition set used when player data was last saved. Persist a campaign version/fingerprint or migration checkpoint, compare it to stored player history, reject unsafe startup changes with actionable errors, and offer explicit versioned migrations/backups when needed. Test additions, removals, reordered quests, altered quantities/rewards, removed mod registry content, corrupted NBT and old world versions. Keep this separate from reload validation and invalid-pack diagnostics (I-011).
+**2.19 candidate:** world-local SHA-256 structural contract checked on startup; compatible text remains allowed. Validate saved quest prefix, amounts, mandatory completion and exact earned reward values. Existing nonempty worlds require explicit one-time adoption of matching original content after backup. Refuse unreadable existing saves rather than overwriting them with empty state. Standalone filesystem regression passed; actual world startup, legacy adoption and corrupt saves remain pending. No general structural migration; only fresh world or future explicit migration. See the release-hardening guide.
 
 ### P-004 — Verify reward claims persist across world restarts
 
@@ -532,19 +536,19 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 
 ### P-005 — Handle crash timing and exactly-once delivery
 
-**Status:** `[ ]` **P0**
+**Status:** `[~]` **P0** — conservative review candidate, crash-atomic delivery not established.
 
 **Current evidence:** Reward claim state is updated in controlled server execution, but Minecraft inventory/XP saving and campaign `SavedData` are not one durable transaction. An exception after delivery side effects can also leave an uncertain entitlement.
 
-**Remaining / acceptance:** Design supported recovery: possible `REVIEW_REQUIRED` / pending ledger, idempotent delivery/journaling, safe retry policy, and crash simulation. Do not claim exactly-once XP/item delivery until supported by tests.
+**2.19 candidate:** Force an exclusive world-local intent file before real delivery, retain successes/uncertain results, clear known no-ops, block replay after rolled-back campaign saves, and expose permission-4 review on existing earned entitlements. Real filesystem regression passed. Actual process/power failure and separate Minecraft player/campaign saves still need verification; claimed-but-lost delivery requires investigation, not automatic compensation. No exactly-once guarantee. See the release-hardening guide.
 
 ### P-006 — Remove or gate administrator debug endpoints for release
 
-**Status:** `[ ]` **P1**
+**Status:** `[~]` **P1** — dev registration flag implemented, live production permission checks pending.
 
 **Current evidence:** Permission-level-2 development commands remain, including arbitrary objective progress, campaign audit, parser/registry test, live-reload status, and hardcoded first/second reward claim aliases. The 2.14.6 operator command `/tamruntime claim quest <questId> <rewardId>` now supports arbitrary earned quest rewards through the existing player-bound runtime; first/second aliases remain available.
 
-**Remaining / acceptance:** Hide/remove or strictly dev-gate diagnostic commands before public release. Replace operator-mediated Advance/Claim with properly authorized client requests and server checks in 2.15; generic developer claim by quest ID may be useful for test coverage but must not be a public endpoint.
+**2.19 candidate:** Synthetic/admin-test commands register only with explicit development property (enabled by default in Gradle dev runs, disabled in installed builds). Journal actions remain normal server-authorized requests. Production reload status is permission 2 and explicit claim recovery permission 4; no arbitrary grant. Verify release-like run and permission boundaries before closing.
 
 ### P-007 — Ensure client confidentiality matches distribution model
 

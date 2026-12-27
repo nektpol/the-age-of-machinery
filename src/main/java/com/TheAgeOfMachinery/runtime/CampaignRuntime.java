@@ -3,6 +3,9 @@ package com.TheAgeOfMachinery.runtime;
 import com.TheAgeOfMachinery.TheAgeofMachinery;
 import com.TheAgeOfMachinery.integration.MinecraftRewardDelivery;
 import com.TheAgeOfMachinery.persistence.CampaignSavedData;
+import com.TheAgeOfMachinery.persistence.CampaignWorldContract;
+import com.TheAgeOfMachinery.persistence.RewardClaimJournal;
+import com.TheAgeOfMachinery.json.CampaignStructuralFingerprint;
 import com.TheAgeOfMachinery.quest.CampaignAdvancementResult;
 import com.TheAgeOfMachinery.quest.CampaignAdvancementService;
 import com.TheAgeOfMachinery.quest.CampaignDefinition;
@@ -13,16 +16,21 @@ import com.TheAgeOfMachinery.reward.RewardClaimResult;
 import com.TheAgeOfMachinery.reward.RewardEntry;
 import com.TheAgeOfMachinery.reward.RewardManager;
 import com.TheAgeOfMachinery.sync.PlayerCampaignView;
+import com.TheAgeOfMachinery.sync.CampaignCapacity;
 import com.TheAgeOfMachinery.sync.CampaignSyncService;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 import com.TheAgeOfMachinery.json.CampaignDataPackLoader;
 import com.TheAgeOfMachinery.json.CampaignReloadCompatibility;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -38,6 +46,7 @@ public final class CampaignRuntime
     private final UUID sessionId = UUID.randomUUID();
     private final MinecraftServer server;
     private final CampaignSavedData savedData;
+    private final RewardClaimJournal claimJournal;
     private CampaignAdvancementService advancementService;
     private final RewardManager rewardManager;
     private CampaignDefinition campaign;
@@ -48,8 +57,20 @@ public final class CampaignRuntime
     {
         this.server = Objects.requireNonNull(server, "Minecraft server cannot be null.");
         campaign = CampaignDataPackLoader.load(server.getResourceManager());
+        CampaignCapacity.requireFits(campaign);
 
         savedData = CampaignSavedData.get(server);
+        savedData.validateCampaignProgress(campaign);
+        Path directory = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(CampaignWorldContract.DIRECTORY);
+        try
+        {
+            Path receipts = CampaignWorldContract.bind(directory, CampaignStructuralFingerprint.of(campaign), savedData.hasCampaignProgress(), Boolean.getBoolean("theageofmachinery.adoptLegacyCampaign"));
+            claimJournal = new RewardClaimJournal(receipts);
+        }
+        catch (IOException exception)
+        {
+            throw new UncheckedIOException("Could not establish the campaign world contract or claim journal.", exception);
+        }
         advancementService = new CampaignAdvancementService(savedData);
         rewardManager = new RewardManager(savedData);
 
@@ -235,9 +256,48 @@ public final class CampaignRuntime
 
         if (questId.isBlank() || rewardId.isBlank()) return RewardClaimResult.NOT_FOUND;
 
-        RewardClaimResult result = rewardManager.claimReward(playerId, questId, rewardId, new MinecraftRewardDelivery(player));
-        if (result == RewardClaimResult.SUCCESS) CampaignSyncService.queue(player);
-        return result;
+        MinecraftRewardDelivery delivery = new MinecraftRewardDelivery(player);
+
+        try
+        {
+            RewardClaimResult result = rewardManager.claimReward(playerId, questId, rewardId, reward -> claimJournal.deliver(new RewardClaimJournal.Key(playerId, questId, rewardId), () -> delivery.deliver(reward)));
+            if (result == RewardClaimResult.SUCCESS) CampaignSyncService.queue(player);
+            return result;
+        }
+        catch (RewardClaimJournal.ReviewRequired exception)
+        {
+            if (!(exception.getCause() instanceof java.nio.file.FileAlreadyExistsException)) TheAgeofMachinery.LOGGER.warn("Reward claim requires review: {}", exception.getMessage(), exception);
+            return RewardClaimResult.REVIEW_REQUIRED;
+        }
+    }
+
+    /** Administrator-only callers must verify permissions before accessing this recovery API. */
+    public String inspectClaim(UUID playerId, String questId, String rewardId)
+    {
+        requireServerThread();
+        var entry = rewardManager.getReward(playerId, questId, rewardId);
+        RewardClaimJournal.Key key = new RewardClaimJournal.Key(playerId, questId, rewardId);
+        return "Entitlement: " + entry.map(reward -> reward.state() + " " + reward.reward()).orElse("NOT_FOUND") + "; retained claim intent: " + claimJournal.hasIntent(key);
+    }
+
+    public boolean resolveClaim(UUID playerId, String questId, String rewardId, boolean delivered) throws IOException
+    {
+        requireServerThread();
+        var entry = rewardManager.getReward(playerId, questId, rewardId);
+        if (entry.isEmpty() || entry.get().isClaimed()) return false;
+        RewardClaimJournal.Key key = new RewardClaimJournal.Key(playerId, questId, rewardId);
+        claimJournal.verifyIntent(key);
+
+        if (delivered)
+        {
+            // Finalize entitlement only. Absolutely no item/XP delivery is performed.
+            if (rewardManager.claimReward(playerId, questId, rewardId, ignored -> true) != RewardClaimResult.SUCCESS) return false;
+        }
+        else claimJournal.clearVerified(key);
+
+        ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+        if (player != null) CampaignSyncService.queue(player);
+        return true;
     }
 
     public UUID getSessionId()
@@ -270,6 +330,7 @@ public final class CampaignRuntime
         Objects.requireNonNull(candidate, "Reload candidate cannot be null.");
 
         CampaignReloadCompatibility.requireCompatible(campaign, candidate);
+        CampaignCapacity.requireFits(candidate);
 
         CampaignAdvancementService replacementService = new CampaignAdvancementService(savedData);
 

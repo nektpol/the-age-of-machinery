@@ -476,6 +476,7 @@ public final class QuestJournalScreen extends Screen
             case NOT_EARNED -> "Reward not earned.";
             case ALREADY_CLAIMED -> "Reward already claimed.";
             case DELIVERY_FAILED -> "Reward delivery failed. Check your inventory.";
+            case REVIEW_REQUIRED -> "Reward delivery needs administrator review. Automatic retry blocked.";
             case IN_PROGRESS -> "Action already in progress.";
             case INVALID_REQUEST, REJECTED -> "Request rejected by the server.";
             case TOO_MANY_REQUESTS -> "Too many requests. Wait and try again.";

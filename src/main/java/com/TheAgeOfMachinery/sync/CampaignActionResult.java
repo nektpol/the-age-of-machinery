@@ -25,7 +25,8 @@ public record CampaignActionResult(UUID requestId, Status status, long playerRev
         INVALID_REQUEST,
         TOO_MANY_REQUESTS,
         REJECTED,
-        HINT_REVEALED
+        HINT_REVEALED,
+        REVIEW_REQUIRED
     }
 
     public static final Type<CampaignActionResult> TYPE = new Type<>(Objects.requireNonNull(ResourceLocation.fromNamespaceAndPath("theageofmachinery", "campaign_action_result")));

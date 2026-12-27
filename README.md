@@ -1,5 +1,9 @@
 # The Age of Machinery
 
+> **2.19 first release-hardening candidate:** world-local structural campaign contract, legacy adoption/loaded-progress checks, durable reward claim-intent review, development-command gating and Journal capacity preflight. Standalone Java filesystem regression passed; full Windows Gradle and integrated live acceptance pending. Protocol 4; update both sides. Existing worlds with progress require explicit one-time adoption of matching original content. See [release-hardening guide](docs/tests/2.19-release-hardening.md).
+
+> **2.18 verification:** developer confirmed the full Gradle build at `732bc00` and approved the standalone editor. Minecraft live acceptance remains deferred.
+
 > **2.18 authoring tools candidate — 27 December 2026:** native JSON desktop editor and CLI validation, linear progression report, safe draft/ZIP export, shared strict Java document reader and aggregated resource diagnostics. Python functional regression and the eight-quest folder/ZIP validation passed; Java syntax checked, full Windows Gradle build and desktop/live acceptance pending. [Authoring guide](docs/tests/2.18-authoring.md).
 
 > **2.17 build verification:** Windows Gradle build at `40331f3` succeeded in 11s on 27 December 2026; all ten regression tasks passed, including workshop NBT roundtrip and malformed save rejection. Live multiplayer acceptance remains deferred.
@@ -265,6 +269,12 @@ py scripts/campaign_authoring.py edit datapacks/tam_create_workshop
 
 The authoring-only editor edits native quest JSON, manages manifest order, inserts objective/hint/reward templates, validates draft content, shows the real linear progression chain and exports a complete datapack ZIP. Existing files are never overwritten by the editor. The CLI supports `validate`, `report` and `export` on a folder or ZIP; the Gradle `validateCampaignPack` task uses the actual runtime document parser. See the [complete authoring guide](docs/tests/2.18-authoring.md) for commands, known limits and deferred acceptance. Neither tool verifies actual Create+ recipe feasibility or active registry/tag availability offline. Keep authoring views separate from player-facing spoiler-safe UI.
 
+## Release hardening (2.19)
+
+**Use a fresh world for a different campaign.** Existing progress without a structural lock requires a deliberate one-time adoption of its original campaign after a full-world backup. If needed, use `gradlew.bat runClient "-PtamAdoptLegacyCampaign=true"` for only that startup; it cannot bypass incompatible history or a different existing lock. The campaign contract and durable claim intents live under `data/theageofmachinery_release/` in each world. Include them in backups.
+
+Real claim delivery now blocks ambiguous retries via retained on-disk intent records; recovery is explicitly operator reviewed. This does not guarantee crash-atomic item/XP delivery across separate Minecraft saves. Synthetic commands are disabled in production by default; existing Gradle development runs enable them and `-PtamDevCommands=false` makes a release-like run. `/tamadmin reloadstatus` and permission-level-4 claim review remain available. The runtime Java authoring validator now preflights the existing bounded network codec. Read [the release-hardening guide](docs/tests/2.19-release-hardening.md) before opening legacy worlds.
+
 ## Roadmap
 
 - [x] **2.1–2.6:** Quest models, rewards, XP/item delivery.
@@ -283,6 +293,7 @@ The authoring-only editor edits native quest JSON, manages manifest order, inser
 - [ ] **2.16:** Quest Journal, graduated hints and active quest HUD/notifications implemented candidates; combined live acceptance and visual polish remain.
 - [ ] **2.17:** Cooperative workshop registration, membership, persistence and Create attribution; implementation candidate, all ten Gradle regressions passed at `40331f3`; live acceptance pending.
 - [ ] **2.18:** Campaign authoring editor, CLI, progression visualization, validated ZIP export and runtime diagnostics — Python regression passed; full build and UI/live acceptance pending.
+- [ ] **2.19:** Structural lock, claim-intent review, dev-gated diagnostics and capacity candidate; full build/live acceptance pending.
 - [ ] **Release hardening:** Invalid data reporting, campaign schema/world-save migration, two-player verification, automated tests, crash recovery, packaging and permissions.
 
 **Current development is not a claim of release readiness.** Exact next actions and reproducible test instructions are in [`docs/NEXT_CHAT_GUIDE.md`](docs/NEXT_CHAT_GUIDE.md).

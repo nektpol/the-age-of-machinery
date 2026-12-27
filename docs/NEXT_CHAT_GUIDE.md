@@ -1,5 +1,9 @@
 # The Age of Machinery — fresh-chat continuation guide
 
+> **2.19 first release-hardening candidate:** world-local structural lock, explicit legacy adoption, durable claim-intent review, development-command gating and Journal capacity preflight. Standalone Java filesystem regression passed; Windows Gradle and integrated live acceptance pending. Protocol 4; update both sides. [Release-hardening guide](tests/2.19-release-hardening.md).
+
+> **2.18 verified:** developer confirmed the full Windows Gradle build at `732bc00` and approved the standalone editor. Minecraft live acceptance remains deferred.
+
 > **2.18 authoring tools candidate — 27 December 2026:** native JSON desktop editor and CLI validation, linear progression report, safe draft/ZIP export, shared strict Java document reader and aggregated resource diagnostics. Python functional regression and the eight-quest folder/ZIP validation passed; Java syntax checked, full Windows Gradle build and desktop/live acceptance pending. [Authoring guide](tests/2.18-authoring.md).
 
 > **2.17 build verification:** Windows Gradle build at `40331f3` succeeded in 11s on 27 December 2026; all ten regression tasks passed, including workshop NBT roundtrip and malformed save rejection. Live multiplayer acceptance remains deferred.
@@ -178,6 +182,6 @@ See `docs/FUTURE_CORRECTIONS.md` for complete issue ledger; **preserve all exist
 
 ## 6. Suggested first user message in a fresh chat
 
-> Continue The Age of Machinery on `feature/2.15.3-local-candidate` from the 2.18 authoring candidate. Read milestones.md, README and FUTURE_CORRECTIONS. Full Windows Gradle passed at 40331f3 (ten suites); 2.18 offline Python regressions passed, full Java build/UI pending. The user deferred manual tests to a larger playable checkpoint. Use the native quest editor and validateCampaignPack task for authoring; preserve server authority, individual rewards, spoiler controls, personal machine ownership and the existing Create+ development setup. Continue with 2.19 combined gameplay acceptance/release hardening before final campaign content; preserve migration, crash recovery and permission risks. Confirm the latest build before further work.
+> Continue The Age of Machinery on `feature/2.15.3-local-candidate` from the 2.19 first release-hardening candidate. Read milestones.md, README, FUTURE_CORRECTIONS and docs/tests/2.19-release-hardening.md. Previous 2.18 Windows build and editor were approved. New filesystem contract/intent regression passed; full Windows Gradle and live acceptance pending. Important: legacy progress adoption requires backup and explicit flag with original content. Use fresh worlds for different campaigns; protocol 4 requires both sides. Do not claim exactly-once reward delivery. Continue remaining release risks and consolidated meaningful acceptance before actual campaign production.
 
-Combined acceptance instructions: [2.18 authoring](tests/2.18-authoring.md), [2.17 workshops](tests/2.17-workshops.md), [2.16 HUD and notifications](tests/2.16-hud.md), [2.16 hints](tests/2.16-hints.md), [2.16 journal](tests/2.16-journal.md) and [2.15.6 synchronization](tests/2.15.6-sync-acceptance.md). Do not mark either passed until confirmed.
+Combined acceptance instructions: [2.19 release hardening](tests/2.19-release-hardening.md), [2.18 authoring](tests/2.18-authoring.md), [2.17 workshops](tests/2.17-workshops.md), [2.16 HUD and notifications](tests/2.16-hud.md), [2.16 hints](tests/2.16-hints.md), [2.16 journal](tests/2.16-journal.md) and [2.15.6 synchronization](tests/2.15.6-sync-acceptance.md). Do not mark either passed until confirmed.

@@ -48,6 +48,7 @@ public class QuestProgress
         if (state != QuestState.ACTIVE || amount <= 0) return false;
 
         int current = getObjectiveProgress(objective.id());
+        if (current >= objective.requiredAmount()) return false;
         int remaining = objective.requiredAmount() - current;
         int updated = current + Math.min(amount, remaining);
 

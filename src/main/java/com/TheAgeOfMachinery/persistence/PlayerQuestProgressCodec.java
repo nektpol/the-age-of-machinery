@@ -70,7 +70,7 @@ public final class PlayerQuestProgressCodec
         UUID playerId = tag.getUUID(TAG_PLAYER_ID);
         Map<String, QuestProgress> savedQuests = new HashMap<>();
 
-        ListTag questsTag = tag.getList(TAG_QUESTS, Tag.TAG_COMPOUND);
+        ListTag questsTag = CampaignSavedData.compoundList(tag, TAG_QUESTS);
 
         for (int index = 0; index < questsTag.size(); index++)
         {

@@ -1,5 +1,6 @@
 package com.TheAgeOfMachinery.persistence;
 
+import com.TheAgeOfMachinery.quest.CampaignDefinition;
 import com.TheAgeOfMachinery.quest.PlayerQuestProgress;
 import com.TheAgeOfMachinery.reward.PlayerRewardInventory;
 import com.TheAgeOfMachinery.reward.RewardClaimResult;
@@ -11,9 +12,12 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.storage.LevelResource;
 
 import javax.annotation.Nonnull;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -41,6 +45,8 @@ public class CampaignSavedData extends SavedData
     {
     }
 
+    private boolean loadedFromDisk;
+    private boolean storageVerified;
     private int testValue = 0;
     private final Map<UUID, PlayerState> players = new HashMap<>();
     private final Set<UUID> claimsInProgress = new HashSet<>();
@@ -51,7 +57,18 @@ public class CampaignSavedData extends SavedData
 
         SavedData.Factory<CampaignSavedData> factory = new SavedData.Factory<>(CampaignSavedData::new, CampaignSavedData::load);
 
-        return server.overworld().getDataStorage().computeIfAbsent(factory, FILE_NAME);
+        CampaignSavedData data = server.overworld().getDataStorage().computeIfAbsent(factory, FILE_NAME);
+
+        // Vanilla's storage may catch a decoder/read failure and return a new instance.
+        // Never allow that instance to overwrite an existing unreadable campaign save.
+        if (!data.storageVerified)
+        {
+            Path file = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(FILE_NAME + ".dat");
+            if (!data.loadedFromDisk && !Files.notExists(file)) throw new IllegalStateException("Existing campaign save could not be decoded: " + file + ". Restore a valid backup; refusing to initialize empty progress.");
+            data.storageVerified = true;
+        }
+
+        return data;
     }
 
     public static CampaignSavedData load(CompoundTag tag, HolderLookup.Provider registries)
@@ -60,17 +77,20 @@ public class CampaignSavedData extends SavedData
 
         CampaignSavedData data = new CampaignSavedData();
 
+        if (tag.contains(TAG_VERSION) && !tag.contains(TAG_VERSION, Tag.TAG_INT)) throw new IllegalArgumentException("Invalid campaign FormatVersion tag.");
         int version = tag.contains(TAG_VERSION, Tag.TAG_INT) ? tag.getInt(TAG_VERSION) : 1;
 
         if (version < 1 || version > FORMAT_VERSION) throw new IllegalArgumentException("Unsupported campaign save version: " + version);
 
+        if ((version < 2 && tag.contains(TAG_PLAYERS)) || (version < 3 && tag.contains(TAG_REWARD_INVENTORIES))) throw new IllegalArgumentException("Campaign data contains fields from a newer save format.");
+        if (version == 1 && !tag.contains(TAG_TEST_VALUE, Tag.TAG_INT)) throw new IllegalArgumentException("Invalid legacy campaign save: missing TestValue.");
         data.testValue = tag.getInt(TAG_TEST_VALUE);
 
         if (version >= 2)
         {
             if (!tag.contains(TAG_PLAYERS, Tag.TAG_LIST)) throw new IllegalArgumentException("Saved player list is missing.");
 
-            ListTag playersTag = tag.getList(TAG_PLAYERS, Tag.TAG_COMPOUND);
+            ListTag playersTag = compoundList(tag, TAG_PLAYERS);
 
             for (int index = 0; index < playersTag.size(); index++)
             {
@@ -91,7 +111,7 @@ public class CampaignSavedData extends SavedData
         {
             if (!tag.contains(TAG_REWARD_INVENTORIES, Tag.TAG_LIST)) throw new IllegalArgumentException("Saved reward inventories list is missing.");
 
-            ListTag inventoriesTag = tag.getList(TAG_REWARD_INVENTORIES, Tag.TAG_COMPOUND);
+            ListTag inventoriesTag = compoundList(tag, TAG_REWARD_INVENTORIES);
 
             for (int index = 0; index < inventoriesTag.size(); index++)
             {
@@ -108,7 +128,32 @@ public class CampaignSavedData extends SavedData
             }
         }
 
+        data.loadedFromDisk = true;
         return data;
+    }
+
+    static ListTag compoundList(CompoundTag tag, String key)
+    {
+        if (!(tag.get(key) instanceof ListTag list)) throw new IllegalArgumentException("Missing saved compound list: " + key);
+        for (Tag entry : list)
+        {
+            if (!(entry instanceof CompoundTag)) throw new IllegalArgumentException("Invalid compound list entry: " + key);
+        }
+
+        return list;
+    }
+
+    public boolean hasCampaignProgress()
+    {
+        return players.values().stream().anyMatch(state -> (state.quests() != null && !state.quests().getQuestProgressSnapshot().isEmpty()) || (state.rewards() != null && !state.rewards().getRewardGroupsSnapshot().isEmpty()));
+    }
+
+    public void validateCampaignProgress(CampaignDefinition campaign)
+    {
+        for (var entry : players.entrySet())
+        {
+            CampaignProgressCompatibility.validate(entry.getKey(), entry.getValue().quests(), entry.getValue().rewards(), campaign);
+        }
     }
 
     @Override
