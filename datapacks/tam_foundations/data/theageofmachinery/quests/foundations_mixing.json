@@ -1,0 +1,94 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:foundations_mixing",
+  "title": "From Parts to Materials",
+  "description": "Your workshop can now move, shape and grind. Bring ingredients together in a Basin, using rotation to produce more material for future machinery. This is the first step toward a workshop that supplies its own expansion.",
+  "objectives": [
+    {
+      "id": "mixer_power",
+      "description": "Run a Mechanical Mixer at 32 RPM or more. First-build checklist is for the Mixer itself.",
+      "requiredAmount": 1,
+      "optional": false,
+      "trigger": {
+        "type": "KINETIC_ACTIVE",
+        "machine": "create:mechanical_mixer",
+        "minSpeed": 32
+      },
+      "ingredients": [
+        {
+          "item": "create:cogwheel",
+          "amount": 1
+        },
+        {
+          "item": "create:andesite_casing",
+          "amount": 1
+        },
+        {
+          "item": "create:whisk",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "Mixing needs a different working head and a container.",
+        "Make a Whisk using two Andesite Alloy and five Iron Sheets; build a Mixer and a Basin. The Basin uses five Andesite Alloy.",
+        "Place the Mixer two blocks above the Basin. Use meshed large and small cogwheels to reach at least 32 RPM with sufficient stress capacity."
+      ]
+    },
+    {
+      "id": "alloy",
+      "description": "Produce two Andesite Alloy with a Mechanical Mixer.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_mixer",
+        "output": "create:andesite_alloy"
+      },
+      "hints": [
+        "A Basin can combine solid ingredients without heat.",
+        "Look up the mixing recipe for Andesite Alloy.",
+        "Use Andesite and Iron Nuggets in the powered Mixer and Basin. Repeat until two Andesite Alloy are produced."
+      ]
+    },
+    {
+      "id": "dough",
+      "description": "Optional: make one Dough with the Mixer.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_mixer",
+        "output": "create:dough"
+      },
+      "hints": [
+        "Remember the flour from your Millstone.",
+        "Look up the mixing recipe for Dough; the other ingredient is water.",
+        "Put Wheat Flour and water into the Basin following the installed recipe and let the Mixer finish."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "foundations_xp",
+        "type": "EXPERIENCE",
+        "amount": 50
+      },
+      {
+        "id": "expansion_alloy",
+        "type": "ITEM",
+        "amount": 3,
+        "item": "create:andesite_alloy"
+      }
+    ],
+    "optional": {
+      "dough": [
+        {
+          "id": "dough_experiment_xp",
+          "type": "EXPERIENCE",
+          "amount": 20
+        }
+      ]
+    }
+  }
+}

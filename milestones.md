@@ -67,7 +67,11 @@
 - [ ] 2.19.1 — World structural contract, legacy adoption, history/reward validation and corrupt-list refusal — implemented candidate; real filesystem regression and Windows build passed at `13ad4f7`; live verification pending.
 - [ ] 2.19.2 — Durable reward claim-intent review and conservative anti-replay — implemented candidate; refused/reopened/uncertain filesystem cases passed. Windows build passed; actual player/campaign crash durability and compensation remain open.
 - [ ] 2.19.3 — Production command gating and operator-only recovery, snapshot capacity preflight — implemented candidate; Windows build passed at `13ad4f7`, live checks pending.
-- [ ] 2.19.4 — Consolidated live acceptance, performance/compatibility and remaining release risks (including pagination if needed, packaging, final content distribution) — implementation candidate (external acceptance fixture, actual JAR verification, deterministic packaging and isolated server profile); new Windows build and consolidated live gate pending. See `docs/tests/2.19.4-integrated-acceptance.md`.
+- [ ] 2.19.4 — Consolidated live acceptance, performance/compatibility and remaining release risks (including pagination if needed, packaging, final content distribution) — implementation candidate (external acceptance fixture, actual JAR verification, deterministic packaging and isolated server profile); Windows release candidate build passed at `5605da5`; consolidated live gate pending. See `docs/tests/2.19.4-integrated-acceptance.md`.
 
-### Proposed next steps
-- 2.20 — Actual campaign design and content production; existing eight quests remain provisional fixtures.
+### 2.20 — Campaign design and content production
+- [x] 2.19.4 automated build/staging confirmed at `5605da5` (user report); separate live gate remains open.
+- [ ] 2.20.1 — First chapter Foundations: five native draft quests, 14 objectives, progressive hints, modest rewards, external ZIP and runtime authoring regression; offline source/export checks passed, new Windows build and design approval pending.
+- [ ] 2.20.2 — Installed Create+ content catalog and dependency audit: standalone local read-only catalog exporter implemented and fixture-tested; actual profile export and review pending.
+- [ ] 2.20.3 — Author further approved chapters from the actual installed pack, map unsupported gameplay goals to trusted objective evidence before adding engine features.
+- [ ] 2.20.4 — Final chapter flow and reward balance, schema/runtime capacity, fresh survival playthrough and final distribution review. See `docs/campaign/2.20-campaign-design.md`.

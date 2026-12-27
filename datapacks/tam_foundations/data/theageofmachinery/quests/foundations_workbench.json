@@ -1,0 +1,100 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:foundations_workbench",
+  "title": "A Place to Work",
+  "description": "Every workshop begins with the ability to make its own tools. Establish a crafting station and prepare to work with stone. You can decide where your workshop will grow.",
+  "objectives": [
+    {
+      "id": "workbench",
+      "description": "Craft a Crafting Table.",
+      "requiredAmount": 1,
+      "optional": false,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "minecraft:crafting_table"
+      },
+      "ingredients": [
+        {
+          "tag": "minecraft:planks",
+          "amount": 4
+        }
+      ],
+      "hints": [
+        "Start with wood rather than stone.",
+        "Turn a log into planks in your personal crafting grid.",
+        "Arrange four planks in the 2×2 inventory crafting grid."
+      ]
+    },
+    {
+      "id": "stone_pick",
+      "description": "Craft a Stone Pickaxe.",
+      "requiredAmount": 1,
+      "optional": false,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "minecraft:stone_pickaxe"
+      },
+      "ingredients": [
+        {
+          "item": "minecraft:cobblestone",
+          "amount": 3
+        },
+        {
+          "item": "minecraft:stick",
+          "amount": 2
+        }
+      ],
+      "hints": [
+        "You need a tool that can mine basic ores.",
+        "Craft a Wooden Pickaxe first, then mine at least three Cobblestone.",
+        "Use three Cobblestone across the top row of the Crafting Table and two sticks down the middle."
+      ]
+    },
+    {
+      "id": "furnace",
+      "description": "Optional: craft a Furnace.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "minecraft:furnace"
+      },
+      "ingredients": [
+        {
+          "item": "minecraft:cobblestone",
+          "amount": 8
+        }
+      ],
+      "hints": [
+        "Your workshop will soon need metal.",
+        "A basic Furnace can smelt raw ore.",
+        "Place eight Cobblestone around the edge of the Crafting Table, leaving the center empty."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "workbench_xp",
+        "type": "EXPERIENCE",
+        "amount": 15
+      },
+      {
+        "id": "starter_stone",
+        "type": "ITEM",
+        "amount": 4,
+        "item": "minecraft:andesite"
+      }
+    ],
+    "optional": {
+      "furnace": [
+        {
+          "id": "fuel",
+          "type": "ITEM",
+          "amount": 2,
+          "item": "minecraft:coal"
+        }
+      ]
+    }
+  }
+}

@@ -2,8 +2,11 @@ package com.TheAgeOfMachinery.json;
 
 import net.minecraft.resources.ResourceLocation;
 
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 
 public final class CampaignAuthoringRegression
@@ -47,7 +50,43 @@ public final class CampaignAuthoringRegression
             require(expected.getMessage().contains("prototype_first_tools.json") && expected.getSuppressed().length == 2, "Missing source/cause diagnostics.");
         }
 
+        verifyFoundations(Path.of(args[0]));
+
         System.out.println("PASS: strict JSON, duplicate keys, trailing content, invalid quantities and aggregated resource diagnostics.");
+    }
+
+    private static void verifyFoundations(Path project) throws Exception
+    {
+        Path source = project.resolve("datapacks/tam_foundations");
+        Path zip = project.resolve("docs/datapacks/The_Age_of_Machinery_2.20_Foundations_Draft.zip");
+        var expected = List.of("theageofmachinery:foundations_workbench", "theageofmachinery:foundations_rotation",
+            "theageofmachinery:foundations_metal", "theageofmachinery:foundations_mill", "theageofmachinery:foundations_mixing");
+        require(CampaignPackValidation.validate(source).manifest().quests().equals(expected), "Foundations chapter order mismatch.");
+
+        try (var archive = FileSystems.newFileSystem(zip))
+        {
+            Path root = archive.getPath("/");
+            require(CampaignPackValidation.validate(root).manifest().quests().equals(expected), "Foundations export order mismatch.");
+            var exported = new HashSet<String>();
+
+            try (var paths = Files.walk(root))
+            {
+                for (Path entry : paths.filter(Files::isRegularFile).toList()) exported.add(root.relativize(entry).toString());
+            }
+
+            try (var paths = Files.walk(source))
+            {
+                for (Path file : paths.filter(Files::isRegularFile).toList())
+                {
+                    String name = source.relativize(file).toString().replace('\\', '/');
+                    require(exported.remove(name) && ReleasePackParity.matches(file, root.resolve(name), name), "Foundations export is stale: " + name);
+                }
+            }
+
+            require(exported.isEmpty(), "Foundations export contains unexpected entries.");
+        }
+
+        System.out.println("PASS: Foundations source and export, five ordered quests, runtime parser, snapshot capacity and content parity.");
     }
 
     private static void reject(ResourceLocation id, String json, String expectedMessage)

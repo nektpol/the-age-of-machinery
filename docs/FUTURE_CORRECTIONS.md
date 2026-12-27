@@ -1,6 +1,8 @@
 # The Age of Machinery — Future Corrections & Implementation Guide
 
-> **2.19.4 release candidate:** previous 2.19.1–3 Windows build confirmed at `13ad4f7`. Integrated two-quest acceptance pack, isolated dedicated-server profile, actual JAR-content verification and reproducible archive/staging tasks implemented. Offline Python/Java checks passed; new Windows build and Minecraft live acceptance pending. See [integrated acceptance](tests/2.19.4-integrated-acceptance.md). Protocol 4; update both sides.
+> **2.20.1 campaign design:** first five-quest Foundations draft and a read-only static Create+ catalog exporter. Open the draft in the existing editor; see [campaign design and catalog instructions](campaign/2.20-campaign-design.md). The user must review the campaign; full pack inventory, live balance and new Windows build remain pending.
+
+> **2.19.4 verified build:** developer confirmed `prepareReleaseCandidate` succeeded at `5605da5` after correcting Windows checkout line-ending parity. Consolidated live acceptance, dedicated-server compatibility and actual crash investigation remain pending. [Integrated acceptance](tests/2.19.4-integrated-acceptance.md). Protocol 4; update both sides.
 
 > **2.18 verification:** developer confirmed the full Gradle build at `732bc00` and approved the standalone editor. Minecraft live acceptance remains deferred.
 
@@ -267,11 +269,11 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 
 ### D-007 — Redesign the final campaign for the whole Create+ inventory
 
-**Status:** `[ ]` **P1** — deliberately deferred until the mod systems are complete (user decision, 2026-10-28).
+**Status:** `[~]` **P1** — 2.20.1 initial Foundations draft and static catalog tool implemented; full installed content audit and user approval pending.
 
 **Observed:** The default quest asks for 16 Cobblestone before crafting a Crafting Table, although obtaining Cobblestone normally requires a pickaxe made using that table. The current prelude and six-quest workshop chapter are provisional system fixtures. Passing 2.14.6 validates quest progression/advancement/rewards, not the campaign design.
 
-**Acceptance:** After the mod systems are complete, inventory the full installed Create+ pack and its addons, map actual recipe/build dependencies, and design progression from the beginning. Cover the whole Create+ inventory rather than only the few machines currently hooked. Ensure prerequisite tools and workstations precede tasks that require them, avoid pointless recrafting/grinding, and review the proposed campaign with the user before treating it as final. Do not require a playthrough of the rejected opening as an integration-test gate.
+**Acceptance:** After the mod systems are complete, inventory the full installed Create+ pack and its addons, map actual recipe/build dependencies, and design progression from the beginning. Cover the whole Create+ inventory rather than only the few machines currently hooked. Ensure prerequisite tools and workstations precede tasks that require them, avoid pointless recrafting/grinding, and review the proposed campaign with the user before treating it as final. Do not require a playthrough of the rejected opening as an integration-test gate. See the [five-quest Foundations draft and catalog workflow](campaign/2.20-campaign-design.md); this corrects the opening prerequisite inversion, but actual installed recipe/addon coverage remains pending.
 
 ---
 
