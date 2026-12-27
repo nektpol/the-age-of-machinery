@@ -1,6 +1,10 @@
 # The Age of Machinery
 
-> **2.17 cooperative workshops candidate — 27 December 2026:** implemented voluntary area registration and equal membership, separate persistent workshop data, and membership-aware Create objective credit. Standalone Java 21 directory regression passed; Windows Gradle build (including workshop NBT regression) and combined live acceptance remain pending. [Workshop acceptance guide](docs/tests/2.17-workshops.md).
+> **2.18 authoring tools candidate — 27 December 2026:** native JSON desktop editor and CLI validation, linear progression report, safe draft/ZIP export, shared strict Java document reader and aggregated resource diagnostics. Python functional regression and the eight-quest folder/ZIP validation passed; Java syntax checked, full Windows Gradle build and desktop/live acceptance pending. [Authoring guide](docs/tests/2.18-authoring.md).
+
+> **2.17 build verification:** Windows Gradle build at `40331f3` succeeded in 11s on 27 December 2026; all ten regression tasks passed, including workshop NBT roundtrip and malformed save rejection. Live multiplayer acceptance remains deferred.
+
+> **2.17 cooperative workshops candidate — 27 December 2026:** implemented voluntary area registration and equal membership, separate persistent workshop data, and membership-aware Create objective credit. Standalone Java 21 directory regression passed; Windows Gradle including NBT regression passed at `40331f3`; combined live acceptance remains pending. [Workshop acceptance guide](docs/tests/2.17-workshops.md).
 
 > **Build-verified playable checkpoint — 27 December 2026:** developer confirmed `git pull --ff-only` to `64f84b0` and Windows `gradlew.bat build`: BUILD SUCCESSFUL in 7s, all nine regression suites passed (16 actionable tasks: 13 executed, 3 up-to-date). Compilation reported two non-blocking removal warnings for the explicit MOD bus annotation in `JournalKeyMappings`, plus the existing Gradle 10 deprecation warning. Actual in-world Journal, hints, HUD, Create+ overlay compatibility and combined 2.15.6 acceptance remain pending; do not infer them from the build. No source changes were made to this verified checkpoint.
 
@@ -250,6 +254,17 @@ The 2.14.4 bridge groups outputs by item registry ID and quantity; it intentiona
 
 **Release gates:** malformed JSON diagnostics (I-011), chat spam (I-012), cross-restart schema migration (P-003), exactly-once reward delivery after crashes (P-005), two-player isolation (I-003), automated tests (I-004), and debug command permissions (P-006) remain tracked in `docs/FUTURE_CORRECTIONS.md`.
 
+## Campaign authoring tools (2.18)
+
+Launch the standalone desktop editor after installing the existing schema-validation dependency:
+
+```powershell
+py -m pip install -r scripts/requirements-authoring.txt
+py scripts/campaign_authoring.py edit datapacks/tam_create_workshop
+```
+
+The authoring-only editor edits native quest JSON, manages manifest order, inserts objective/hint/reward templates, validates draft content, shows the real linear progression chain and exports a complete datapack ZIP. Existing files are never overwritten by the editor. The CLI supports `validate`, `report` and `export` on a folder or ZIP; the Gradle `validateCampaignPack` task uses the actual runtime document parser. See the [complete authoring guide](docs/tests/2.18-authoring.md) for commands, known limits and deferred acceptance. Neither tool verifies actual Create+ recipe feasibility or active registry/tag availability offline. Keep authoring views separate from player-facing spoiler-safe UI.
+
 ## Roadmap
 
 - [x] **2.1–2.6:** Quest models, rewards, XP/item delivery.
@@ -266,7 +281,8 @@ The 2.14.4 bridge groups outputs by item registry ID and quantity; it intentiona
 - [x] **2.14.7:** Basic Create integration and ownership accepted; extended restart/multiplayer checks remain.
 - [ ] **2.15:** Spoiler-safe sync and action protocol implemented; grouped live acceptance deferred.
 - [ ] **2.16:** Quest Journal, graduated hints and active quest HUD/notifications implemented candidates; combined live acceptance and visual polish remain.
-- [ ] **2.17:** Cooperative workshop registration, membership, persistence and Create attribution; implementation candidate, standalone directory checks passed, full build/live acceptance pending.
+- [ ] **2.17:** Cooperative workshop registration, membership, persistence and Create attribution; implementation candidate, all ten Gradle regressions passed at `40331f3`; live acceptance pending.
+- [ ] **2.18:** Campaign authoring editor, CLI, progression visualization, validated ZIP export and runtime diagnostics — Python regression passed; full build and UI/live acceptance pending.
 - [ ] **Release hardening:** Invalid data reporting, campaign schema/world-save migration, two-player verification, automated tests, crash recovery, packaging and permissions.
 
 **Current development is not a claim of release readiness.** Exact next actions and reproducible test instructions are in [`docs/NEXT_CHAT_GUIDE.md`](docs/NEXT_CHAT_GUIDE.md).

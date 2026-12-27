@@ -1,6 +1,10 @@
 # The Age of Machinery — fresh-chat continuation guide
 
-> **2.17 cooperative workshops candidate — 27 December 2026:** implemented voluntary area registration and equal membership, separate persistent workshop data, and membership-aware Create objective credit. Standalone Java 21 directory regression passed; Windows Gradle build (including workshop NBT regression) and combined live acceptance remain pending. [Workshop acceptance guide](tests/2.17-workshops.md).
+> **2.18 authoring tools candidate — 27 December 2026:** native JSON desktop editor and CLI validation, linear progression report, safe draft/ZIP export, shared strict Java document reader and aggregated resource diagnostics. Python functional regression and the eight-quest folder/ZIP validation passed; Java syntax checked, full Windows Gradle build and desktop/live acceptance pending. [Authoring guide](tests/2.18-authoring.md).
+
+> **2.17 build verification:** Windows Gradle build at `40331f3` succeeded in 11s on 27 December 2026; all ten regression tasks passed, including workshop NBT roundtrip and malformed save rejection. Live multiplayer acceptance remains deferred.
+
+> **2.17 cooperative workshops candidate — 27 December 2026:** implemented voluntary area registration and equal membership, separate persistent workshop data, and membership-aware Create objective credit. Standalone Java 21 directory regression passed; Windows Gradle including NBT regression passed at `40331f3`; combined live acceptance remains pending. [Workshop acceptance guide](tests/2.17-workshops.md).
 
 > **Build-verified playable checkpoint — 27 December 2026:** developer confirmed `git pull --ff-only` to `64f84b0` and Windows `gradlew.bat build`: BUILD SUCCESSFUL in 7s, all nine regression suites passed (16 actionable tasks: 13 executed, 3 up-to-date). Compilation reported two non-blocking removal warnings for the explicit MOD bus annotation in `JournalKeyMappings`, plus the existing Gradle 10 deprecation warning. Actual in-world Journal, hints, HUD, Create+ overlay compatibility and combined 2.15.6 acceptance remain pending; do not infer them from the build. No source changes were made to this verified checkpoint.
 
@@ -16,7 +20,7 @@
 
 > **Current work — 2.15.3 implemented, live acceptance pending (28 October 2026):** 2.15.2 was accepted, committed and pushed as `b2246eb`. New `CampaignActionPayload`, result packet, server policy/ledger/handler and `/tamclient advance` / `claim <questId> <rewardId>` route actions through the authoritative runtime. The player comes only from the packet context. Automatic codec/freshness/replay/rate/reply-correlation regressions and null analysis pass. Use [the short guide](tests/2.15.3-actions.md) to test early denial, valid client advancement and one-time claim after restarting the full Create+ client. Do not mark the new live path passed yet. No machines/datapack are needed. User authorizes commit/push after completed checks; include commit title/description after acceptance, then proceed to 2.16 after the combined 2.15.6 live gate. Campaign design remains deferred.
 
-**Checkpoint:** 2026-12-27 · **2.17 cooperative workshops candidate; standalone directory regression passed; latest full Windows build still `64f84b0`; grouped live acceptance deferred**
+**Checkpoint:** 2026-12-27 · **2.18 authoring tools candidate; latest full Windows build `40331f3`; grouped live acceptance deferred**
 **Working branch:** `feature/2.15.3-local-candidate` (do not switch to develop or merge until ready).
 **Repo (local):** `C:\the-age-of-machinery`  
 **Minecraft:** 1.21.1 · **NeoForge:** 21.1.233 · **Java:** 21  
@@ -174,6 +178,6 @@ See `docs/FUTURE_CORRECTIONS.md` for complete issue ledger; **preserve all exist
 
 ## 6. Suggested first user message in a fresh chat
 
-> Continue The Age of Machinery on branch `feature/2.15.3-local-candidate` from the 2.17 cooperative workshop candidate. Read milestones.md, README and FUTURE_CORRECTIONS. The 2.16 full Gradle build passed at 64f84b0 (nine suites); the standalone 2.17 directory regression passed, while the full Gradle/NBT and two-account checks remain pending. The developer deferred manual testing to a larger playable checkpoint. Preserve server authority, individual rewards, spoiler controls, the Create+ Gradle setup and personal machine ownership. Use cohesive functional batches, not speculative rewrites or debug-only checkpoints. Keep final campaign design separate. Confirm the latest build before further work.
+> Continue The Age of Machinery on `feature/2.15.3-local-candidate` from the 2.18 authoring candidate. Read milestones.md, README and FUTURE_CORRECTIONS. Full Windows Gradle passed at 40331f3 (ten suites); 2.18 offline Python regressions passed, full Java build/UI pending. The user deferred manual tests to a larger playable checkpoint. Use the native quest editor and validateCampaignPack task for authoring; preserve server authority, individual rewards, spoiler controls, personal machine ownership and the existing Create+ development setup. Continue with 2.19 combined gameplay acceptance/release hardening before final campaign content; preserve migration, crash recovery and permission risks. Confirm the latest build before further work.
 
-Combined acceptance instructions: [2.17 workshops](tests/2.17-workshops.md), [2.16 HUD and notifications](tests/2.16-hud.md), [2.16 hints](tests/2.16-hints.md), [2.16 journal](tests/2.16-journal.md) and [2.15.6 synchronization](tests/2.15.6-sync-acceptance.md). Do not mark either passed until confirmed.
+Combined acceptance instructions: [2.18 authoring](tests/2.18-authoring.md), [2.17 workshops](tests/2.17-workshops.md), [2.16 HUD and notifications](tests/2.16-hud.md), [2.16 hints](tests/2.16-hints.md), [2.16 journal](tests/2.16-journal.md) and [2.15.6 synchronization](tests/2.15.6-sync-acceptance.md). Do not mark either passed until confirmed.

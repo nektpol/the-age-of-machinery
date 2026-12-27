@@ -41,3 +41,6 @@ repo/
 
 # Create+ runtime directory
 /run-createplus/
+# Python authoring cache
+__pycache__/
+*.pyc

@@ -13,12 +13,15 @@ import com.TheAgeOfMachinery.reward.RewardDefinition;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
+import com.google.gson.JsonNull;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
 import com.google.gson.JsonPrimitive;
 
 import net.minecraft.resources.ResourceLocation;
 
+import java.io.IOException;
+import java.io.StringReader;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -256,7 +259,7 @@ public final class CampaignJsonParser
         {
             float value = new BigDecimal(element.getAsString()).floatValue();
 
-            if (!Float.isFinite(value) || value <= 0f) throw error(sourceId, path, "Value must be finite and greater than zero.");
+            if (!Float.isFinite(value) || value <= 0f) throw error(sourceId, path, "Value must be finite and greater than zero; found " + element.getAsString() + ".");
 
             return value;
         }
@@ -325,14 +328,60 @@ public final class CampaignJsonParser
     {
         Objects.requireNonNull(json, "JSON content cannot be null.");
 
-        try
+        // JsonParser.parseString can accept lenient JSON. Read strict tokens and reject
+        // duplicate names explicitly rather than silently accepting the last property.
+        try (JsonReader reader = new JsonReader(new StringReader(json)))
         {
-            return JsonParser.parseString(json);
+            reader.setLenient(false);
+            JsonElement result = readStrict(reader, sourceId, 0);
+            if (reader.peek() != JsonToken.END_DOCUMENT) throw error(sourceId, reader.getPath(), "Unexpected content after the JSON document.");
+            return result;
         }
-        catch (JsonParseException exception)
+        catch (IOException | IllegalStateException | NumberFormatException exception)
         {
-            throw error(sourceId, "$", "Malformed JSON: " + exception.getMessage());
+            throw new IllegalArgumentException("[" + sourceId + "] $: Malformed JSON: " + exception.getMessage(), exception);
         }
+    }
+
+    private static JsonElement readStrict(JsonReader reader, ResourceLocation sourceId, int depth) throws IOException
+    {
+        if (depth > 128) throw error(sourceId, reader.getPath(), "JSON nesting exceeds 128 levels.");
+
+        return switch (reader.peek())
+        {
+            case BEGIN_OBJECT ->
+            {
+                JsonObject result = new JsonObject();
+                reader.beginObject();
+
+                while (reader.hasNext())
+                {
+                    String name = reader.nextName();
+                    if (result.has(name)) throw error(sourceId, reader.getPath(), "Duplicate JSON property: " + name);
+                    result.add(name, readStrict(reader, sourceId, depth + 1));
+                }
+
+                reader.endObject();
+                yield result;
+            }
+            case BEGIN_ARRAY ->
+            {
+                JsonArray result = new JsonArray();
+                reader.beginArray();
+                while (reader.hasNext()) result.add(readStrict(reader, sourceId, depth + 1));
+                reader.endArray();
+                yield result;
+            }
+            case STRING -> new JsonPrimitive(reader.nextString());
+            case NUMBER -> new JsonPrimitive(new BigDecimal(reader.nextString()));
+            case BOOLEAN -> new JsonPrimitive(reader.nextBoolean());
+            case NULL ->
+            {
+                reader.nextNull();
+                yield JsonNull.INSTANCE;
+            }
+            default -> throw error(sourceId, reader.getPath(), "Expected a JSON value.");
+        };
     }
 
     private static JsonElement required(JsonObject json, String key, ResourceLocation sourceId, String path)
@@ -397,7 +446,7 @@ public final class CampaignJsonParser
         {
             int value = new BigDecimal(primitive.getAsString()).intValueExact();
 
-            if (value <= 0) throw error(sourceId, path, "Value must be greater than zero.");
+            if (value <= 0) throw error(sourceId, path, "Value must be greater than zero; found " + value + ".");
 
             return value;
         }

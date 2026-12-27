@@ -16,20 +16,15 @@ import net.minecraft.world.item.Item;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringWriter;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
 /**
  * Reads the currently active server data packs at server startup.
- * Live definition replacement during /reload is intentionally deferred to 2.13.5.
+ * Also used to prepare a candidate during compatible live reload.
  */
 public final class CampaignDataPackLoader
 {
-    private static final ResourceLocation MANIFEST_ID = Objects.requireNonNull(ResourceLocation.fromNamespaceAndPath("theageofmachinery", "main"));
-    private static final ResourceLocation MANIFEST_FILE = Objects.requireNonNull(ResourceLocation.fromNamespaceAndPath("theageofmachinery", "campaigns/main.json"));
-
     private CampaignDataPackLoader()
     {
     }
@@ -38,19 +33,8 @@ public final class CampaignDataPackLoader
     {
         Objects.requireNonNull(resourceManager, "Server resource manager cannot be null.");
 
-        CampaignManifest manifest = CampaignJsonParser.parseManifest(MANIFEST_ID, readJson(resourceManager, MANIFEST_FILE));
-        Map<String, QuestRewardDefinition> definitions = new HashMap<>();
-
-        for (String questId : manifest.quests())
-        {
-            ResourceLocation definitionId = Objects.requireNonNull(ResourceLocation.parse(Objects.requireNonNull(questId)));
-            ResourceLocation resourceFile = Objects.requireNonNull(ResourceLocation.fromNamespaceAndPath(Objects.requireNonNull(definitionId.getNamespace(), "Namespace cannot be null."), "quests/" + definitionId.getPath() + ".json"));
-            QuestRewardDefinition definition = CampaignJsonParser.parseQuest(definitionId, readJson(resourceManager, resourceFile));
-
-            if (definitions.putIfAbsent(questId, definition) != null) throw new IllegalArgumentException("Duplicate quest entry in campaign manifest: " + questId);
-        }
-
-        CampaignDefinition candidate = CampaignDefinitionAssembler.assemble(manifest, definitions);
+        CampaignDocumentLoader.Documents documents = CampaignDocumentLoader.read(file -> readJson(resourceManager, file));
+        CampaignDefinition candidate = CampaignDefinitionAssembler.assemble(documents.manifest(), documents.definitions());
         validateIngredientTags(candidate);
         return candidate;
     }

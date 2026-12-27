@@ -52,5 +52,16 @@
 
 ### 2.17 — Cooperative Workshops
 - [ ] Bounded area registration item and explicit enrollment — implemented candidate; closed by default, equal member permissions and no overlapping areas.
-- [ ] Persistent workshop membership and effective Create ownership — implemented candidate; separate NBT, immediate departure revocation and individual campaign attribution. Standalone Java 21 directory regression passed; Gradle NBT regression pending.
+- [ ] Persistent workshop membership and effective Create ownership — implemented candidate; separate NBT, immediate departure revocation and individual campaign attribution. Standalone Java 21 directory and Gradle NBT regressions passed at `40331f3` (all ten suites).
 - [ ] Two-account acceptance (joining, closing, independent credit, restart, leaving and Crushing Wheel deduplication) — deferred; see `docs/tests/2.17-workshops.md`.
+
+
+### 2.18 — Campaign Authoring Tools
+- [ ] 2.18.1 — Strict JSON and actionable resource/field diagnostics, aggregated invalid/missing quest resources, explicit startup error — implemented; Python checks passed, Java build/live acceptance pending.
+- [ ] 2.18.2 — Standalone native-format desktop editor and CLI — implemented; offline regression passed, desktop smoke check pending.
+- [ ] 2.18.3 — Ordered progression, mandatory/optional requirements, materials and reward visualization — implemented, offline report verified on eight quests.
+- [ ] 2.18.4 — Validated full datapack export/draft copies and runtime-parser preflight — Python roundtrip passed, Gradle preflight pending. See `docs/tests/2.18-authoring.md`.
+
+### Proposed next steps
+- 2.19 — Combined gameplay acceptance and release hardening (including unresolved save compatibility, crash recovery, diagnostic permissions and live multiplayer).
+- 2.20 — Actual campaign design and content production; existing eight quests remain provisional fixtures.

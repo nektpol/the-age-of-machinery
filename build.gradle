@@ -283,6 +283,27 @@ tasks.named('check') {
     dependsOn tasks.named('campaignHintRegression')
     dependsOn tasks.named('campaignHudRegression')
     dependsOn tasks.named('workshopRegression')
+    dependsOn tasks.named('campaignAuthoringRegression')
+}
+
+tasks.register('campaignAuthoringRegression', JavaExec) {
+    dependsOn tasks.named('campaignRegressionClasses')
+    classpath = sourceSets.campaignRegression.runtimeClasspath
+    mainClass = 'com.TheAgeOfMachinery.json.CampaignAuthoringRegression'
+    args layout.projectDirectory.asFile.absolutePath
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.register('validateCampaignPack', JavaExec) {
+    dependsOn tasks.named('campaignRegressionClasses')
+    classpath = sourceSets.campaignRegression.runtimeClasspath
+    mainClass = 'com.TheAgeOfMachinery.json.CampaignPackValidation'
+    args providers.gradleProperty('campaignPack').orElse(layout.projectDirectory.dir('datapacks/tam_create_workshop').asFile.absolutePath).get()
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
 }
 
 tasks.register('workshopRegression', JavaExec) {

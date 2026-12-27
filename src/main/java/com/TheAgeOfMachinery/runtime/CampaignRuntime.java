@@ -1,5 +1,6 @@
 package com.TheAgeOfMachinery.runtime;
 
+import com.TheAgeOfMachinery.TheAgeofMachinery;
 import com.TheAgeOfMachinery.integration.MinecraftRewardDelivery;
 import com.TheAgeOfMachinery.persistence.CampaignSavedData;
 import com.TheAgeOfMachinery.quest.CampaignAdvancementResult;
@@ -64,7 +65,15 @@ public final class CampaignRuntime
 
         if (ACTIVE_RUNTIMES.containsKey(server)) throw new IllegalStateException("Campaign runtime already exists for this server.");
 
-        ACTIVE_RUNTIMES.put(server, new CampaignRuntime(server));
+        try
+        {
+            ACTIVE_RUNTIMES.put(server, new CampaignRuntime(server));
+        }
+        catch (RuntimeException exception)
+        {
+            TheAgeofMachinery.LOGGER.error("The Age of Machinery: Campaign initialization failed. Check the named data-pack resources and correct the definitions before restarting. No fallback campaign was activated. {}", exception.getMessage(), exception);
+            throw exception;
+        }
     }
 
     public static void onServerStopped(ServerStoppedEvent event)

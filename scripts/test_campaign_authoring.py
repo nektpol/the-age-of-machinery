@@ -1,0 +1,145 @@
+"""Meaningful native datapack validation, editing and export regression."""
+import copy
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from zipfile import ZipFile
+
+from campaign_authoring import (MANIFEST, ROOT, empty_pack, export_pack, json_bytes, new_quest, objective_template,
+                                progression, quest_path, read_pack, save_draft, strict_json, validate_pack)
+
+
+class CampaignAuthoringTests(unittest.TestCase):
+    def setUp(self):
+        self.files = read_pack(ROOT / "datapacks/tam_create_workshop")
+        self.manifest = strict_json(self.files[MANIFEST])
+        self.first = self.manifest["quests"][0]
+        self.first_path = quest_path(self.first)
+        self.quest = strict_json(self.files[self.first_path])
+
+    def set_quest(self, quest):
+        self.files[self.first_path] = json_bytes(quest)
+
+    def test_existing_campaign_reorder_add_export_roundtrip(self):
+        original = dict(self.files)
+        self.assertTrue(validate_pack(self.files).valid)
+        self.assertEqual(len(validate_pack(self.files).quests), 8)
+        self.manifest["quests"].reverse()
+        quest_id = "custom:chapter/assembly"
+        quest = new_quest(quest_id)
+        quest["title"] = "Workshop extension"
+        objective = objective_template("MACHINE_PROCESS", "sheet")
+        objective["optional"] = True
+        objective["hints"] = ["General clue", "Specific direction", "Explicit solution"]
+        quest["objectives"].append(objective)
+        quest["rewards"] = {"main": [{"id": "xp", "type": "EXPERIENCE", "amount": 5}],
+                            "optional": {"sheet": [{"id": "bonus", "type": "ITEM", "item": "minecraft:iron_ingot", "amount": 2}]}}
+        self.manifest["quests"].append(quest_id)
+        self.files[MANIFEST] = json_bytes(self.manifest)
+        self.files[quest_path(quest_id)] = json_bytes(quest)
+        self.files["data/custom/tags/item/materials.json"] = b'{"values":["minecraft:iron_ingot"]}'
+        self.files["notes.txt"] = b"Author notes"
+        result = validate_pack(self.files)
+        self.assertTrue(result.valid, result.format())
+        self.assertEqual([q["id"] for q in result.quests], self.manifest["quests"])
+        report = progression(result)
+        self.assertIn("Manual advance", report)
+        self.assertIn("OPTIONAL:", report)
+        self.assertIn("Bonus: 2 minecraft:iron_ingot", report)
+        self.assertIn("create:mechanical_press → create:iron_sheet", report)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            first, second = path / "a.zip", path / "b.zip"
+            export_pack(self.files, first)
+            export_pack(self.files, second)
+            self.assertEqual(first.read_bytes(), second.read_bytes())
+            self.assertEqual(read_pack(first), self.files)
+            with self.assertRaises(FileExistsError):
+                export_pack(self.files, first)
+            save_draft(self.files, path / "draft")
+            self.assertEqual(read_pack(path / "draft"), self.files)
+            with self.assertRaises(FileExistsError):
+                save_draft(self.files, path / "draft")
+        self.assertEqual(read_pack(ROOT / "datapacks/tam_create_workshop"), original)
+
+    def test_invalid_export_and_actual_diagnostics(self):
+        self.quest["objectives"][0]["requiredAmount"] = 0
+        self.set_quest(self.quest)
+        missing = quest_path(self.manifest["quests"][1])
+        del self.files[missing]
+        result = validate_pack(self.files)
+        self.assertFalse(result.valid)
+        message = result.format()
+        self.assertIn(self.first_path, message)
+        self.assertIn("requiredAmount", message)
+        self.assertIn(missing, message)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "invalid.zip"
+            with self.assertRaises(ValueError):
+                export_pack(self.files, path)
+            self.assertFalse(path.exists())
+
+    def test_cross_document_invariants(self):
+        for change, expected in [
+            (lambda q: q.update(id="custom:wrong"), "does not match"),
+            (lambda q: q["objectives"].append(copy.deepcopy(q["objectives"][0])), "Duplicate objective ID"),
+            (lambda q: [o.update(optional=True) for o in q["objectives"]], "at least one mandatory"),
+            (lambda q: q["rewards"].setdefault("optional", {}).update(missing=[]), "Unknown or mandatory"),
+            (lambda q: q["rewards"]["main"].append(copy.deepcopy(q["rewards"]["main"][0])), "Duplicate reward ID"),
+            (lambda q: q.update(title="  "), "must not be blank"),
+        ]:
+            with self.subTest(expected=expected):
+                quest = copy.deepcopy(self.quest)
+                change(quest)
+                self.set_quest(quest)
+                result = validate_pack(self.files)
+                self.assertFalse(result.valid)
+                self.assertIn(expected, result.format())
+
+    def test_strict_json_and_runtime_float_hint_rules(self):
+        for data in [b'{"x":1,"x":2}', b'{"x":NaN}', b'{"x":1e9999}', b'// comment\n{}', b'{}{}']:
+            with self.assertRaises(ValueError):
+                strict_json(data)
+        for speed in [1e-100, 1e100]:
+            quest = copy.deepcopy(self.quest)
+            objective = objective_template("KINETIC_ACTIVE", "power")
+            objective["trigger"]["minSpeed"] = speed
+            quest["objectives"].append(objective)
+            self.set_quest(quest)
+            self.assertIn("finite Java float", validate_pack(self.files).format())
+        quest = copy.deepcopy(self.quest)
+        quest["objectives"][0]["hints"] = ["🙂" * 300, "two", "three"]
+        self.set_quest(quest)
+        self.assertIn("UTF-16", validate_pack(self.files).format())
+
+    def test_unsafe_zip_and_unreferenced_quest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "unsafe.zip"
+            with ZipFile(path, "w") as archive:
+                archive.writestr("../outside.json", "{}")
+            with self.assertRaises(ValueError):
+                read_pack(path)
+        with self.assertRaises(ValueError):
+            quest_path("custom:../escape")
+        self.files[quest_path("custom:unused")] = json_bytes(new_quest("custom:unused"))
+        self.assertTrue(validate_pack(self.files).valid)
+        self.assertIn("not in the active manifest", validate_pack(self.files).format())
+
+    def test_cli_and_draft_workflow(self):
+        with tempfile.TemporaryDirectory() as temp:
+            draft = Path(temp) / "draft"
+            save_draft(empty_pack(), draft)
+            self.assertFalse(validate_pack(read_pack(draft)).valid)
+            script = ROOT / "scripts/campaign_authoring.py"
+            failed = subprocess.run([sys.executable, str(script), "validate", str(draft)], capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(failed.returncode, 1)
+            success = subprocess.run([sys.executable, str(script), "validate", str(ROOT / "datapacks/tam_create_workshop")],
+                                     capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(success.returncode, 0)
+            self.assertIn("VALID: 8", success.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
