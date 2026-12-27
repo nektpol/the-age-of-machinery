@@ -1,6 +1,6 @@
 # The Age of Machinery
 
-> **2.15.2 passed — 28 October 2026:** the user confirmed the short advancement/claim/reconnect test in full Create+. Authorized per-player snapshots, batching, codec limits, reload refresh and client connection scoping are implemented. Automatic regressions and null analysis passed. Next: **2.15.3 — Client Advance/Claim Requests**. Campaign design remains provisional; multiplayer/dedicated-server acceptance and large-history delivery remain separate open checks.
+> **2.15.3 implemented — 28 October 2026, live test pending:** client Advance/Claim requests now use the connected sender, session/revision guards, bounded replay/rate protection and correlated replies. Build/regression checks and null analysis passed. Follow the [short client action test](docs/tests/2.15.3-actions.md) after restarting Create+. **2.15.2 passed and is pushed as `b2246eb`**. Campaign design remains provisional until the mod systems are complete.
 
 *A spoiler-conscious, Create-focused quest and progression mod for Minecraft Java Edition 1.21.1 (NeoForge).*
 

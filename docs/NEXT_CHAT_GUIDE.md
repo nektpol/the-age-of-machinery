@@ -1,8 +1,8 @@
 # The Age of Machinery — fresh-chat continuation guide
 
-> **2.15.2 accepted — 28 October 2026:** the user confirmed advancement/claim client-cache updates and reconnect behavior. Previous automatic and live initial/progress/reload checks also passed. Commit/push this completed step, then implement **2.15.3 — server-validated client Advance/Claim requests**. Derive the player from the packet context; never accept target-player UUIDs or progress amounts. Preserve the authorized view and connection scoping. User authorizes automatic commit/push when no manual test remains; provide title/description for confirmed tests. Campaign design stays deferred.
+> **Current work — 2.15.3 implemented, live acceptance pending (28 October 2026):** 2.15.2 was accepted, committed and pushed as `b2246eb`. New `CampaignActionPayload`, result packet, server policy/ledger/handler and `/tamclient advance` / `claim <questId> <rewardId>` route actions through the authoritative runtime. The player comes only from the packet context. Automatic codec/freshness/replay/rate/reply-correlation regressions and null analysis pass. Use [the short guide](tests/2.15.3-actions.md) to test early denial, valid client advancement and one-time claim after restarting the full Create+ client. Do not mark the new live path passed yet. No machines/datapack are needed. User authorizes commit/push after completed checks; include commit title/description after acceptance, then proceed to 2.15.4. Campaign design remains deferred.
 
-**Checkpoint:** 2026-10-28 · **2.15.2 accepted; next 2.15.3; campaign provisional**
+**Checkpoint:** 2026-10-28 · **2.15.2 pushed; 2.15.3 implemented/automatic checks passed, live acceptance pending**
 **Repo (local):** `C:\the-age-of-machinery`  
 **Minecraft:** 1.21.1 · **NeoForge:** 21.1.233 · **Java:** 21  
 **Full pack:** Create+ Modrinth `6.0.0-alpha-f` in an **isolated Gradle development client** `run-createplus/`  

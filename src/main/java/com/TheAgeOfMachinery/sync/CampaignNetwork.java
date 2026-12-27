@@ -1,6 +1,7 @@
 package com.TheAgeOfMachinery.sync;
 
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.minecraft.network.chat.Component;
 
 import java.util.Objects;
 
@@ -12,6 +13,15 @@ public final class CampaignNetwork
 
     public static void register(RegisterPayloadHandlersEvent event)
     {
-        event.registrar("1").playToClient(Objects.requireNonNull(PlayerCampaignPayload.TYPE), Objects.requireNonNull(PlayerCampaignPayload.CODEC), (payload, context) -> ClientCampaignState.receive(context.connection(), payload));
+        var registrar = event.registrar("1");
+        registrar.playToClient(Objects.requireNonNull(PlayerCampaignPayload.TYPE), Objects.requireNonNull(PlayerCampaignPayload.CODEC), (payload, context) -> ClientCampaignState.receive(context.connection(), payload));
+        registrar.playToServer(Objects.requireNonNull(CampaignActionPayload.TYPE), Objects.requireNonNull(CampaignActionPayload.CODEC), CampaignActionHandler::handle);
+        registrar.playToClient(Objects.requireNonNull(CampaignActionResult.TYPE), Objects.requireNonNull(CampaignActionResult.CODEC), (result, context) ->
+        {
+            if (ClientCampaignState.receiveResult(context.connection(), result))
+            {
+                context.player().displayClientMessage(Objects.requireNonNull(Component.literal("Campaign action: " + result.status())), false);
+            }
+        });
     }
 }

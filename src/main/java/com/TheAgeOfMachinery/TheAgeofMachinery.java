@@ -38,6 +38,7 @@ import com.TheAgeOfMachinery.create.CreateKineticMonitor;
 import com.TheAgeOfMachinery.create.CreateKineticStatusCommand;
 import com.TheAgeOfMachinery.sync.CampaignNetwork;
 import com.TheAgeOfMachinery.sync.CampaignSyncService;
+import com.TheAgeOfMachinery.sync.CampaignActionHandler;
 
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -52,6 +53,8 @@ public class TheAgeofMachinery
     {
         LOGGER.info("The Age of Machinery initialized.");
         modEventBus.addListener(CampaignNetwork::register);
+        NeoForge.EVENT_BUS.addListener(CampaignActionHandler::onLogout);
+        NeoForge.EVENT_BUS.addListener(CampaignActionHandler::onServerStopped);
         NeoForge.EVENT_BUS.addListener(CampaignSyncService::onServerTick);
         NeoForge.EVENT_BUS.addListener(CampaignSyncService::onLogout);
         NeoForge.EVENT_BUS.addListener(CampaignSyncService::onRespawn);

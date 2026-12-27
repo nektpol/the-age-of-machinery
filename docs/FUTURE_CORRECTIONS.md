@@ -1,6 +1,6 @@
 # The Age of Machinery — Future Corrections & Implementation Guide
 
-> **2.15.2 passed — 28 October 2026:** user-confirmed full Create+ advancement, claim and reconnect behavior completes the single-player sync check. Automatic tests and initial/progress/reload live checks also passed. Next is 2.15.3 client action requests. Dedicated-server/two-player verification, large-history paging and reward crash atomicity remain open. Campaign content remains provisional.
+> **2.15.3 implemented — 28 October 2026:** server-validated client Advance/Claim packets, per-connection replay/rate controls and correlated replies are implemented. Build/regressions and null analysis pass; new live request-path acceptance is pending. 2.15.2 was user-confirmed and pushed as `b2246eb`. No client progress amount or target-player UUID is accepted. The bounded session ledger does not close reward crash atomicity, multiplayer or large-history work. Campaign content remains provisional.
 
 **Project:** The Age of Machinery  
 **Target:** Minecraft 1.21.1 · NeoForge 21.1.233 · Java 21 · Create 6.0.10 · Create+ 6.0.0-alpha-f  
