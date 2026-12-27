@@ -1,0 +1,130 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:scale_heat_crushing",
+  "title": "A Workshop at Scale",
+  "description": "The next step is a machine too large for a normal crafting grid. Create a pair of Crushing Wheels using connected Mechanical Crafters, or put your existing pair to work. Build enough rotation and space to move material through both wheels.",
+  "objectives": [
+    {
+      "id": "wheel_power",
+      "description": "Run an owned Crushing Wheel at 16 RPM or more. The checklist is for the pair; its mechanical crafting grid needs 21 crafters.",
+      "requiredAmount": 1,
+      "optional": false,
+      "trigger": {
+        "type": "KINETIC_ACTIVE",
+        "machine": "create:crushing_wheel",
+        "minSpeed": 16
+      },
+      "ingredients": [
+        {
+          "item": "create:andesite_alloy",
+          "amount": 16
+        },
+        {
+          "tag": "minecraft:planks",
+          "amount": 4
+        },
+        {
+          "tag": "c:stones",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "The larger recipe needs more crafting positions than your Crafting Table provides.",
+        "Use Mechanical Crafters: one batch of three needs an Electron Tube, a Brass Casing and a Crafting Table. Seven batches make 21 crafters. Tubes use polished Rose Quartz and iron sheets; casing uses brass on stripped wood. Ponder explains how to connect the grid.",
+        "Arrange and power 21 crafters according to the recipe viewer and Ponder. Craft the pair from 16 Andesite Alloy, four planks and one stone. Place the wheels with a gap and rotate them toward the gap, at least 16 RPM and without overstress. An existing owned pair can be reused."
+      ]
+    },
+    {
+      "id": "sand",
+      "description": "Produce two Sand using Crushing Wheels.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:crushing_wheel",
+        "output": "minecraft:sand"
+      },
+      "hints": [
+        "Two wheels can break down material further than the Millstone alone.",
+        "Use gravel as the input. If you need gravel, your Millstone can grind cobblestone into it.",
+        "Feed gravel through the correctly counter-rotating pair until two Sand have actually been produced. Extra flint or clay does not count toward this sand objective."
+      ]
+    },
+    {
+      "id": "crafters",
+      "description": "Optional: craft one batch of three Mechanical Crafters.",
+      "requiredAmount": 3,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:mechanical_crafter"
+      },
+      "ingredients": [
+        {
+          "item": "create:electron_tube",
+          "amount": 1
+        },
+        {
+          "item": "create:brass_casing",
+          "amount": 1
+        },
+        {
+          "item": "minecraft:crafting_table",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "The grid grows one crafter group at a time.",
+        "Polish Rose Quartz and craft an Electron Tube with an Iron Sheet. Make a Brass Casing by applying brass to stripped wood.",
+        "Arrange the Electron Tube, Brass Casing and Crafting Table in a column in the Crafting Table to produce three crafters. Seven batches are needed for a new full 21-position wheel grid."
+      ]
+    },
+    {
+      "id": "cinder",
+      "description": "Optional: crush Netherrack to produce one Cinder Flour.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:crushing_wheel",
+        "output": "create:cinder_flour"
+      },
+      "hints": [
+        "The Nether offers a different material to grind.",
+        "Find the Netherrack crushing recipe in the recipe viewer.",
+        "Put Netherrack through your working Crushing Wheels until Cinder Flour is produced. Save it if you want to experiment with more materials later."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "crushing_xp",
+        "type": "EXPERIENCE",
+        "amount": 80
+      },
+      {
+        "id": "alloy_stock",
+        "type": "ITEM",
+        "amount": 3,
+        "item": "create:andesite_alloy"
+      }
+    ],
+    "optional": {
+      "crafters": [
+        {
+          "id": "crafter_xp",
+          "type": "EXPERIENCE",
+          "amount": 20
+        }
+      ],
+      "cinder": [
+        {
+          "id": "cinder_xp",
+          "type": "EXPERIENCE",
+          "amount": 15
+        }
+      ]
+    }
+  }
+}

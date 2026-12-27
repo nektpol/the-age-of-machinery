@@ -1,0 +1,104 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:movement_precision_precision",
+  "title": "The First Precision Mechanism",
+  "description": "A single mechanical operation is useful, but a sequence turns raw stock into a complex component. Work through repeated applications to finish your first Precision Mechanism. A successful result opens access to better controls and advanced routing.",
+  "objectives": [
+    {
+      "id": "mechanism",
+      "description": "Produce one finished Precision Mechanism using a Deployer.",
+      "requiredAmount": 1,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:deployer",
+        "output": "create:precision_mechanism"
+      },
+      "hints": [
+        "Start with a Gold Sheet and look for the sequenced assembly recipe. An incomplete mechanism is a workpiece, not the finished product.",
+        "Each pass applies a Cogwheel, then a Large Cogwheel, then an Iron Nugget. The standard recipe repeats this order five times. You can manually change a single Deployer over a Depot or arrange three stages along a belt.",
+        "Prepare one Gold Sheet, five Cogwheels, five Large Cogwheels and five Iron Nuggets per attempt. Pass the same incomplete workpiece through all 15 applications in order. Only an actual finished Precision Mechanism counts; the recipe can yield scrap, so prepare spare inputs and try again if necessary."
+      ]
+    },
+    {
+      "id": "gold_sheets",
+      "description": "Optional: produce two Golden Sheets using a Mechanical Press.",
+      "requiredAmount": 2,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_press",
+        "output": "create:golden_sheet"
+      },
+      "hints": [
+        "The assembly begins with a metal plate. A spare plate is useful because the final outcome is not guaranteed.",
+        "Use the Mechanical Press to flatten Gold Ingots, just as you did with iron.",
+        "Feed two Gold Ingots under the powered press until two Golden Sheets appear. Use one as the starting workpiece and keep the other for another attempt."
+      ]
+    },
+    {
+      "id": "arm",
+      "description": "Optional: craft a Mechanical Arm. Actual item transfer is a later lesson.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:mechanical_arm"
+      },
+      "ingredients": [
+        {
+          "tag": "c:plates/brass",
+          "amount": 3
+        },
+        {
+          "item": "create:andesite_alloy",
+          "amount": 1
+        },
+        {
+          "item": "create:precision_mechanism",
+          "amount": 1
+        },
+        {
+          "item": "create:brass_casing",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "A finished Precision Mechanism can be used to select and move materials between stations.",
+        "The Mechanical Arm needs one Precision Mechanism, one Brass Casing, one Andesite Alloy and three Brass Sheets. Use an extra mechanism if you want to keep your first.",
+        "Craft the arm according to the recipe viewer. Before placing it, use its Ponder guide to select input and output positions. This optional objective records only the arm being crafted; successful routing is not yet a campaign requirement."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "precision_xp",
+        "type": "EXPERIENCE",
+        "amount": 90
+      },
+      {
+        "id": "redstone_stock",
+        "type": "ITEM",
+        "item": "minecraft:redstone",
+        "amount": 4
+      }
+    ],
+    "optional": {
+      "gold_sheets": [
+        {
+          "id": "sheet_xp",
+          "type": "EXPERIENCE",
+          "amount": 15
+        }
+      ],
+      "arm": [
+        {
+          "id": "arm_xp",
+          "type": "EXPERIENCE",
+          "amount": 35
+        }
+      ]
+    }
+  }
+}

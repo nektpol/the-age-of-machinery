@@ -1,0 +1,94 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:foundations_metal",
+  "title": "Metal Takes Shape",
+  "description": "Rotation is useful when it transforms material. Set up a powered press with room for a workpiece; use the machine to form metal instead of merely collecting finished sheets.",
+  "objectives": [
+    {
+      "id": "press_power",
+      "description": "Run a Mechanical Press at 16 RPM or more. First-build checklist is for the press itself.",
+      "requiredAmount": 1,
+      "optional": false,
+      "trigger": {
+        "type": "KINETIC_ACTIVE",
+        "machine": "create:mechanical_press",
+        "minSpeed": 16
+      },
+      "ingredients": [
+        {
+          "item": "create:shaft",
+          "amount": 1
+        },
+        {
+          "item": "create:andesite_casing",
+          "amount": 1
+        },
+        {
+          "tag": "c:storage_blocks/iron",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "A moving shaft can drive a pressing mechanism.",
+        "Use the recipe viewer to build a Mechanical Press. Add a Depot underneath; its recipe uses Andesite Alloy and Andesite Casing.",
+        "Connect a press to your power system and set it to at least 16 RPM. If the water wheel is too slow, gear it up using large and small cogwheels."
+      ]
+    },
+    {
+      "id": "iron_sheets",
+      "description": "Produce two Iron Sheets using a Mechanical Press.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_press",
+        "output": "create:iron_sheet"
+      },
+      "hints": [
+        "A press flattens a metal workpiece.",
+        "Put a Depot two blocks below the press, leaving one air block between them.",
+        "Process two Iron Ingots on the Depot. The quest counts actual Iron Sheet outputs; carrying pre-made sheets will not complete it."
+      ]
+    },
+    {
+      "id": "gold_sheet",
+      "description": "Optional: produce one Golden Sheet.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_press",
+        "output": "create:golden_sheet"
+      },
+      "hints": [
+        "Iron is not the only workable metal.",
+        "Gold can be pressed on the same Depot.",
+        "Process one Gold Ingot through the running Mechanical Press."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "metal_xp",
+        "type": "EXPERIENCE",
+        "amount": 35
+      },
+      {
+        "id": "metal_stock",
+        "type": "ITEM",
+        "amount": 3,
+        "item": "minecraft:iron_ingot"
+      }
+    ],
+    "optional": {
+      "gold_sheet": [
+        {
+          "id": "gold_experiment_xp",
+          "type": "EXPERIENCE",
+          "amount": 15
+        }
+      ]
+    }
+  }
+}

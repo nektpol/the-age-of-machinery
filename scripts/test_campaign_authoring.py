@@ -127,6 +127,36 @@ class CampaignAuthoringTests(unittest.TestCase):
         self.assertTrue(validate_pack(self.files).valid)
         self.assertIn("not in the active manifest", validate_pack(self.files).format())
 
+    def test_movement_and_precision_preserves_campaign_and_verified_output_goals(self):
+        previous = read_pack(ROOT / "datapacks/tam_scale_and_heat")
+        combined = read_pack(ROOT / "datapacks/tam_movement_and_precision")
+        result = validate_pack(combined)
+        self.assertTrue(result.valid, result.format())
+        self.assertFalse(result.diagnostics, result.format())
+        self.assertEqual(len(result.quests), 13)
+        self.assertEqual(strict_json(combined[MANIFEST])["quests"][:9], strict_json(previous[MANIFEST])["quests"])
+        for name, contents in previous.items():
+            if "/quests/" in name:
+                self.assertEqual(combined[name], contents, name)
+        archive = ROOT / "docs/datapacks/The_Age_of_Machinery_2.20.3_Movement_and_Precision_Draft.zip"
+        exported = read_pack(archive)
+        self.assertEqual(exported.keys(), combined.keys())
+        for name, contents in combined.items():
+            # Git on Windows may check out native JSON with CRLF.
+            self.assertEqual(exported[name].replace(b"\r\n", b"\n"), contents.replace(b"\r\n", b"\n"), name)
+        objectives = [objective for quest in result.quests[-4:] for objective in quest["objectives"]]
+        self.assertEqual(len(objectives), 11)
+        self.assertEqual(sum(not objective["optional"] for objective in objectives), 5)
+        self.assertTrue(all(len(objective["hints"]) == 3 for objective in objectives))
+        mandatory_processing = {(objective["trigger"]["machine"], objective["trigger"]["output"], objective["requiredAmount"])
+                                for objective in objectives if not objective["optional"] and objective["trigger"]["type"] == "MACHINE_PROCESS"}
+        self.assertEqual(mandatory_processing, {("create:mechanical_saw", "create:shaft", 12),
+                                                ("create:deployer", "create:andesite_casing", 2),
+                                                ("create:deployer", "create:precision_mechanism", 1)})
+        arm = next(objective for objective in objectives if objective["id"] == "arm")
+        self.assertTrue(arm["optional"])
+        self.assertEqual(arm["trigger"], {"type": "CRAFT_ITEM", "item": "create:mechanical_arm"})
+
     def test_cli_and_draft_workflow(self):
         with tempfile.TemporaryDirectory() as temp:
             draft = Path(temp) / "draft"

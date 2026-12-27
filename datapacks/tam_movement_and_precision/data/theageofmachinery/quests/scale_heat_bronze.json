@@ -1,0 +1,100 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:scale_heat_bronze",
+  "title": "Beyond Iron",
+  "description": "Use the materials from your crushing workshop to expand metallurgy. Your existing heat and mixing equipment can make bronze, linking the heavier processing machines to useful construction materials.",
+  "objectives": [
+    {
+      "id": "bronze",
+      "description": "Produce three Bronze Ingots using a heated Mechanical Mixer.",
+      "requiredAmount": 3,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_mixer",
+        "output": "alloyed:bronze_ingot"
+      },
+      "hints": [
+        "Copper-based metallurgy has another possibility besides brass.",
+        "Look at Alloyed’s large bronze mixing batch. It combines copper, zinc and Cinder Flour under heat. If you skipped the earlier crushing experiment, produce the flour now.",
+        "Heat the Basin and power the Mixer. Insert three Copper Ingots, one Zinc Ingot and three Cinder Flour for three Bronze Ingots. Smaller heated batches also count toward the output goal."
+      ]
+    },
+    {
+      "id": "bronze_sheet",
+      "description": "Optional: press one Bronze Ingot into a Bronze Sheet.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_press",
+        "output": "alloyed:bronze_sheet"
+      },
+      "hints": [
+        "A new alloy can serve as a shaped construction material.",
+        "Find the Alloyed Bronze Sheet pressing recipe.",
+        "Put a Bronze Ingot on the powered press’s Depot and collect the resulting Bronze Sheet."
+      ]
+    },
+    {
+      "id": "kiln",
+      "description": "Optional: craft a Brick and Mortar Kiln for your construction workshop.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "brick_and_mortar:kiln"
+      },
+      "ingredients": [
+        {
+          "item": "minecraft:brick",
+          "amount": 7
+        },
+        {
+          "item": "minecraft:furnace",
+          "amount": 1
+        },
+        {
+          "item": "minecraft:iron_ingot",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "A dedicated construction station offers another approach to heated materials.",
+        "Find the Kiln recipe from Brick and Mortar. It needs bricks, a Furnace and an Iron Ingot.",
+        "Place three bricks across the top row, bricks around a Furnace on the middle row, and bricks around one Iron Ingot on the bottom row. This objective counts crafting the Kiln; firing materials is not tested here."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "bronze_xp",
+        "type": "EXPERIENCE",
+        "amount": 60
+      },
+      {
+        "id": "zinc_stock",
+        "type": "ITEM",
+        "amount": 2,
+        "item": "create:zinc_ingot"
+      }
+    ],
+    "optional": {
+      "bronze_sheet": [
+        {
+          "id": "bronze_sheet_xp",
+          "type": "EXPERIENCE",
+          "amount": 20
+        }
+      ],
+      "kiln": [
+        {
+          "id": "kiln_xp",
+          "type": "EXPERIENCE",
+          "amount": 20
+        }
+      ]
+    }
+  }
+}

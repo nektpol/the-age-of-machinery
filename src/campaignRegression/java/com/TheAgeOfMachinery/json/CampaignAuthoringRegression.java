@@ -60,6 +60,7 @@ public final class CampaignAuthoringRegression
     {
         Path foundations = project.resolve("datapacks/tam_foundations");
         Path combined = project.resolve("datapacks/tam_scale_and_heat");
+        Path precision = project.resolve("datapacks/tam_movement_and_precision");
         var firstChapter = List.of("theageofmachinery:foundations_workbench", "theageofmachinery:foundations_rotation",
             "theageofmachinery:foundations_metal", "theageofmachinery:foundations_mill", "theageofmachinery:foundations_mixing");
         var bothChapters = new ArrayList<>(firstChapter);
@@ -67,6 +68,11 @@ public final class CampaignAuthoringRegression
             "theageofmachinery:scale_heat_crushing", "theageofmachinery:scale_heat_bronze"));
         verifyDraft(foundations, project.resolve("docs/datapacks/The_Age_of_Machinery_2.20_Foundations_Draft.zip"), firstChapter, "Foundations");
         verifyDraft(combined, project.resolve("docs/datapacks/The_Age_of_Machinery_2.20.3_Scale_and_Heat_Draft.zip"), bothChapters, "Foundations and Scale and Heat");
+
+        var threeChapters = new ArrayList<>(bothChapters);
+        threeChapters.addAll(List.of("theageofmachinery:movement_precision_saw", "theageofmachinery:movement_precision_transport",
+            "theageofmachinery:movement_precision_deployer", "theageofmachinery:movement_precision_precision"));
+        verifyDraft(precision, project.resolve("docs/datapacks/The_Age_of_Machinery_2.20.3_Movement_and_Precision_Draft.zip"), threeChapters, "Foundations, Scale and Heat and Movement and Precision");
 
         verifyDraft(project.resolve("datapacks/tam_precision_acceptance"), project.resolve("docs/tests/The_Age_of_Machinery_2.20.3_Precision_Acceptance.zip"), List.of("theageofmachinery:acceptance_precision"), "Precision acceptance");
 
@@ -76,7 +82,13 @@ public final class CampaignAuthoringRegression
             require(ReleasePackParity.matches(foundations.resolve(name), combined.resolve(name), name), "Combined draft changed a Foundations quest: " + id);
         }
 
-        System.out.println("PASS: combined campaign preserves all five original Foundations quest definitions and their order.");
+        for (String id : bothChapters)
+        {
+            String name = "data/theageofmachinery/quests/" + id.substring(id.indexOf(':') + 1) + ".json";
+            require(ReleasePackParity.matches(combined.resolve(name), precision.resolve(name), name), "Third chapter changed an earlier quest: " + id);
+        }
+
+        System.out.println("PASS: combined campaigns preserve all nine earlier quest definitions and their order.");
     }
 
     private static void verifyDraft(Path source, Path zip, List<String> expected, String label) throws Exception

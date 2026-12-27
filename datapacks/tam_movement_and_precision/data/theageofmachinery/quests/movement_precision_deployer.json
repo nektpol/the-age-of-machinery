@@ -1,0 +1,100 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:movement_precision_deployer",
+  "title": "A Mechanical Hand",
+  "description": "Rotation can apply a component to a workpiece rather than just changing its shape. Let a Deployer hold the material while a Depot or a belt presents the workpiece. This is the basic operation that will later make precision assemblies possible.",
+  "objectives": [
+    {
+      "id": "andesite_casings",
+      "description": "Produce two Andesite Casings using a Deployer.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:deployer",
+        "output": "create:andesite_casing"
+      },
+      "hints": [
+        "The casing you made by hand can also be assembled by a machine.",
+        "Set a powered, downward-facing Deployer to Use mode above a Depot or belt. It holds the Andesite Alloy and the transported workpiece is a stripped log.",
+        "Give the Deployer two Andesite Alloy and feed two stripped logs through its work position. Leave the correct gap as shown in Ponder. Wait for two actual casings to appear; applying alloy by hand does not count."
+      ]
+    },
+    {
+      "id": "deployer",
+      "description": "Optional: craft a Deployer.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:deployer"
+      },
+      "ingredients": [
+        {
+          "item": "create:electron_tube",
+          "amount": 1
+        },
+        {
+          "item": "create:andesite_casing",
+          "amount": 1
+        },
+        {
+          "item": "create:brass_hand",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "A mechanical hand needs an electronic component, a body and a brass tool.",
+        "Make an Electron Tube from Polished Rose Quartz and an Iron Sheet. A Brass Hand uses four Brass Sheets and one Andesite Alloy.",
+        "Place an Electron Tube, Andesite Casing and Brass Hand in a vertical column in the Crafting Table. Install the Deployer above the workpiece; reuse an existing owned one if you only want the main objective."
+      ]
+    },
+    {
+      "id": "brass_casing",
+      "description": "Optional: produce one Brass Casing using a Deployer.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:deployer",
+        "output": "create:brass_casing"
+      },
+      "hints": [
+        "The same machine can assemble a different casing if its held material changes.",
+        "Replace the held Andesite Alloy with a Brass Ingot and use a stripped log again.",
+        "Run one complete item-application operation on a belt or Depot with the Deployer holding brass. Keep the final casing for a future controller or Mechanical Arm."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "application_xp",
+        "type": "EXPERIENCE",
+        "amount": 60
+      },
+      {
+        "id": "iron_stock",
+        "type": "ITEM",
+        "item": "minecraft:iron_ingot",
+        "amount": 2
+      }
+    ],
+    "optional": {
+      "deployer": [
+        {
+          "id": "deployer_xp",
+          "type": "EXPERIENCE",
+          "amount": 20
+        }
+      ],
+      "brass_casing": [
+        {
+          "id": "brass_application_xp",
+          "type": "EXPERIENCE",
+          "amount": 20
+        }
+      ]
+    }
+  }
+}

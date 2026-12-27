@@ -1,0 +1,96 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:scale_heat_brass",
+  "title": "A Controlled Flame",
+  "description": "Your Mixer works without heat, but some alloys need a controlled source of heat beneath the Basin. Reuse your existing workshop, obtain a suitable burner and make the first batch of brass.",
+  "objectives": [
+    {
+      "id": "brass",
+      "description": "Produce two Brass Ingots using a heated Mechanical Mixer.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_mixer",
+        "output": "create:brass_ingot"
+      },
+      "hints": [
+        "Some mixtures only work when the Basin is heated.",
+        "Look at the Empty Blaze Burner recipe and the heated mixing recipe for Brass. You will need copper, zinc and a fueled burner beneath the Basin.",
+        "Craft an Empty Blaze Burner from four Iron Sheets and Netherrack if you do not have a burner. Capture a Blaze in the Nether, place the occupied burner below the Basin and fuel it. Mix one Copper Ingot with one Zinc Ingot for two Brass Ingots."
+      ]
+    },
+    {
+      "id": "burner",
+      "description": "Optional: craft an Empty Blaze Burner. Existing burners may be reused for the main objective.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:empty_blaze_burner"
+      },
+      "ingredients": [
+        {
+          "tag": "c:plates/iron",
+          "amount": 4
+        },
+        {
+          "tag": "c:netherracks",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "A burner needs a heat-resistant body.",
+        "Look up the Empty Blaze Burner recipe. You can produce the metal sheets using your existing press.",
+        "In the Crafting Table, place four Iron Sheets around Netherrack in a cross shape. Craft the empty device; capturing a Blaze and heating the Basin are separate actions."
+      ]
+    },
+    {
+      "id": "brass_sheet",
+      "description": "Optional: press one Brass Ingot into a Brass Sheet.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_press",
+        "output": "create:brass_sheet"
+      },
+      "hints": [
+        "Brass can be shaped just as iron can.",
+        "Use your existing Mechanical Press and Depot with brass as the workpiece.",
+        "Put one Brass Ingot on a Depot under the powered press and let the operation finish. Craft more brass if you need to keep ingots for your other work."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "brass_xp",
+        "type": "EXPERIENCE",
+        "amount": 45
+      },
+      {
+        "id": "copper_stock",
+        "type": "ITEM",
+        "amount": 2,
+        "item": "minecraft:copper_ingot"
+      }
+    ],
+    "optional": {
+      "burner": [
+        {
+          "id": "burner_xp",
+          "type": "EXPERIENCE",
+          "amount": 15
+        }
+      ],
+      "brass_sheet": [
+        {
+          "id": "brass_sheet_xp",
+          "type": "EXPERIENCE",
+          "amount": 15
+        }
+      ]
+    }
+  }
+}
