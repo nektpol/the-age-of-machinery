@@ -1,0 +1,128 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:acceptance_workshop",
+  "title": "Acceptance: Cooperative Production",
+  "description": "Run known Create recipes in a registered workshop. This is system-test content, not the final campaign.",
+  "objectives": [
+    {
+      "id": "power_press",
+      "description": "Run an owned Mechanical Press at 16 RPM.",
+      "requiredAmount": 1,
+      "optional": false,
+      "trigger": {
+        "type": "KINETIC_ACTIVE",
+        "machine": "create:mechanical_press",
+        "minSpeed": 16
+      },
+      "hints": [
+        "The press needs kinetic power.",
+        "Connect a rotating shaft at 16 RPM or more.",
+        "Use a powered Press with sufficient stress capacity."
+      ]
+    },
+    {
+      "id": "iron_sheets",
+      "description": "Produce four Iron Sheets.",
+      "requiredAmount": 4,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_press",
+        "output": "create:iron_sheet"
+      },
+      "hints": [
+        "Use compression.",
+        "Power a Press over a Depot.",
+        "Press Iron Ingots one at a time; workshop members can share credit."
+      ]
+    },
+    {
+      "id": "flour",
+      "description": "Mill Wheat into Wheat Flour.",
+      "requiredAmount": 1,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:millstone",
+        "output": "create:wheat_flour"
+      },
+      "hints": [
+        "Use grinding.",
+        "Power a Millstone and feed Wheat.",
+        "Let the mill finish a real Wheat recipe and collect the output."
+      ]
+    },
+    {
+      "id": "alloy",
+      "description": "Mix Andesite Alloy.",
+      "requiredAmount": 1,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_mixer",
+        "output": "create:andesite_alloy"
+      },
+      "hints": [
+        "Combine ingredients in a basin.",
+        "Use a Mixer above a Basin at 32 RPM or more.",
+        "Insert one Andesite and one Iron Nugget and allow the unheated recipe to finish."
+      ]
+    },
+    {
+      "id": "gravel",
+      "description": "Crush Cobblestone into two Gravel.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:crushing_wheel",
+        "output": "minecraft:gravel"
+      },
+      "hints": [
+        "Use two powered wheels.",
+        "Place facing Crushing Wheels so items fall between them.",
+        "Feed single Cobblestone pieces into the rotating pair and count actual output once."
+      ]
+    },
+    {
+      "id": "gold_sheet",
+      "description": "Produce one Golden Sheet.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_press",
+        "output": "create:golden_sheet"
+      },
+      "hints": [
+        "Try a different metal.",
+        "Use the same press with Gold.",
+        "Press one Gold Ingot on the Depot."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "main_xp",
+        "type": "EXPERIENCE",
+        "amount": 20
+      },
+      {
+        "id": "main_alloy",
+        "type": "ITEM",
+        "item": "create:andesite_alloy",
+        "amount": 2
+      }
+    ],
+    "optional": {
+      "gold_sheet": [
+        {
+          "id": "bonus_xp",
+          "type": "EXPERIENCE",
+          "amount": 10
+        }
+      ]
+    }
+  }
+}

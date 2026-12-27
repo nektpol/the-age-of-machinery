@@ -1,6 +1,6 @@
 # The Age of Machinery — Future Corrections & Implementation Guide
 
-> **2.19 first release-hardening candidate:** world-local structural campaign contract, legacy adoption/loaded-progress checks, durable reward claim-intent review, development-command gating and Journal capacity preflight. Standalone Java filesystem regression passed; full Windows Gradle and integrated live acceptance pending. Protocol 4; update both sides. Existing worlds with progress require explicit one-time adoption of matching original content. See [release-hardening guide](tests/2.19-release-hardening.md).
+> **2.19.4 release candidate:** previous 2.19.1–3 Windows build confirmed at `13ad4f7`. Integrated two-quest acceptance pack, isolated dedicated-server profile, actual JAR-content verification and reproducible archive/staging tasks implemented. Offline Python/Java checks passed; new Windows build and Minecraft live acceptance pending. See [integrated acceptance](tests/2.19.4-integrated-acceptance.md). Protocol 4; update both sides.
 
 > **2.18 verification:** developer confirmed the full Gradle build at `732bc00` and approved the standalone editor. Minecraft live acceptance remains deferred.
 
@@ -367,7 +367,7 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 
 **Current evidence:** UUID-scoped save data, per-server runtime, login initialization, same-server/online-player checks and `/tamruntime audit` are implemented. The developer **cannot currently perform a two-player test**. The 2.12 objective router uses actual `ServerPlayer` identity but does not itself verify simultaneous player isolation.
 
-**Remaining / acceptance:** **PENDING — NOT TESTED:** connect two accounts to one dedicated/LAN server. Verify independent pickup/crafting counts, quest transitions, earned rewards, reconnect, and world isolation. Do not treat single-player checks as a substitute.
+**Remaining / acceptance:** **PENDING — NOT TESTED:** connect two accounts to one dedicated/LAN server. Verify independent pickup/crafting counts, quest transitions, earned rewards, reconnect, and world isolation. Do not treat single-player checks as a substitute. Use the consolidated 2.19.4 two-account workshop and restart sequence.
 
 ### I-004 — Automated tests
 
@@ -423,7 +423,7 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 
 **Current evidence:** The two-quest playable crafting/pickup progression path is implemented and milestones 2.12.4 and 2.13.6 were reported built and committed. JSON-defined gameplay and compatible reloads were exercised; the detailed full/optional-skipped/third-quest checklists have not been supplied as one complete test record.
 
-**Remaining / acceptance:** Archive scenario-by-scenario results in `docs/tests`, including zero debug-progress commands, forfeited optional rewards, third-quest Chest crafting, reward persistence and malformed-pack failure specifics. Close only after verifying actual gameplay behavior rather than builds alone.
+**Remaining / acceptance:** Archive scenario-by-scenario results in `docs/tests`, including zero debug-progress commands, forfeited optional rewards, third-quest Chest crafting, reward persistence and malformed-pack failure specifics. Close only after verifying actual gameplay behavior rather than builds alone. The 2.19.4 fixture covers basic end-to-end progression with real processing and optional reward isolation; the older third-quest case remains available.
 
 ### I-011 — Actionable diagnostics for invalid campaign packs
 
@@ -556,7 +556,7 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 
 **Current evidence:** Campaign JSON is parsed and kept authoritative in server runtime; authorized networking and a journal projection are implemented, with combined live acceptance pending. Default quest JSON is bundled into mod resources, so its contents may be extractable from a distributed client JAR even if the runtime sends only permitted quest data. Server-only external data packs allow better content control.
 
-**Remaining / acceptance:** Keep future quest/reward content out of unauthorized network payloads and ordinary UI; choose how confidential campaign data is distributed. Do not equate server-runtime secrecy with secrecy from JAR inspection.
+**Remaining / acceptance:** Keep future quest/reward content out of unauthorized network payloads and ordinary UI; choose how confidential campaign data is distributed. Do not equate server-runtime secrecy with secrecy from JAR inspection. The 2.19.4 JAR-content regression verifies that only the two prototype quests ship and the acceptance pack remains separate; final campaign distribution still needs a decision.
 
 ### P-008 — Stable history ordering and restored identifiers
 

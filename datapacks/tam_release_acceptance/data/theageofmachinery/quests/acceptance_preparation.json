@@ -1,0 +1,68 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:acceptance_preparation",
+  "title": "Acceptance: Preparation",
+  "description": "Test individual crafting, item pickup, hints and optional reward eligibility.",
+  "objectives": [
+    {
+      "id": "craft_table",
+      "description": "Craft one Crafting Table.",
+      "requiredAmount": 1,
+      "optional": false,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "minecraft:crafting_table"
+      },
+      "hints": [
+        "Start with wood.",
+        "Use planks in the personal crafting grid.",
+        "Fill all four slots of the 2×2 inventory crafting grid and take the result."
+      ],
+      "ingredients": [
+        {
+          "tag": "minecraft:planks",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "collect_log",
+      "description": "Pick up one Oak Log from the ground.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "PICKUP_ITEM",
+        "item": "minecraft:oak_log"
+      },
+      "hints": [
+        "An item on the ground can count.",
+        "Drop an Oak Log and wait for pickup.",
+        "Walk over the dropped Oak Log to pick it up."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "main_xp",
+        "type": "EXPERIENCE",
+        "amount": 10
+      },
+      {
+        "id": "main_diamond",
+        "type": "ITEM",
+        "item": "minecraft:diamond",
+        "amount": 1
+      }
+    ],
+    "optional": {
+      "collect_log": [
+        {
+          "id": "bonus_xp",
+          "type": "EXPERIENCE",
+          "amount": 5
+        }
+      ]
+    }
+  }
+}

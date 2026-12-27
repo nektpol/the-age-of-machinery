@@ -1,6 +1,6 @@
 # The Age of Machinery
 
-> **2.19 first release-hardening candidate:** world-local structural campaign contract, legacy adoption/loaded-progress checks, durable reward claim-intent review, development-command gating and Journal capacity preflight. Standalone Java filesystem regression passed; full Windows Gradle and integrated live acceptance pending. Protocol 4; update both sides. Existing worlds with progress require explicit one-time adoption of matching original content. See [release-hardening guide](docs/tests/2.19-release-hardening.md).
+> **2.19.4 release candidate:** previous 2.19.1–3 Windows build confirmed at `13ad4f7`. Integrated two-quest acceptance pack, isolated dedicated-server profile, actual JAR-content verification and reproducible archive/staging tasks implemented. Offline Python/Java checks passed; new Windows build and Minecraft live acceptance pending. See [integrated acceptance](docs/tests/2.19.4-integrated-acceptance.md). Protocol 4; update both sides.
 
 > **2.18 verification:** developer confirmed the full Gradle build at `732bc00` and approved the standalone editor. Minecraft live acceptance remains deferred.
 
@@ -275,6 +275,8 @@ The authoring-only editor edits native quest JSON, manages manifest order, inser
 
 Real claim delivery now blocks ambiguous retries via retained on-disk intent records; recovery is explicitly operator reviewed. This does not guarantee crash-atomic item/XP delivery across separate Minecraft saves. Synthetic commands are disabled in production by default; existing Gradle development runs enable them and `-PtamDevCommands=false` makes a release-like run. `/tamadmin reloadstatus` and permission-level-4 claim review remain available. The runtime Java authoring validator now preflights the existing bounded network codec. Read [the release-hardening guide](docs/tests/2.19-release-hardening.md) before opening legacy worlds.
 
+Run `gradlew.bat prepareReleaseCandidate` to build, verify and stage the mod JAR with the separate acceptance-only datapack under `build/release-candidate/`. This is not a public release. Use `-PcreatePlusServerProfile=...` for a compatible isolated dedicated-server run. See [2.19.4 integrated acceptance](docs/tests/2.19.4-integrated-acceptance.md).
+
 ## Roadmap
 
 - [x] **2.1–2.6:** Quest models, rewards, XP/item delivery.
@@ -292,8 +294,8 @@ Real claim delivery now blocks ambiguous retries via retained on-disk intent rec
 - [ ] **2.15:** Spoiler-safe sync and action protocol implemented; grouped live acceptance deferred.
 - [ ] **2.16:** Quest Journal, graduated hints and active quest HUD/notifications implemented candidates; combined live acceptance and visual polish remain.
 - [ ] **2.17:** Cooperative workshop registration, membership, persistence and Create attribution; implementation candidate, all ten Gradle regressions passed at `40331f3`; live acceptance pending.
-- [ ] **2.18:** Campaign authoring editor, CLI, progression visualization, validated ZIP export and runtime diagnostics — Python regression passed; full build and UI/live acceptance pending.
-- [ ] **2.19:** Structural lock, claim-intent review, dev-gated diagnostics and capacity candidate; full build/live acceptance pending.
+- [ ] **2.18:** Campaign authoring editor, CLI, progression visualization, validated ZIP export and runtime diagnostics — full Windows build passed and editor approved; Minecraft live acceptance pending.
+- [ ] **2.19:** Structural lock, claim-intent review, dev-gated diagnostics and capacity passed previous Windows build; 2.19.4 packaging build and grouped live gate pending.
 - [ ] **Release hardening:** Invalid data reporting, campaign schema/world-save migration, two-player verification, automated tests, crash recovery, packaging and permissions.
 
 **Current development is not a claim of release readiness.** Exact next actions and reproducible test instructions are in [`docs/NEXT_CHAT_GUIDE.md`](docs/NEXT_CHAT_GUIDE.md).

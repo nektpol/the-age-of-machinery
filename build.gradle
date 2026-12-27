@@ -41,6 +41,10 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 def createPlusProfilePath = providers.gradleProperty('createPlusProfile').orNull
 def createPlusProfileDirectory = createPlusProfilePath == null || createPlusProfilePath.isBlank() ? null : file(createPlusProfilePath)
 def createPlusRunDirectory = file('run-createplus')
+def createPlusServerProfilePath = providers.gradleProperty('createPlusServerProfile').orNull
+def createPlusServerProfileDirectory = createPlusServerProfilePath == null || createPlusServerProfilePath.isBlank() ? null : file(createPlusServerProfilePath)
+def createPlusServerRunDirectory = file('run-createplus-server')
+
 def createPlusModsDirectory = new File(createPlusRunDirectory, 'mods')
 def connectorCleanMinecraft = layout.buildDirectory.file('moddev/artifacts/minecraft-clean.jar')
 
@@ -103,6 +107,60 @@ tasks.register('prepareCreatePlusRuntime') {
     dependsOn 'syncCreatePlusMods', 'copyCreatePlusAssets'
 }
 
+// Dedicated server testing requires a compatible server installation/profile, not a copy of client-only mods.
+tasks.register('validateCreatePlusServerProfile') {
+    doLast {
+        if (createPlusServerProfileDirectory == null) {
+            throw new GradleException('Set -PcreatePlusServerProfile to a compatible Create+ dedicated-server profile. Do not copy client-only mods.')
+        }
+        File sourceMods = new File(createPlusServerProfileDirectory, 'mods')
+        if (!sourceMods.isDirectory()) {
+            throw new GradleException("Server mods directory not found: ${createPlusServerProfileDirectory}")
+        }
+        if (!sourceMods.listFiles()?.any { entry ->
+            String name = entry.name.toLowerCase(java.util.Locale.ROOT)
+            entry.isFile() && name.endsWith('.jar') && !name.startsWith('theageofmachinery-') && !name.startsWith('the-age-of-machinery-')
+        }) {
+            throw new GradleException('Server profile has no runtime mod JARs.')
+        }
+        if (createPlusServerProfileDirectory.canonicalFile.toPath().startsWith(createPlusServerRunDirectory.canonicalFile.toPath()) || createPlusServerRunDirectory.canonicalFile.toPath().startsWith(createPlusServerProfileDirectory.canonicalFile.toPath())) {
+            throw new GradleException('The source profile and isolated server run directory must not overlap.')
+        }
+    }
+}
+
+tasks.register('syncCreatePlusServerMods', Sync) {
+    dependsOn tasks.named('validateCreatePlusServerProfile')
+    if (createPlusServerProfileDirectory != null) {
+        from(new File(createPlusServerProfileDirectory, 'mods')) {
+            include '*.jar'
+            exclude { details ->
+                String name = details.file.name.toLowerCase(java.util.Locale.ROOT)
+                name.startsWith('theageofmachinery-') || name.startsWith('the-age-of-machinery-')
+            }
+        }
+    }
+
+    into new File(createPlusServerRunDirectory, 'mods')
+}
+
+tasks.register('copyCreatePlusServerAssets', Copy) {
+    dependsOn tasks.named('validateCreatePlusServerProfile')
+    if (createPlusServerProfileDirectory != null) {
+        createPlusAssetDirectories.each { directory ->
+            from(new File(createPlusServerProfileDirectory, directory)) {
+                into directory
+            }
+        }
+    }
+    into createPlusServerRunDirectory
+    mustRunAfter tasks.named('syncCreatePlusServerMods')
+}
+
+tasks.register('prepareCreatePlusServerRuntime') {
+    dependsOn 'syncCreatePlusServerMods', 'copyCreatePlusServerAssets'
+}
+
 // -----------------------------------------------------------------------------
 // NeoForge
 // -----------------------------------------------------------------------------
@@ -133,6 +191,8 @@ neoForge {
         server {
             server()
 
+            gameDirectory = createPlusServerRunDirectory
+            systemProperty 'connector.clean.path', connectorCleanMinecraft.get().asFile.absolutePath
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
@@ -230,6 +290,10 @@ tasks.named('runClient') {
     dependsOn tasks.named('prepareCreatePlusRuntime')
 }
 
+tasks.named('runServer') {
+    dependsOn tasks.named('prepareCreatePlusServerRuntime')
+}
+
 // -----------------------------------------------------------------------------
 // Publishing
 // -----------------------------------------------------------------------------
@@ -289,6 +353,37 @@ tasks.named('check') {
     dependsOn tasks.named('workshopRegression')
     dependsOn tasks.named('campaignAuthoringRegression')
     dependsOn tasks.named('campaignReleaseRegression')
+    dependsOn tasks.named('verifyReleaseArtifact')
+}
+
+tasks.named('jar', Jar) {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.register('verifyReleaseArtifact', JavaExec) {
+    dependsOn tasks.named('jar'), tasks.named('campaignRegressionClasses')
+    classpath = sourceSets.campaignRegression.runtimeClasspath
+    mainClass = 'com.TheAgeOfMachinery.json.ReleaseArtifactRegression'
+    args(tasks.named('jar', Jar).flatMap { it.archiveFile }.get().asFile.absolutePath)
+    args layout.projectDirectory.dir('datapacks/tam_release_acceptance').asFile.absolutePath
+    args layout.projectDirectory.file('docs/tests/The_Age_of_Machinery_2.19.4_Acceptance.zip').asFile.absolutePath
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.register('prepareReleaseCandidate', Sync) {
+    dependsOn tasks.named('build')
+    from(tasks.named('jar')) {
+        into 'mods'
+    }
+    from('docs/tests/The_Age_of_Machinery_2.19.4_Acceptance.zip') {
+        into 'acceptance-only'
+    }
+    from('docs/tests/2.19.4-integrated-acceptance.md')
+    from('docs/tests/2.19-release-hardening.md')
+    into layout.buildDirectory.dir('release-candidate')
 }
 
 tasks.register('campaignReleaseRegression', JavaExec) {

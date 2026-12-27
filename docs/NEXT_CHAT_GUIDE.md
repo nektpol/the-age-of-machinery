@@ -1,6 +1,6 @@
 # The Age of Machinery — fresh-chat continuation guide
 
-> **2.19 first release-hardening candidate:** world-local structural lock, explicit legacy adoption, durable claim-intent review, development-command gating and Journal capacity preflight. Standalone Java filesystem regression passed; Windows Gradle and integrated live acceptance pending. Protocol 4; update both sides. [Release-hardening guide](tests/2.19-release-hardening.md).
+> **2.19.4 release candidate:** previous 2.19.1–3 Windows build confirmed at `13ad4f7`. Integrated two-quest acceptance pack, isolated dedicated-server profile, actual JAR-content verification and reproducible archive/staging tasks implemented. Offline Python/Java checks passed; new Windows build and Minecraft live acceptance pending. See [integrated acceptance](tests/2.19.4-integrated-acceptance.md). Protocol 4; update both sides.
 
 > **2.18 verified:** developer confirmed the full Windows Gradle build at `732bc00` and approved the standalone editor. Minecraft live acceptance remains deferred.
 
@@ -24,7 +24,7 @@
 
 > **Current work — 2.15.3 implemented, live acceptance pending (28 October 2026):** 2.15.2 was accepted, committed and pushed as `b2246eb`. New `CampaignActionPayload`, result packet, server policy/ledger/handler and `/tamclient advance` / `claim <questId> <rewardId>` route actions through the authoritative runtime. The player comes only from the packet context. Automatic codec/freshness/replay/rate/reply-correlation regressions and null analysis pass. Use [the short guide](tests/2.15.3-actions.md) to test early denial, valid client advancement and one-time claim after restarting the full Create+ client. Do not mark the new live path passed yet. No machines/datapack are needed. User authorizes commit/push after completed checks; include commit title/description after acceptance, then proceed to 2.16 after the combined 2.15.6 live gate. Campaign design remains deferred.
 
-**Checkpoint:** 2026-12-27 · **2.18 authoring tools candidate; latest full Windows build `40331f3`; grouped live acceptance deferred**
+**Checkpoint:** 2026-12-27 · **2.19.4 packaging candidate; latest confirmed full Windows build `13ad4f7`; grouped live acceptance deferred**
 **Working branch:** `feature/2.15.3-local-candidate` (do not switch to develop or merge until ready).
 **Repo (local):** `C:\the-age-of-machinery`  
 **Minecraft:** 1.21.1 · **NeoForge:** 21.1.233 · **Java:** 21  
@@ -182,6 +182,6 @@ See `docs/FUTURE_CORRECTIONS.md` for complete issue ledger; **preserve all exist
 
 ## 6. Suggested first user message in a fresh chat
 
-> Continue The Age of Machinery on `feature/2.15.3-local-candidate` from the 2.19 first release-hardening candidate. Read milestones.md, README, FUTURE_CORRECTIONS and docs/tests/2.19-release-hardening.md. Previous 2.18 Windows build and editor were approved. New filesystem contract/intent regression passed; full Windows Gradle and live acceptance pending. Important: legacy progress adoption requires backup and explicit flag with original content. Use fresh worlds for different campaigns; protocol 4 requires both sides. Do not claim exactly-once reward delivery. Continue remaining release risks and consolidated meaningful acceptance before actual campaign production.
+> Continue on `feature/2.15.3-local-candidate` from the 2.19.4 candidate. Read milestones.md, README, FUTURE_CORRECTIONS and docs/tests/2.19.4-integrated-acceptance.md. Run `gradlew.bat prepareReleaseCandidate` to verify the actual JAR and stage the release files. The developer confirmed 2.19.1–3 at `13ad4f7`. Consolidated live acceptance remains pending; do not mark it passed or merge/release prematurely. 2.20 is actual campaign design/content production. Preserve the desktop editor and the established Create+ client workflow.
 
-Combined acceptance instructions: [2.19 release hardening](tests/2.19-release-hardening.md), [2.18 authoring](tests/2.18-authoring.md), [2.17 workshops](tests/2.17-workshops.md), [2.16 HUD and notifications](tests/2.16-hud.md), [2.16 hints](tests/2.16-hints.md), [2.16 journal](tests/2.16-journal.md) and [2.15.6 synchronization](tests/2.15.6-sync-acceptance.md). Do not mark either passed until confirmed.
+Combined acceptance instructions: [2.19.4 integrated session](tests/2.19.4-integrated-acceptance.md), [2.19 release hardening](tests/2.19-release-hardening.md), [2.18 authoring](tests/2.18-authoring.md), [2.17 workshops](tests/2.17-workshops.md), [2.16 HUD and notifications](tests/2.16-hud.md), [2.16 hints](tests/2.16-hints.md), [2.16 journal](tests/2.16-journal.md) and [2.15.6 synchronization](tests/2.15.6-sync-acceptance.md). Do not mark either passed until confirmed.
