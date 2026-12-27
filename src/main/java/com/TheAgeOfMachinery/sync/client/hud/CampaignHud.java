@@ -6,6 +6,8 @@ import com.TheAgeOfMachinery.sync.client.journal.JournalKeyMappings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -26,6 +28,7 @@ public final class CampaignHud
     private static PlayerCampaignPayload cached;
     private static Optional<CampaignHudModel.Tracker> tracker = Optional.empty();
     private static int cachedRows = -1;
+    private static ItemStack bookIcon;
 
     private CampaignHud()
     {
@@ -55,14 +58,16 @@ public final class CampaignHud
         GuiGraphics graphics = event.getGuiGraphics();
         int screenWidth = graphics.guiWidth();
         int screenHeight = graphics.guiHeight();
-        int width = CampaignHudLayout.width(screenWidth);
-        if (width < CampaignHudLayout.MIN_WIDTH || screenHeight < 120) return;
+        double scale = CampaignHudLayout.scale(client.getWindow().getGuiScale(), CampaignHudConfig.SCALE_PERCENT.get());
+        int width = CampaignHudLayout.width(screenWidth, scale);
+        if (screenHeight < 120) return;
 
-        int x = CampaignHudLayout.x(screenWidth, width, CampaignHudConfig.HORIZONTAL_OFFSET.get(), CampaignHudConfig.RIGHT_ALIGNED.get());
+        int offset = CampaignHudConfig.HORIZONTAL_OFFSET.get();
+        boolean rightAligned = CampaignHudConfig.RIGHT_ALIGNED.get();
         boolean centered = CampaignHudConfig.CENTER_VERTICALLY.get();
         int verticalOffset = CampaignHudConfig.VERTICAL_OFFSET.get();
         var notice = CampaignHudConfig.NOTIFICATIONS.get() ? ClientCampaignState.hudNotice().orElse(null) : null;
-        int maxRows = CampaignHudLayout.maxRows(screenHeight);
+        int maxRows = CampaignHudLayout.maxRows(screenHeight, scale);
 
         if (payload != cached || maxRows != cachedRows)
         {
@@ -78,17 +83,62 @@ public final class CampaignHud
         if (CampaignHudConfig.TRACKER.get() && tracker.isPresent())
         {
             var model = tracker.get();
-            trackerHeight = CampaignHudLayout.trackerHeight(model.objectives().size(), model.remainingObjectives() > 0, model.unclaimedRewards() > 0);
-            trackerY = CampaignHudLayout.y(screenHeight, trackerHeight, centered, verticalOffset);
+            boolean minimized = CampaignHudConfig.MINIMIZED.get();
+            int logicalWidth = minimized ? CampaignHudLayout.BOOK_SIZE : width;
+            int logicalHeight = minimized ? CampaignHudLayout.BOOK_SIZE : CampaignHudLayout.trackerHeight(model.objectives().size(), model.remainingObjectives() > 0, model.unclaimedRewards() > 0);
+            trackerHeight = CampaignHudLayout.scaled(logicalHeight, scale);
+            int trackerWidth = CampaignHudLayout.scaled(logicalWidth, scale);
 
-            if (trackerY >= 0) renderTracker(graphics, font, model, x, trackerY, width, trackerHeight);
+            if ((minimized || width >= CampaignHudLayout.MIN_WIDTH) && trackerWidth <= screenWidth - 16)
+            {
+                trackerY = CampaignHudLayout.y(screenHeight, trackerHeight, centered, verticalOffset);
+
+                if (trackerY >= 0)
+                {
+                    int x = CampaignHudLayout.x(screenWidth, trackerWidth, offset, rightAligned);
+                    int y = trackerY;
+                    renderScaled(graphics, x, y, scale, () ->
+                    {
+                        if (minimized) renderBook(graphics);
+                        else renderTracker(graphics, font, model, 0, 0, logicalWidth, logicalHeight);
+                    });
+                }
+            }
         }
 
-        if (notice != null)
+        if (notice != null && width >= CampaignHudLayout.MIN_WIDTH)
         {
-            int noticeY = CampaignHudLayout.noticeY(screenHeight, trackerY, trackerHeight, centered, verticalOffset);
-            if (noticeY >= 0) renderNotice(graphics, font, notice, x, noticeY, width);
+            int noticeY = CampaignHudLayout.noticeY(screenHeight, trackerY, trackerHeight, centered, verticalOffset, scale);
+            int noticeX = CampaignHudLayout.x(screenWidth, CampaignHudLayout.scaled(width, scale), offset, rightAligned);
+
+            if (noticeY >= 0) renderScaled(graphics, noticeX, noticeY, scale, () -> renderNotice(graphics, font, notice, 0, 0, width));
         }
+    }
+
+    private static void renderScaled(GuiGraphics graphics, int x, int y, double scale, Runnable draw)
+    {
+        graphics.pose().pushPose();
+
+        try
+        {
+            graphics.pose().translate(x, y, 0);
+            graphics.pose().scale((float) scale, (float) scale, 1);
+            draw.run();
+        }
+        finally
+        {
+            graphics.pose().popPose();
+        }
+    }
+
+    private static void renderBook(GuiGraphics graphics)
+    {
+        int size = CampaignHudLayout.BOOK_SIZE;
+        panel(graphics, 0, 0, size, size, ACCENT);
+
+        if (bookIcon == null) bookIcon = new ItemStack(Items.BOOK);
+
+        graphics.renderItem(bookIcon, (size - 16) / 2, (size - 16) / 2);
     }
 
     private static void renderTracker(GuiGraphics graphics, Font font, CampaignHudModel.Tracker tracker, int x, int y, int width, int h)
@@ -130,8 +180,9 @@ public final class CampaignHud
             line += CampaignHudLayout.EXTRA_HEIGHT;
         }
 
-        String key = JournalKeyMappings.OPEN_JOURNAL.getTranslatedKeyMessage().getString();
-        drawTruncated(graphics, font, "Journal [" + key + "]", left, line, right - left, MUTED);
+        String journalKey = JournalKeyMappings.OPEN_JOURNAL.getTranslatedKeyMessage().getString();
+        String minimizeKey = JournalKeyMappings.MINIMIZE_HUD.getTranslatedKeyMessage().getString();
+        drawTruncated(graphics, font, "Journal [" + journalKey + "]  Min [" + minimizeKey + "]", left, line, right - left, MUTED);
     }
 
     private static void renderNotice(GuiGraphics graphics, Font font, CampaignHudModel.Notice notice, int x, int y, int width)

@@ -9,6 +9,7 @@ public final class CampaignHudLayout
     static final int BASE_HEIGHT = 37;
     static final int EXTRA_HEIGHT = 10;
     static final int NOTICE_HEIGHT = 32;
+    static final int BOOK_SIZE = 24;
     static final int GAP = 4;
     static final int TOP = 8;
     static final int HOTBAR_CLEARANCE = 56;
@@ -18,9 +19,23 @@ public final class CampaignHudLayout
     {
     }
 
-    static int width(int screenWidth)
+    /** Align the text scale to whole physical pixels rather than fractional font texels. */
+    static double scale(double guiScale, int percent)
     {
-        return Math.min(WIDTH, Math.max(0, screenWidth - 16));
+        if (guiScale <= 1) return 1;
+
+        int pixels = Math.max(1, (int) Math.round(guiScale * percent / 100.0));
+        return Math.min(1, pixels / guiScale);
+    }
+
+    static int scaled(int length, double scale)
+    {
+        return (int) Math.ceil(length * scale);
+    }
+
+    static int width(int screenWidth, double scale)
+    {
+        return Math.min(WIDTH, Math.max(0, (int) Math.floor((screenWidth - 16) / scale)));
     }
 
     static int x(int screenWidth, int width, int offset, boolean rightAligned)
@@ -34,10 +49,11 @@ public final class CampaignHudLayout
         return screenHeight - HOTBAR_CLEARANCE;
     }
 
-    static int maxRows(int screenHeight)
+    static int maxRows(int screenHeight, double scale)
     {
         // Reserve room for both the remaining-objectives and unclaimed-rewards lines.
-        return Math.max(0, Math.min(MAX_ROWS, (bottom(screenHeight) - TOP - BASE_HEIGHT - 2 * EXTRA_HEIGHT) / ROW_HEIGHT));
+        int available = (int) Math.floor((bottom(screenHeight) - TOP) / scale);
+        return Math.max(0, Math.min(MAX_ROWS, (available - BASE_HEIGHT - 2 * EXTRA_HEIGHT) / ROW_HEIGHT));
     }
 
     static int trackerHeight(int rows, boolean moreObjectives, boolean unclaimedRewards)
@@ -56,14 +72,16 @@ public final class CampaignHudLayout
     }
 
     /** Prefer a separate notice immediately below the tracker without moving the tracker. */
-    static int noticeY(int screenHeight, int trackerY, int trackerHeight, boolean centerVertically, int verticalOffset)
+    static int noticeY(int screenHeight, int trackerY, int trackerHeight, boolean centerVertically, int verticalOffset, double scale)
     {
-        if (trackerY < 0 || trackerHeight <= 0) return y(screenHeight, NOTICE_HEIGHT, centerVertically, verticalOffset);
+        int height = scaled(NOTICE_HEIGHT, scale);
+        int gap = scaled(GAP, scale);
+        if (trackerY < 0 || trackerHeight <= 0) return y(screenHeight, height, centerVertically, verticalOffset);
 
-        int below = trackerY + trackerHeight + GAP;
-        if (below + NOTICE_HEIGHT <= bottom(screenHeight)) return below;
+        int below = trackerY + trackerHeight + gap;
+        if (below + height <= bottom(screenHeight)) return below;
 
-        int above = trackerY - GAP - NOTICE_HEIGHT;
+        int above = trackerY - gap - height;
         return above >= TOP ? above : -1;
     }
 }

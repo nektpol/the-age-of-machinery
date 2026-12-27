@@ -13,6 +13,7 @@ public final class CampaignHudRegression
     public static void main(String[] args)
     {
         verifyCompactLayout();
+        verifyScaledAndMinimizedLayout();
         var before = active(1, 0, 0, 0, false);
         var tracker = CampaignHudModel.tracker(before, 2).orElseThrow();
         require(tracker.objectives().size() == 2 && tracker.remainingObjectives() == 1, "Tracker row limit failed.");
@@ -69,33 +70,60 @@ public final class CampaignHudRegression
         feedback.clear();
         require(feedback.visible(49_000_000_001L).isEmpty(), "Disconnect retained notice.");
 
-        System.out.println("PASS: authorized HUD objective priority, bounded tracker, earned reward reminders, committed snapshot milestones, batching, no partial/reconnect/reload replay, transient notice expiration and compact right-centered layout.");
+        System.out.println("PASS: authorized HUD objective priority, bounded tracker, earned reward reminders, committed snapshot milestones, batching, no partial/reconnect/reload replay, transient notice expiration, compact right-centered layout, pixel-aligned scaling and minimized book placement.");
     }
 
     private static void verifyCompactLayout()
     {
         int screenWidth = 683;
         int screenHeight = 273;
-        int width = CampaignHudLayout.width(screenWidth);
+        int width = CampaignHudLayout.width(screenWidth, 1);
         int height = CampaignHudLayout.trackerHeight(2, false, false);
         int x = CampaignHudLayout.x(screenWidth, width, 8, true);
         int y = CampaignHudLayout.y(screenHeight, height, true, 24);
 
         require(width == 168 && height == 69, "Default tracker is not compact.");
         require(x + width == screenWidth - 8 && Math.abs(2 * y + height - screenHeight) <= 1, "Right-center anchoring failed.");
-        require(CampaignHudLayout.maxRows(screenHeight) == 2, "Compact tracker row cap failed.");
-        require(CampaignHudLayout.noticeY(screenHeight, y, height, true, 24) == y + height + CampaignHudLayout.GAP, "Notice displaced or overlapped centered tracker.");
+        require(CampaignHudLayout.maxRows(screenHeight, 1) == 2, "Compact tracker row cap failed.");
+        require(CampaignHudLayout.noticeY(screenHeight, y, height, true, 24, 1) == y + height + CampaignHudLayout.GAP, "Notice displaced or overlapped centered tracker.");
         require(CampaignHudLayout.x(screenWidth, width, 8, false) == 8 && CampaignHudLayout.y(screenHeight, height, false, 24) == 24, "Existing left/top configuration was lost.");
 
         int shortScreen = 180;
         int clampedY = CampaignHudLayout.y(shortScreen, height, true, 24);
-        int above = CampaignHudLayout.noticeY(shortScreen, clampedY, height, true, 24);
+        int above = CampaignHudLayout.noticeY(shortScreen, clampedY, height, true, 24, 1);
         require(clampedY + height <= CampaignHudLayout.bottom(shortScreen), "Tracker overlaps protected hotbar area.");
         require(above >= CampaignHudLayout.TOP && above + CampaignHudLayout.NOTICE_HEIGHT + CampaignHudLayout.GAP == clampedY, "Notice did not move above constrained tracker.");
-        require(CampaignHudLayout.maxRows(120) == 0, "Tiny viewport did not reduce objective rows.");
+        require(CampaignHudLayout.maxRows(120, 1) == 0, "Tiny viewport did not reduce objective rows.");
         require(CampaignHudLayout.y(120, CampaignHudLayout.trackerHeight(2, true, true), true, 24) == -1, "Oversized tracker rendered outside the safe area.");
-        require(CampaignHudLayout.width(100) < CampaignHudLayout.MIN_WIDTH, "Tiny viewport should hide tracker.");
-        require(CampaignHudLayout.noticeY(screenHeight, -1, 0, true, 24) == (screenHeight - CampaignHudLayout.NOTICE_HEIGHT) / 2, "Independent notice lost center anchoring.");
+        require(CampaignHudLayout.width(100, 1) < CampaignHudLayout.MIN_WIDTH, "Tiny viewport should hide tracker.");
+        require(CampaignHudLayout.noticeY(screenHeight, -1, 0, true, 24, 1) == (screenHeight - CampaignHudLayout.NOTICE_HEIGHT) / 2, "Independent notice lost center anchoring.");
+    }
+
+    private static void verifyScaledAndMinimizedLayout()
+    {
+        int screenWidth = 683;
+        int screenHeight = 273;
+        double scale = CampaignHudLayout.scale(3, 67);
+        require(scale == 2.0 / 3.0 && scale * 3 == 2, "HUD font is not two physical pixels per GUI texel at GUI scale 3.");
+        require(CampaignHudLayout.scale(4, 67) == 0.75 && CampaignHudLayout.scale(2, 67) == 0.5, "HUD scale was not snapped to whole physical pixels.");
+        require(CampaignHudLayout.scale(1, 67) == 1 && CampaignHudLayout.scale(3, 100) == 1, "Native-scale HUD behavior changed.");
+
+        int logicalWidth = CampaignHudLayout.width(screenWidth, scale);
+        int width = CampaignHudLayout.scaled(logicalWidth, scale);
+        int height = CampaignHudLayout.scaled(CampaignHudLayout.trackerHeight(2, false, false), scale);
+        int x = CampaignHudLayout.x(screenWidth, width, 8, true);
+        int y = CampaignHudLayout.y(screenHeight, height, true, 24);
+        require(width == 112 && height == 46, "Scaled tracker retained its full-size bounds.");
+        require(x + width == screenWidth - 8 && Math.abs(2 * y + height - screenHeight) <= 1, "Scaled tracker lost its screen-space anchor.");
+
+        int icon = CampaignHudLayout.scaled(CampaignHudLayout.BOOK_SIZE, scale);
+        int iconX = CampaignHudLayout.x(screenWidth, icon, 8, true);
+        int iconY = CampaignHudLayout.y(screenHeight, icon, true, 24);
+        require(icon == 16 && iconX + icon == x + width && Math.abs(2 * iconY + icon - screenHeight) <= 1, "Minimized book is not compact or anchored to the tracker edge.");
+        int noticeY = CampaignHudLayout.noticeY(screenHeight, iconY, icon, true, 24, scale);
+        require(noticeY == iconY + icon + CampaignHudLayout.scaled(CampaignHudLayout.GAP, scale), "Notice overlaps or moves the minimized book.");
+        require(noticeY + CampaignHudLayout.scaled(CampaignHudLayout.NOTICE_HEIGHT, scale) <= CampaignHudLayout.bottom(screenHeight), "Scaled notice crosses protected hotbar area.");
+        require(CampaignHudLayout.maxRows(screenHeight, scale) == 2 && CampaignHudLayout.width(100, scale) >= CampaignHudLayout.MIN_WIDTH, "Scaled bounds incorrectly hide valid content.");
     }
 
     private static PlayerCampaignView active(long revision, int amount, int second, int optional, boolean ready)

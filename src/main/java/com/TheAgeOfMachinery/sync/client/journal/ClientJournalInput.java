@@ -36,6 +36,12 @@ public final class ClientJournalInput
             minecraft.player.displayClientMessage(Objects.requireNonNull(Component.literal(enabled ? "Quest tracker enabled." : "Quest tracker hidden.")), true);
         }
 
+        while (JournalKeyMappings.MINIMIZE_HUD.consumeClick())
+        {
+            if (minecraft.player == null || minecraft.level == null || minecraft.screen != null || !CampaignHudConfig.SPEC.isLoaded()) continue;
+            CampaignHudConfig.toggleMinimized();
+        }
+
         while (JournalKeyMappings.OPEN_JOURNAL.consumeClick()) requestOpen();
         if (!openRequested) return;
 
