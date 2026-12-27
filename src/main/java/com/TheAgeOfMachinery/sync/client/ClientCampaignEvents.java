@@ -3,6 +3,7 @@ package com.TheAgeOfMachinery.sync.client;
 import com.TheAgeOfMachinery.sync.ClientCampaignState;
 import com.TheAgeOfMachinery.sync.PlayerCampaignView;
 import com.TheAgeOfMachinery.sync.CampaignActionPayload;
+import com.TheAgeOfMachinery.sync.client.journal.ClientJournalInput;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.CommandSourceStack;
@@ -13,10 +14,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Objects;
-import java.util.UUID;
 
 @EventBusSubscriber(modid = "theageofmachinery", value = Dist.CLIENT)
 public final class ClientCampaignEvents
@@ -42,6 +41,11 @@ public final class ClientCampaignEvents
     {
         event.getDispatcher().register(Commands.literal("tamclient")
             .then(Commands.literal("state").executes(context -> inspect(context.getSource())))
+            .then(Commands.literal("journal").executes(context ->
+            {
+                ClientJournalInput.requestOpen();
+                return 1;
+            }))
             .then(Commands.literal("advance").executes(context -> sendAdvance(context.getSource())))
             .then(Commands.literal("claim")
                 .then(Commands.argument("questId", Objects.requireNonNull(ResourceLocationArgument.id()))
@@ -72,26 +76,11 @@ public final class ClientCampaignEvents
             return 0;
         }
 
-        UUID requestId = UUID.randomUUID();
-        var view = snapshot.get().view();
+        var result = ClientCampaignActions.send(snapshot.get(), action, questId, rewardId);
+        if (result == ClientCampaignActions.SendResult.SENT) return 1;
 
-        if (!ClientCampaignState.registerRequest(requestId))
-        {
-            message(source, "Campaign actions are not ready: " + ClientCampaignState.actionState());
-            return 0;
-        }
-
-        try
-        {
-            PacketDistributor.sendToServer(new CampaignActionPayload(requestId, view.sessionId(), view.playerRevision(), action, questId, rewardId));
-            return 1;
-        }
-        catch (RuntimeException exception)
-        {
-            ClientCampaignState.cancelRequest(requestId);
-            message(source, "The campaign request could not be sent; check the connection and identifiers.");
-            return 0;
-        }
+        message(source, "Campaign request not sent: " + result);
+        return 0;
     }
 
     private static int inspect(CommandSourceStack source)

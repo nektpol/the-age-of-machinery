@@ -1,5 +1,7 @@
 # The Age of Machinery
 
+> **2.16 Quest Journal implementation candidate — 27 December 2026:** implemented Active Quest, History and Rewards tabs using only the authorized client snapshot; remappable **J** key, `/tamclient journal`, live objective quantities, authored ingredient requirements, manual Advance and earned-only Claim controls. Shared action requests retain server authority and existing session/revision checks. The standalone journal projection regression passed on Java 21; full Gradle build and in-game UI validation are pending. The developer requested postponing manual tests, including 2.15.6, until a larger playable checkpoint. See [combined journal acceptance](docs/tests/2.16-journal.md). The last developer-confirmed full build remains `6dbd576`.
+
 > **2.15.5 implementation candidate — 27 December 2026:** removed per-item progress chat; all runtime objective sources now announce only a committed incomplete-to-complete transition, while progress continues to synchronize normally. Developer-confirmed Windows Gradle build at `6dbd576` passed on 27 December 2026, including all six regression suites; combined live checks remain pending. The 2.15.6 acceptance guide is [ready](docs/tests/2.15.6-sync-acceptance.md); preserve the prior successful build evidence without claiming subsequent candidates are fully validated.
 
 > **2.15.4 implementation candidate — 27 December 2026:** continued from the developer’s build-passing 2.15.3 checkpoint `a5e565f`. Client state now reconciles action replies with authoritative revisions, blocks overlapping requests, rejects revision rollback and clears invalid sessions. Developer-confirmed Windows Gradle build and expanded action/network regressions passed at `6dbd576`; no live acceptance yet. The developer deferred manual checks until the combined 2.15.6 acceptance. See [the consistency guide](docs/tests/2.15.4-consistency.md). Do not mark either live gate passed yet.
@@ -22,13 +24,13 @@ The Age of Machinery is intended to guide players through a discovery-oriented C
 - **Mandatory and optional objectives.** Mandatory progress unlocks the right to **manually advance**; optional tasks remain available until advancement and may grant extra rewards.
 - **Spoiler-conscious progression.** Future quests and the current quest's rewards must not appear in ordinary player UI. Only earned rewards become discoverable after quest finalization. Operator diagnostic commands are not player-visible policy.
 - **Independent claims.** Earned XP/item rewards are claimable individually, without partial item delivery; unclaimed rewards survive quest transitions and ordinary world restarts.
-- **Ingredient checklists.** First-time crafting/building tasks should show required ingredient quantities. JSON stores this metadata; a player-facing checklist is not built yet.
+- **Ingredient checklists.** First-time crafting/building tasks should show required ingredient quantities. JSON stores this metadata; the journal displays authored requirements (not inventory possession or recipe verification).
 - **Server-authoritative progress.** Minecraft server events drive supported objective types. The client must never submit arbitrary progress amounts or another player's UUID.
 - **Three progressively more specific hints** are planned; the hint system does not yet exist.
 
 ## Current functionality
 
-| Subsystem | Status through 2.14.4 |
+| Subsystem | Implementation status |
 |---|---|
 | Quest and reward domain | Implemented: one active quest per player, mandatory/optional objectives, manual advancement, completed history and independently claimable rewards |
 | Per-player state | `CampaignSavedData` NBT `FormatVersion = 3`; UUID ownership, detached snapshots and revision checks |
@@ -43,7 +45,7 @@ The Age of Machinery is intended to guide players through a discovery-oriented C
 | Mechanical Press — 2.14.4 | Create 6.0.10 Mixins observe real belt, loose-world-item and basin item-output processing; a bridge aggregates outputs and feeds `ProcessingCompletedEvent` to the existing router; developer reports tests passed and committed |
 | Full Create+ IDE debugging | Working per developer report in isolated `run-createplus` runtime; no manual JAR copying required |
 | Other Create processing | **2.14.5 implemented; basic progress confirmed by user** — Millstone, Crushing Wheels and Mixer |
-| Player journal, networking and hints | **Not implemented:** planned 2.15, including spoiler-safe state sync and replacement for verbose chat notices |
+| Player journal, networking and hints | **2.15–2.16 implemented candidates:** authorized snapshots, restrained completion feedback, journal and reward actions; hints and live acceptance pending |
 | Two-player multiplayer and crash-atomic delivery | **Pending**; cannot infer correctness from single-player / normal-restart tests |
 
 **Verification precision:** For 2.14.4 the developer reports a successful build, 100% success and a commit. No commit SHA, complete exact test log or independent repository inspection was supplied. Do not extrapolate that result into proven multi-account isolation, rare recipes, all item remainders or crash-safe exactly-once semantics. See I-014 and the next-chat handoff guide.
@@ -57,7 +59,7 @@ The **default bundled server data pack** defines an ordered two-quest prototype.
 | **The First Workshop** — `theageofmachinery:prototype_first_workshop` | Pick up 16 Cobblestone | Pick up 8 Oak Logs | 25 XP and 2 Iron Ingots | 10 XP |
 | **The First Tools** — `theageofmachinery:prototype_first_tools` | Craft 1 Crafting Table | Craft 1 Furnace | 50 XP | 15 XP |
 
-First-use ingredient metadata is authored in JSON, e.g. four planks for a Crafting Table and eight Cobblestone for a Furnace. The visible in-game ingredient checklist/journal remains planned for 2.15. Ground-item acquisition does not prove mining and does not include all inventory insertions.
+First-use ingredient metadata is authored in JSON, e.g. four planks for a Crafting Table and eight Cobblestone for a Furnace. The 2.16 journal displays authored ingredient requirements. Ground-item acquisition does not prove mining and does not include all inventory insertions.
 
 A **separate development-only three-quest data pack**, `The_Age_of_Machinery_2.14.4_Test_Datapack.zip`, replaces the active campaign manifest in a disposable world and adds:
 
@@ -175,7 +177,7 @@ These commands are for testing and diagnosis, **not** the finished player experi
 
 Additional test harness commands exist for persistence, staged advancement and reward failures. Operator commands that display full campaign IDs are spoiler-sensitive and must not be accessible to ordinary players.
 
-**Temporary progress feedback:** The active item-event router sends quest-update **chat/system messages on each matching pickup or craft event**. This is useful without a UI but will flood the chat during ordinary gameplay. The intended UI will receive relevant progress state/deltas and display restrained updates (e.g., completion notification or journal update) instead of one chat line per item. Production `LOGGER` errors/warnings for administrators are a separate channel and should not be disabled with chat feedback.
+**Progress feedback:** 2.15.5 emits a notification only on committed objective completion. The 2.16 journal displays synchronized quantities. Production `LOGGER` errors/warnings for administrators are a separate channel and should not be disabled with chat feedback.
 
 ## Create integration architecture and milestones (2.14)
 
@@ -242,10 +244,11 @@ The 2.14.4 bridge groups outputs by item registry ID and quantity; it intentiona
 - [x] **2.14.2:** Machine ownership, trusted Create event contracts, objective schema and router.
 - [x] **2.14.3:** Live kinetic monitoring.
 - [x] **2.14.4:** Mechanical Press real item processing; developer reports successful build, full milestone tests and commit.
-- [ ] **2.14.5 (next):** Expand real Create processing to Millstone, Crushing Wheels and Mixer; prove quantities and no duplicate credit in automation.
-- [ ] **2.14.6:** Author Create-focused quest chapter in JSON with meaningful engineering objectives, required ingredients and optional rewards.
-- [ ] **2.14.7:** End-to-end Create+ compatibility and persistent-world regressions.
-- [ ] **2.15:** Spoiler-safe client sync, Quest Journal, hints and ingredient/reward UI; remove/gate per-event chat spam.
+- [x] **2.14.5:** Millstone, Crushing Wheels and Mixer; basic progress accepted; advanced automation tests remain.
+- [x] **2.14.6:** Provisional Create campaign fixture accepted; final campaign authoring deferred.
+- [x] **2.14.7:** Basic Create integration and ownership accepted; extended restart/multiplayer checks remain.
+- [ ] **2.15:** Spoiler-safe sync and action protocol implemented; grouped live acceptance deferred.
+- [ ] **2.16:** Quest Journal candidate implemented; hints, further presentation polish and live acceptance remain.
 - [ ] **Release hardening:** Invalid data reporting, campaign schema/world-save migration, two-player verification, automated tests, crash recovery, packaging and permissions.
 
 **Current development is not a claim of release readiness.** Exact next actions and reproducible test instructions are in [`docs/NEXT_CHAT_GUIDE.md`](docs/NEXT_CHAT_GUIDE.md).

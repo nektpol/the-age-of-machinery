@@ -1,5 +1,7 @@
 # The Age of Machinery — Future Corrections & Implementation Guide
 
+> **2.16 Quest Journal implementation candidate — 27 December 2026:** implemented Active Quest, History and Rewards tabs using only the authorized client snapshot; remappable **J** key, `/tamclient journal`, live objective quantities, authored ingredient requirements, manual Advance and earned-only Claim controls. Shared action requests retain server authority and existing session/revision checks. The standalone journal projection regression passed on Java 21; full Gradle build and in-game UI validation are pending. The developer requested postponing manual tests, including 2.15.6, until a larger playable checkpoint. See [combined journal acceptance](tests/2.16-journal.md). The last developer-confirmed full build remains `6dbd576`.
+
 > **2.15.5 implementation candidate — 27 December 2026:** removed per-item progress chat; all runtime objective sources now announce only a committed incomplete-to-complete transition, while progress continues to synchronize normally. Developer-confirmed Windows Gradle build at `6dbd576` passed on 27 December 2026, including all six regression suites; combined live checks remain pending. The 2.15.6 acceptance guide is [ready](tests/2.15.6-sync-acceptance.md); preserve the prior successful build evidence without claiming subsequent candidates are fully validated.
 
 > **2.15.4 implementation candidate — 27 December 2026:** continued from the developer’s build-passing 2.15.3 checkpoint `a5e565f`. Client state now reconciles action replies with authoritative revisions, blocks overlapping requests, rejects revision rollback and clears invalid sessions. Developer-confirmed Windows Gradle build and expanded action/network regressions passed at `6dbd576`; no live acceptance yet. The developer deferred manual checks until the combined 2.15.6 acceptance. See [the consistency guide](tests/2.15.4-consistency.md). Do not mark either live gate passed yet.
@@ -10,7 +12,7 @@
 **Target:** Minecraft 1.21.1 · NeoForge 21.1.233 · Java 21 · Create 6.0.10 · Create+ 6.0.0-alpha-f  
 **Mod ID:** `theageofmachinery` · **Java package:** `com.TheAgeOfMachinery`  
 **Document:** Living engineering backlog, risks, verification ledger and architecture decisions  
-**Last consolidated:** **28 October 2026 — 2.14.7 ownership accepted; 2.15 next; final campaign design deferred**
+**Last consolidated:** 27 December 2026 — 2.16 implemented candidate; live acceptance and final campaign design deferred
 
 > **Status precision:** Developer reports a successful 2.14.4 build, 100% test success and a Git commit. The source/commit SHA and complete test output were not independently inspected for this documentation update. 2.14.1–2.14.3 were also reported built and committed. The full Create+ development run through Gradle now works after a local Java-environment correction whose specific changes were not recorded. **Two real-player multiplayer, crash-atomic reward claims, cross-restart campaign migration, invalid JSON diagnostics, automated performance/stress coverage and all-recipe batch semantics remain unverified**. A completed milestone does not automatically close other pending release risks.
 
@@ -61,7 +63,7 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 | **2.14.5** | Millstone, Crushing Wheels and Mixer processing adapters | **Implemented; user confirmed all objective progress and accepted basic testing (2026-10-28)** |
 | **2.14.6** | Provisional chapter fixture, ingredients, optional rewards and generic operator claims | Technical smoke test accepted by user; campaign design not approved |
 | **2.14.7** | Basic Create integration checkpoint | User confirmed ownership and approved moving on; new restart/continued-progress tests unreported, multiplayer still pending |
-| **2.15** | Authorized player state, server/client synchronization, Advance/Claim requests and restrained feedback | NEXT; six steps in milestones.md. Journal UI remains 2.16 |
+| **2.15** | Authorized player state, server/client synchronization, Advance/Claim requests and restrained feedback | Implemented candidates; six suites passed at 6dbd576; grouped live acceptance deferred. Journal UI candidate in 2.16 |
 
 **Working state:** A Minecraft server loads JSON data-pack quest definitions through a validated ordered manifest; `CampaignRuntime` and `CampaignSavedData` v3 own authoritative per-player progression. Existing `PICKUP_ITEM` / `CRAFT_ITEM` triggers work for prototype quests. Create machine installation ownership feeds trusted machine events into `CreateObjectiveRouter`. `CreateKineticMonitor` emits qualifying kinetic events; Mechanical Press hooks report actual item production from belt, world and basin paths. The full Create+ 6.0.0-alpha-f development instance launches via Gradle `runClient` after the user's Java environment fix.
 
@@ -235,7 +237,7 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 
 **Current evidence:** Versioned quest JSON supports structured ingredient entries with item/tag IDs and positive amounts; `QuestIngredient` metadata is retained in `QuestObjective`. The prototype uses planks for Crafting Table and Cobblestone for Furnace. The active data-pack loader validates item ingredients and populated item tags.
 
-**Remaining / acceptance:** Build the actual player-facing ingredient checklist when the active quest first introduces a craft; allow valid recipe alternatives/tags and Create multi-stage recipes, keep the checklist spoiler-scoped, and avoid confusing authored material hints with real recipe guarantees. UI is planned for 2.15.
+**Remaining / acceptance:** Build the actual player-facing ingredient checklist when the active quest first introduces a craft; allow valid recipe alternatives/tags and Create multi-stage recipes, keep the checklist spoiler-scoped, and avoid confusing authored material hints with real recipe guarantees. The 2.16 journal shows authored requirements; inventory/recipe verification remains separate.
 
 ### D-006 — Progressive hints without spoilers
 
@@ -532,7 +534,7 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 
 **Status:** `[ ]` **P1**
 
-**Current evidence:** Campaign JSON is parsed and kept authoritative in server runtime; the future client networking and journal are not implemented. Default quest JSON is bundled into mod resources, so its contents may be extractable from a distributed client JAR even if the runtime sends only permitted quest data. Server-only external data packs allow better content control.
+**Current evidence:** Campaign JSON is parsed and kept authoritative in server runtime; authorized networking and a journal projection are implemented, with combined live acceptance pending. Default quest JSON is bundled into mod resources, so its contents may be extractable from a distributed client JAR even if the runtime sends only permitted quest data. Server-only external data packs allow better content control.
 
 **Remaining / acceptance:** Keep future quest/reward content out of unauthorized network payloads and ordinary UI; choose how confidential campaign data is distributed. Do not equate server-runtime secrecy with secrecy from JAR inspection.
 
@@ -542,7 +544,7 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 
 **Current evidence:** The JSON campaign manifest now establishes deterministic *current* campaign order. Saved quest history continues to use map-based state rather than an explicitly persisted completion timeline; rewards use stable grouped storage.
 
-**Remaining / acceptance:** Decide chronological vs manifest-based history ordering for the journal. Preserve stable saved IDs across text reloads; define handling for historical quests missing or moved in future campaign versions (P-003).
+**Remaining / acceptance:** The initial journal uses reverse manifest order, not a persisted completion timeline. Decide whether chronological history is required. Preserve stable saved IDs across text reloads; define handling for historical quests missing or moved in future campaign versions (P-003).
 
 ### P-009 — Reduce privileged mutation and diagnostic API exposure
 

@@ -279,6 +279,16 @@ tasks.named('check') {
     dependsOn tasks.named('campaignNetworkRegression')
     dependsOn tasks.named('campaignActionRegression')
     dependsOn tasks.named('campaignProgressFeedbackRegression')
+    dependsOn tasks.named('journalContentRegression')
+}
+
+tasks.register('journalContentRegression', JavaExec) {
+    dependsOn tasks.named('campaignRegressionClasses')
+    classpath = sourceSets.campaignRegression.runtimeClasspath
+    mainClass = 'com.TheAgeOfMachinery.sync.client.journal.JournalContentRegression'
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
 }
 
 tasks.register('campaignProgressFeedbackRegression', JavaExec) {

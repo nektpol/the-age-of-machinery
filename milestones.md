@@ -44,4 +44,6 @@
 - [ ] 2.15.6 — Practical Synchronization Tests: check authorized visibility, progress updates, advance/claim, duplicate rejection and reconnect using small fixtures. Combined Windows build and all six regression suites passed (2026-12-27, `6dbd576`); live acceptance pending. Two-account testing remains a separate gate until available.
 
 ### 2.16 — Quest and Reward UI
-- [ ] Implement the player-facing journal, ingredient lists, manual advancement, and reward claiming.
+- [ ] Player-facing journal, ingredient lists, manual advancement and reward claiming — implemented candidate (Active Quest, History, Rewards); standalone projection regression passed, full Gradle/client checks pending.
+- [ ] Graduated hints and remaining UI polish; preserve spoiler bounds.
+- [ ] Combined playable journal and synchronization acceptance — manual testing deferred by developer.
