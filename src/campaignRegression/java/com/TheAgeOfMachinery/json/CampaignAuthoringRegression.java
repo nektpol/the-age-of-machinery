@@ -54,6 +54,7 @@ public final class CampaignAuthoringRegression
         verifyDrafts(Path.of(args[0]));
         verifyArmTrigger(Path.of(args[0]));
         verifyFluidTrigger(Path.of(args[0]));
+        verifyFanTrigger(Path.of(args[0]));
 
         System.out.println("PASS: strict JSON, duplicate keys, trailing content, invalid quantities and aggregated resource diagnostics.");
     }
@@ -71,6 +72,20 @@ public final class CampaignAuthoringRegression
         reject(id, json.replace("\"item\": \"minecraft:iron_ingot\"", "\"output\": \"minecraft:iron_ingot\""), ".trigger.output");
         reject(id, json.replace("\"item\": \"minecraft:iron_ingot\"", "\"minSpeed\": 16"), ".trigger.minSpeed");
         System.out.println("PASS: strict Mechanical Arm transfer trigger parsing and unsupported field/machine rejection.");
+    }
+
+    private static void verifyFanTrigger(Path project) throws Exception
+    {
+        Path fixture = project.resolve("datapacks/tam_fan_acceptance/data/theageofmachinery/quests/acceptance_fan.json");
+        var parsed = CampaignJsonParser.parseQuest(ResourceLocation.parse("theageofmachinery:acceptance_fan"), Files.readString(fixture));
+        var objectives = parsed.quest().objectives();
+        var outputs = List.of("minecraft:iron_nugget", "minecraft:cooked_beef", "minecraft:iron_ingot", "minecraft:soul_sand");
+        require(objectives.size() == outputs.size(), "Fan acceptance lost a processing mode.");
+        for (int i = 0; i < outputs.size(); i++)
+        {
+            require(objectives.get(i).trigger().equals(com.TheAgeOfMachinery.quest.ObjectiveTrigger.machineProcess("create:encased_fan", outputs.get(i))), "Fan trigger lost its exact output.");
+        }
+        System.out.println("PASS: all four fan fixture outputs use the existing machine processing trigger.");
     }
 
     private static void verifyFluidTrigger(Path project) throws Exception
@@ -103,6 +118,8 @@ public final class CampaignAuthoringRegression
         threeChapters.addAll(List.of("theageofmachinery:movement_precision_saw", "theageofmachinery:movement_precision_transport",
             "theageofmachinery:movement_precision_deployer", "theageofmachinery:movement_precision_precision"));
         verifyDraft(precision, project.resolve("docs/datapacks/The_Age_of_Machinery_2.20.3_Movement_and_Precision_Draft.zip"), threeChapters, "Foundations, Scale and Heat and Movement and Precision");
+
+        verifyDraft(project.resolve("datapacks/tam_fan_acceptance"), project.resolve("docs/tests/The_Age_of_Machinery_2.20.3_Fan_Acceptance.zip"), List.of("theageofmachinery:acceptance_fan"), "Fan acceptance");
 
         verifyDraft(project.resolve("datapacks/tam_fluid_acceptance"), project.resolve("docs/tests/The_Age_of_Machinery_2.20.3_Fluid_Acceptance.zip"), List.of("theageofmachinery:acceptance_fluid"), "Fluid acceptance");
 

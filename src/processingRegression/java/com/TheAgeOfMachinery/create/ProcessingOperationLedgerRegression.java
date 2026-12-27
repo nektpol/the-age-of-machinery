@@ -45,8 +45,98 @@ public final class ProcessingOperationLedgerRegression
         verifyAcceptedOutputScope();
         verifyTransferQuantities();
         verifyFluidPath();
+        verifyFanCompletions();
 
-        System.out.println("Processing operation regressions passed: byproducts, replay, cycles, installations, server isolation, bounded eviction and exact destination commitment, arm transfer quantities and bounded fluid paths.");
+        System.out.println("Processing operation regressions passed: byproducts, replay, cycles, installations, server isolation, bounded eviction and exact destination commitment, arm transfer quantities, bounded fluid paths and independent fan output commitments.");
+    }
+
+    private static void verifyFanCompletions()
+    {
+        FanCompletionScope<Object, String> scope = new FanCompletionScope<>();
+        Object first = new String("equal");
+        Object second = new String("equal");
+        Object rejected = new Object();
+        Object unrelated = new Object();
+        List<Map<String, Integer>> results = new ArrayList<>();
+
+        int returned = scope.observe(true, () ->
+        {
+            scope.expect(first);
+            scope.accept(first, Map.of("iron_nugget", 18, "redstone", 2));
+            scope.exclude(first, "iron_nugget", 9);
+            scope.expect(second);
+            scope.accept(second, Map.of("soul_sand", 3));
+            scope.exclude(unrelated, "soul_sand", 3);
+            scope.expect(rejected);
+            scope.accept(unrelated, Map.of("wrong", 1));
+            return 7;
+        }, results::add);
+        require(returned == 7 && results.equals(List.of(Map.of("iron_nugget", 9, "redstone", 2), Map.of("soul_sand", 3))), "Independent equal-but-not-identical results or depot remainder miscounted.");
+
+        scope.observe(true, () ->
+        {
+            scope.expect(first);
+            scope.add(first, Map.of("wrong", 4));
+            scope.accept(first, Map.of("gold_nugget", 9));
+            scope.add(first, Map.of("gold_nugget", 9, "quartz", 1));
+            scope.add(unrelated, Map.of("wrong", 9));
+            scope.expect(second);
+            scope.accept(second, Map.of("discarded", 1));
+            scope.discard(second);
+            return null;
+        }, results::add);
+        require(results.getLast().equals(Map.of("gold_nugget", 18, "quartz", 1)) && results.size() == 3, "Loose replacement, accepted byproduct or rejected operation miscounted.");
+
+        scope.observe(true, () ->
+        {
+            scope.expect(first);
+            scope.accept(first, Map.of("duplicate", 1));
+            scope.accept(first, Map.of("duplicate", 1));
+            scope.expect(second);
+            scope.expect(second);
+            scope.accept(second, Map.of("duplicate", 1));
+            scope.expect(rejected);
+            scope.accept(rejected, Map.of("overflow", 1));
+            scope.exclude(rejected, "overflow", 1);
+            return null;
+        }, results::add);
+        require(results.size() == 3, "Duplicate or entirely rejected output credited.");
+
+        try
+        {
+            scope.observe(true, () ->
+            {
+                scope.expect(first);
+                scope.accept(first, Map.of("failed", 1));
+                throw new IllegalStateException("failed destination");
+            }, results::add);
+            throw new AssertionError("Original exception swallowed.");
+        }
+        catch (IllegalStateException expected)
+        {
+            require(!scope.expects(first) && results.size() == 3, "Failed fan destination leaked output.");
+        }
+
+        scope.observe(true, () ->
+        {
+            scope.expect(first);
+            scope.observe(false, () ->
+            {
+                scope.expect(first);
+                scope.accept(first, Map.of("disabled", 1));
+                return null;
+            }, results::add);
+            scope.observe(true, () ->
+            {
+                scope.expect(second);
+                scope.accept(second, Map.of("inner", 1));
+                return null;
+            }, results::add);
+            scope.accept(first, Map.of("outer", 1));
+            return null;
+        }, results::add);
+        scope.accept(first, Map.of("late", 1));
+        require(results.size() == 5 && results.get(3).equals(Map.of("inner", 1)) && results.get(4).equals(Map.of("outer", 1)) && !scope.expects(first), "Nested, ineligible or late fan observation leaked.");
     }
 
     private static void verifyFluidPath()

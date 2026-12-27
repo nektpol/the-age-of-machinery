@@ -2,6 +2,7 @@ package com.TheAgeOfMachinery.create.mixin;
 
 import com.TheAgeOfMachinery.create.DeployerProcessingBridge;
 import com.TheAgeOfMachinery.create.SpoutProcessingBridge;
+import com.TheAgeOfMachinery.create.FanProcessingBridge;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour.TransportedResult;
@@ -20,6 +21,7 @@ public abstract class BeltInventoryMixin
     {
         List<TransportedItemStack> outputs = original.call(result);
         SpoutProcessingBridge.accept(result, outputs);
+        FanProcessingBridge.accept(result, outputs);
         return DeployerProcessingBridge.accept(result, outputs);
     }
 }

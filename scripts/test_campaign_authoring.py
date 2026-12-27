@@ -202,6 +202,21 @@ class CampaignAuthoringTests(unittest.TestCase):
             invalid[path] = json_bytes(quest)
             self.assertFalse(validate_pack(invalid).valid)
 
+    def test_fan_processing_fixture(self):
+        pack = read_pack(ROOT / "datapacks/tam_fan_acceptance")
+        validated = validate_pack(pack)
+        self.assertTrue(validated.valid, validated.format())
+        self.assertFalse(validated.diagnostics, validated.format())
+        objectives = validated.quests[0]["objectives"]
+        self.assertEqual([(o["trigger"], o["requiredAmount"]) for o in objectives],
+                         [({"type": "MACHINE_PROCESS", "machine": "create:encased_fan", "output": item}, amount)
+                          for item, amount in [("minecraft:iron_nugget", 18), ("minecraft:cooked_beef", 2),
+                                               ("minecraft:iron_ingot", 2), ("minecraft:soul_sand", 2)]])
+        archive = read_pack(ROOT / "docs/tests/The_Age_of_Machinery_2.20.3_Fan_Acceptance.zip")
+        self.assertEqual(archive.keys(), pack.keys())
+        for name, content in pack.items():
+            self.assertEqual(archive[name].replace(b"\r\n", b"\n"), content.replace(b"\r\n", b"\n"))
+
     def test_cli_and_draft_workflow(self):
         with tempfile.TemporaryDirectory() as temp:
             draft = Path(temp) / "draft"

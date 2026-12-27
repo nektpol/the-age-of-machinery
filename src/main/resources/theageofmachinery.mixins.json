@@ -15,7 +15,9 @@
     "DepotBehaviourMixin",
     "ArmBlockEntityMixin",
     "FluidNetworkMixin",
-    "SpoutBlockEntityMixin"
+    "SpoutBlockEntityMixin",
+    "AirCurrentMixin",
+    "FanProcessingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

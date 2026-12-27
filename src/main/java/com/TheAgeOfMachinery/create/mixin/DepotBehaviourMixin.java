@@ -2,6 +2,7 @@ package com.TheAgeOfMachinery.create.mixin;
 
 import com.TheAgeOfMachinery.create.DeployerProcessingBridge;
 import com.TheAgeOfMachinery.create.SpoutProcessingBridge;
+import com.TheAgeOfMachinery.create.FanProcessingBridge;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -23,6 +24,7 @@ public abstract class DepotBehaviourMixin
     {
         List<TransportedItemStack> outputs = original.call(result);
         SpoutProcessingBridge.accept(result, outputs);
+        FanProcessingBridge.accept(result, outputs);
         return DeployerProcessingBridge.accept(result, outputs);
     }
 
@@ -32,6 +34,7 @@ public abstract class DepotBehaviourMixin
         ItemStack remainder = original.call(inventory, output, simulate);
         DeployerProcessingBridge.excludeOverflow(result, remainder);
         SpoutProcessingBridge.excludeOverflow(result, remainder);
+        FanProcessingBridge.excludeOverflow(result, remainder);
         return remainder;
     }
 }

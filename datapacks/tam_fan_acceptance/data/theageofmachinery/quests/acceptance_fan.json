@@ -1,0 +1,82 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:acceptance_fan",
+  "title": "Acceptance: Airflow Processing",
+  "description": "Verify actual output stacks from washing, smoking, blasting and haunting. Technical fixture, not survival campaign content.",
+  "objectives": [
+    {
+      "id": "washing",
+      "description": "Wash crushed raw iron into 18 Iron Nuggets.",
+      "requiredAmount": 18,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:encased_fan",
+        "output": "minecraft:iron_nugget"
+      },
+      "hints": [
+        "Airflow through water washes compatible items.",
+        "Process two Crushed Raw Iron with a powered fan through Water.",
+        "Each Crushed Raw Iron yields nine Iron Nuggets; random Redstone is a separate byproduct."
+      ]
+    },
+    {
+      "id": "smoking",
+      "description": "Smoke two Raw Beef into Steak.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:encased_fan",
+        "output": "minecraft:cooked_beef"
+      },
+      "hints": [
+        "Airflow through fire processes compatible food.",
+        "Place Fire or a tagged smoking catalyst between fan and Raw Beef.",
+        "Process two Raw Beef; only the two actual Steak outputs count."
+      ]
+    },
+    {
+      "id": "blasting",
+      "description": "Blast two Raw Iron into Iron Ingots.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:encased_fan",
+        "output": "minecraft:iron_ingot"
+      },
+      "hints": [
+        "Airflow through Lava enables bulk blasting.",
+        "Keep the Raw Iron out of the Lava and inside the heated airflow.",
+        "Process two Raw Iron and receive two Iron Ingots."
+      ]
+    },
+    {
+      "id": "haunting",
+      "description": "Haunt two Sand into Soul Sand.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:encased_fan",
+        "output": "minecraft:soul_sand"
+      },
+      "hints": [
+        "Soul Fire produces haunting airflow.",
+        "Place Soul Fire between a powered fan and Sand.",
+        "Process two Sand and receive two Soul Sand."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "xp",
+        "type": "EXPERIENCE",
+        "amount": 1
+      }
+    ],
+    "optional": {}
+  }
+}
