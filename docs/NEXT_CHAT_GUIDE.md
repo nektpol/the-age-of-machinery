@@ -1,5 +1,7 @@
 # The Age of Machinery — fresh-chat continuation guide
 
+> **2.15.3 implementation candidate:** apply and validate the client action request changes using [tests/2.15.3-actions.md](tests/2.15.3-actions.md). Standalone Java action regression passed; Gradle and Create+ acceptance are not yet verified. Do not start 2.15.4 until this gate passes.
+
 > **2.15.2 accepted — 28 October 2026:** the user confirmed advancement/claim client-cache updates and reconnect behavior. Previous automatic and live initial/progress/reload checks also passed. Commit/push this completed step, then implement **2.15.3 — server-validated client Advance/Claim requests**. Derive the player from the packet context; never accept target-player UUIDs or progress amounts. Preserve the authorized view and connection scoping. User authorizes automatic commit/push when no manual test remains; provide title/description for confirmed tests. Campaign design stays deferred.
 
 **Checkpoint:** 2026-10-28 · **2.15.2 accepted; next 2.15.3; campaign provisional**

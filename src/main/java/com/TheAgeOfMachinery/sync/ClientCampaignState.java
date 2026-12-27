@@ -2,6 +2,7 @@ package com.TheAgeOfMachinery.sync;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 // Accessed on the client main thread. Object tokens compare connection identity without loading client classes.
 public final class ClientCampaignState
@@ -39,6 +40,11 @@ public final class ClientCampaignState
 
         latest = payload;
         return true;
+    }
+
+    public static boolean matchesSession(Object token, UUID sessionId)
+    {
+        return connection != null && token == connection && latest != null && latest.view().sessionId().equals(sessionId);
     }
 
     public static Optional<PlayerCampaignPayload> snapshot()

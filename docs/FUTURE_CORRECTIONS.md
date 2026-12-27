@@ -1,5 +1,7 @@
 # The Age of Machinery — Future Corrections & Implementation Guide
 
+> **2.15.3 implementation candidate:** server-validated client actions and sender-only typed outcomes implemented; build/live acceptance pending. See [tests/2.15.3-actions.md](tests/2.15.3-actions.md). Pending request correlation/revision handling remains 2.15.4; crash reward atomicity, packet-rate hardening and two-account verification remain open.
+
 > **2.15.2 passed — 28 October 2026:** user-confirmed full Create+ advancement, claim and reconnect behavior completes the single-player sync check. Automatic tests and initial/progress/reload live checks also passed. Next is 2.15.3 client action requests. Dedicated-server/two-player verification, large-history paging and reward crash atomicity remain open. Campaign content remains provisional.
 
 **Project:** The Age of Machinery  

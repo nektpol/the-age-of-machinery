@@ -1,5 +1,7 @@
 # The Age of Machinery
 
+> **2.15.3 implementation candidate:** client Advance/Claim request and result payloads are added, bound to the packet sender. Standalone Java action regression passed; full Gradle build and live Create+ acceptance remain pending. See [the test guide](docs/tests/2.15.3-actions.md).
+
 > **2.15.2 passed — 28 October 2026:** the user confirmed the short advancement/claim/reconnect test in full Create+. Authorized per-player snapshots, batching, codec limits, reload refresh and client connection scoping are implemented. Automatic regressions and null analysis passed. Next: **2.15.3 — Client Advance/Claim Requests**. Campaign design remains provisional; multiplayer/dedicated-server acceptance and large-history delivery remain separate open checks.
 
 *A spoiler-conscious, Create-focused quest and progression mod for Minecraft Java Edition 1.21.1 (NeoForge).*

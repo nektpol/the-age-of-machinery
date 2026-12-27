@@ -277,6 +277,7 @@ tasks.named('check') {
     dependsOn tasks.named('campaignRegression')
     dependsOn tasks.named('playerViewRegression')
     dependsOn tasks.named('campaignNetworkRegression')
+    dependsOn tasks.named('campaignActionRegression')
 }
 
 tasks.register('campaignNetworkRegression', JavaExec) {
@@ -327,5 +328,14 @@ idea {
     module {
         downloadSources = true
         downloadJavadoc = true
+    }
+}
+
+tasks.register('campaignActionRegression', JavaExec) {
+    dependsOn tasks.named('campaignRegressionClasses')
+    classpath = sourceSets.campaignRegression.runtimeClasspath
+    mainClass = 'com.TheAgeOfMachinery.runtime.CampaignActionRegression'
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
     }
 }
