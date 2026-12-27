@@ -1,0 +1,94 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:foundations_mill",
+  "title": "Between the Stones",
+  "description": "Build a second way to process raw material. Instead of flattening a workpiece, grind it into something that can be used in a later production step.",
+  "objectives": [
+    {
+      "id": "mill_power",
+      "description": "Run a Millstone at 8 RPM or more.",
+      "requiredAmount": 1,
+      "optional": false,
+      "trigger": {
+        "type": "KINETIC_ACTIVE",
+        "machine": "create:millstone",
+        "minSpeed": 8
+      },
+      "ingredients": [
+        {
+          "item": "create:cogwheel",
+          "amount": 1
+        },
+        {
+          "item": "create:andesite_casing",
+          "amount": 1
+        },
+        {
+          "tag": "c:stones",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "A different machine can use the same source of rotation.",
+        "Look up a Millstone and inspect its Ponder demonstration.",
+        "Place an owned Millstone and drive its shaft at 8 RPM or more. Provide enough stress capacity for the machines on the network."
+      ]
+    },
+    {
+      "id": "flour",
+      "description": "Mill Wheat into at least two Wheat Flour.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:millstone",
+        "output": "create:wheat_flour"
+      },
+      "hints": [
+        "A grain can become a useful powder.",
+        "Feed Wheat into the powered Millstone and collect the output.",
+        "Mill Wheat until you have produced two Wheat Flour. Keep the output; it can be used for a later mixing experiment."
+      ]
+    },
+    {
+      "id": "white_dye",
+      "description": "Optional: produce two White Dye by milling Bone Meal.",
+      "requiredAmount": 2,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:millstone",
+        "output": "minecraft:white_dye"
+      },
+      "hints": [
+        "Try a different input rather than building another machine.",
+        "Look up the milling recipe for Bone Meal.",
+        "Feed Bone Meal into the working Millstone until two White Dye have been produced."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "mill_xp",
+        "type": "EXPERIENCE",
+        "amount": 35
+      },
+      {
+        "id": "wheat_stock",
+        "type": "ITEM",
+        "amount": 2,
+        "item": "minecraft:wheat"
+      }
+    ],
+    "optional": {
+      "white_dye": [
+        {
+          "id": "mill_experiment_xp",
+          "type": "EXPERIENCE",
+          "amount": 15
+        }
+      ]
+    }
+  }
+}

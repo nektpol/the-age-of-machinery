@@ -1,0 +1,58 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:factory_network_arm",
+  "title": "A Controlled Delivery",
+  "description": "Put your Precision Mechanism knowledge to use. A Mechanical Arm can take material from one point and deliver it to another without a player moving each stack. Measure accepted items, not the motion of the arm.",
+  "objectives": [
+    {
+      "id": "iron_transfer",
+      "description": "Deliver eight Iron Ingots using a Mechanical Arm.",
+      "requiredAmount": 8,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_TRANSFER",
+        "machine": "create:mechanical_arm",
+        "item": "minecraft:iron_ingot"
+      },
+      "hints": [
+        "The Mechanical Arm needs distinct collection and delivery points.",
+        "Prepare an Arm using three Brass Sheets, an Andesite Alloy, a Precision Mechanism and a Brass Casing if you do not already have one. Use Ponder to select a Depot as input and another as output before placing the arm.",
+        "Power your configured arm and place eight Iron Ingots at the input. Leave the output available. Wait for the arm to actually deposit all eight ingots; merely picking them up does not count."
+      ]
+    },
+    {
+      "id": "gold_transfer",
+      "description": "Optional: deliver four Gold Ingots using a Mechanical Arm.",
+      "requiredAmount": 4,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_TRANSFER",
+        "machine": "create:mechanical_arm",
+        "item": "minecraft:gold_ingot"
+      },
+      "hints": [
+        "The same arm can carry other compatible metals.",
+        "Clear the delivery Depot and make Gold Ingots available at the input.",
+        "Let the arm deposit four Gold Ingots. Check that the Gold objective advances independently from the Iron objective."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "arm_xp",
+        "type": "EXPERIENCE",
+        "amount": 45
+      }
+    ],
+    "optional": {
+      "gold_transfer": [
+        {
+          "id": "gold_transfer_xp",
+          "type": "EXPERIENCE",
+          "amount": 10
+        }
+      ]
+    }
+  }
+}

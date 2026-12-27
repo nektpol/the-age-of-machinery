@@ -1,0 +1,148 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:factory_network_packaging",
+  "title": "From Fibre to Packages",
+  "description": "A factory needs more than metal. Mix plant fibres into pulp, press the pulp into cardboard and build your first Packager. Begin exploring stock-management equipment; crafting it does not yet verify package deliveries or a working network.",
+  "objectives": [
+    {
+      "id": "pulp",
+      "description": "Produce four Pulp using a Mechanical Mixer.",
+      "requiredAmount": 4,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_mixer",
+        "output": "create:pulp"
+      },
+      "hints": [
+        "Plant fibres can be combined with Water to create packaging material.",
+        "Use your Mixer and Basin. The pulp recipe accepts Bamboo, Sugar Cane or suitable saplings, plus Water.",
+        "Mix four batches of four pulpifiable items and 250 mB Water each. Sixteen Bamboo or Sugar Cane and one bucket of Water are enough for four Pulp with the standard recipe."
+      ]
+    },
+    {
+      "id": "cardboard",
+      "description": "Press four Pulp into Cardboard.",
+      "requiredAmount": 4,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_press",
+        "output": "create:cardboard"
+      },
+      "hints": [
+        "Pulp becomes a useful solid sheet under pressure.",
+        "Move the Pulp to a Depot or belt under the powered Mechanical Press.",
+        "Press all four Pulp to obtain four Cardboard. Save the Cardboard for the Packager recipe."
+      ]
+    },
+    {
+      "id": "packager",
+      "description": "Craft one Packager.",
+      "requiredAmount": 1,
+      "optional": false,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:packager"
+      },
+      "ingredients": [
+        {
+          "item": "create:cardboard_block",
+          "amount": 1
+        },
+        {
+          "tag": "c:ingots/iron",
+          "amount": 4
+        },
+        {
+          "tag": "c:dusts/redstone",
+          "amount": 2
+        }
+      ],
+      "hints": [
+        "Cardboard can be made into a machine for sending items as packages.",
+        "Craft a Cardboard Block from four Cardboard. Prepare four Iron Ingots and two Redstone Dust.",
+        "Use the Cardboard Block, Iron Ingots and Redstone Dust to craft a Packager. Attach it to storage and consult Ponder for packaging and sealing; this objective counts construction only."
+      ]
+    },
+    {
+      "id": "stock_link",
+      "description": "Optional: craft a Stock Link.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:stock_link"
+      },
+      "ingredients": [
+        {
+          "item": "create:transmitter",
+          "amount": 1
+        },
+        {
+          "item": "create:item_vault",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "Factory stock can be discovered through a network.",
+        "Prepare a Transmitter and an Item Vault using their crafting recipes.",
+        "Place the Transmitter above the Item Vault to craft a Stock Link. Use Ponder to explore linking it to packaging equipment."
+      ]
+    },
+    {
+      "id": "stock_ticker",
+      "description": "Optional: craft a Stock Ticker.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:stock_ticker"
+      },
+      "ingredients": [
+        {
+          "tag": "c:glass_blocks",
+          "amount": 1
+        },
+        {
+          "item": "create:stock_link",
+          "amount": 1
+        },
+        {
+          "tag": "c:ingots/gold",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "The Stock Ticker can help you view and request items from a stock network.",
+        "Use a Stock Link, a Glass Block and a Gold Ingot. Craft another Stock Link if you want one left for a network.",
+        "Arrange Glass, Stock Link and Gold Ingot vertically to craft a Stock Ticker. Ponder explains how to set it up; this objective counts the crafting event, not network operation."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "packaging_xp",
+        "type": "EXPERIENCE",
+        "amount": 60
+      }
+    ],
+    "optional": {
+      "stock_link": [
+        {
+          "id": "stock_link_xp",
+          "type": "EXPERIENCE",
+          "amount": 10
+        }
+      ],
+      "stock_ticker": [
+        {
+          "id": "stock_ticker_xp",
+          "type": "EXPERIENCE",
+          "amount": 10
+        }
+      ]
+    }
+  }
+}

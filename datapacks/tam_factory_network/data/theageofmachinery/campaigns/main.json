@@ -1,0 +1,25 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:main",
+  "quests": [
+    "theageofmachinery:foundations_workbench",
+    "theageofmachinery:foundations_rotation",
+    "theageofmachinery:foundations_metal",
+    "theageofmachinery:foundations_mill",
+    "theageofmachinery:foundations_mixing",
+    "theageofmachinery:scale_heat_brass",
+    "theageofmachinery:scale_heat_steel",
+    "theageofmachinery:scale_heat_crushing",
+    "theageofmachinery:scale_heat_bronze",
+    "theageofmachinery:movement_precision_saw",
+    "theageofmachinery:movement_precision_transport",
+    "theageofmachinery:movement_precision_deployer",
+    "theageofmachinery:movement_precision_precision",
+    "theageofmachinery:factory_network_washing",
+    "theageofmachinery:factory_network_heat",
+    "theageofmachinery:factory_network_fluids",
+    "theageofmachinery:factory_network_filling",
+    "theageofmachinery:factory_network_arm",
+    "theageofmachinery:factory_network_packaging"
+  ]
+}

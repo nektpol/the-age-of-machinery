@@ -1,0 +1,103 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:movement_precision_transport",
+  "title": "Material in Motion",
+  "description": "Stop carrying every input between stations. Prepare a basic belt and the fittings needed to feed material from storage or collect it. Use the parts to connect two shafts and route a few items through the workshop; the recorded objectives here measure construction of the routing equipment, not successful delivery.",
+  "objectives": [
+    {
+      "id": "belt",
+      "description": "Craft one Mechanical Belt connector.",
+      "requiredAmount": 1,
+      "optional": false,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:belt_connector"
+      },
+      "ingredients": [
+        {
+          "item": "minecraft:dried_kelp",
+          "amount": 6
+        }
+      ],
+      "hints": [
+        "A belt needs two aligned shafts and a flexible connector.",
+        "Harvest kelp and dry it in a furnace. Look up the Mechanical Belt recipe.",
+        "Fill two complete rows of the Crafting Table with six Dried Kelp to obtain one belt connector. Right-click a shaft and then a compatible second shaft with it; power the new belt to move items."
+      ]
+    },
+    {
+      "id": "funnels",
+      "description": "Craft one batch of two Andesite Funnels.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:andesite_funnel"
+      },
+      "ingredients": [
+        {
+          "item": "create:andesite_alloy",
+          "amount": 1
+        },
+        {
+          "item": "minecraft:dried_kelp",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "A storage block and a belt need a controlled entry or exit.",
+        "Andesite Funnels use Andesite Alloy and Dried Kelp. Their orientation controls insertion or extraction.",
+        "Place one Andesite Alloy above one Dried Kelp in the Crafting Table to produce two funnels. Fit them to storage or the belt using Ponder and check that their arrows point in the intended direction."
+      ]
+    },
+    {
+      "id": "chutes",
+      "description": "Optional: craft one batch of four Chutes.",
+      "requiredAmount": 4,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:chute"
+      },
+      "ingredients": [
+        {
+          "tag": "c:plates/iron",
+          "amount": 2
+        },
+        {
+          "tag": "c:ingots/iron",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "Material can also move vertically between floors.",
+        "A chute uses Iron Sheets and an Iron Ingot; use the press to prepare the sheets.",
+        "Place an Iron Sheet above and below an Iron Ingot in the Crafting Table to produce four Chutes. Try a vertical drop into storage as an extra experiment."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "transport_xp",
+        "type": "EXPERIENCE",
+        "amount": 40
+      },
+      {
+        "id": "kelp_stock",
+        "type": "ITEM",
+        "item": "minecraft:dried_kelp",
+        "amount": 3
+      }
+    ],
+    "optional": {
+      "chutes": [
+        {
+          "id": "chute_xp",
+          "type": "EXPERIENCE",
+          "amount": 15
+        }
+      ]
+    }
+  }
+}

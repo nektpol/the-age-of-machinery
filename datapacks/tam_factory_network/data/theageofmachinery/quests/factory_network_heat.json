@@ -1,0 +1,58 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:factory_network_heat",
+  "title": "Heat in the Air",
+  "description": "Change the catalyst rather than replacing the machine. A fan can process metals or food in bulk. Reuse the fan from your washing station, or build a separate one if you want parallel processing.",
+  "objectives": [
+    {
+      "id": "blasting",
+      "description": "Blast two Raw Iron into Iron Ingots with an Encased Fan.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:encased_fan",
+        "output": "minecraft:iron_ingot"
+      },
+      "hints": [
+        "Lava can heat the airflow enough to process raw metal.",
+        "Use Ponder to set up bulk blasting. Place Lava safely in the fan’s airflow and keep items downstream, out of the Lava.",
+        "Leave two Raw Iron in the hot airflow until they turn into two Iron Ingots. The result must come from the fan, not a Furnace."
+      ]
+    },
+    {
+      "id": "smoking",
+      "description": "Optional: smoke two Raw Beef into Steak with an Encased Fan.",
+      "requiredAmount": 2,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:encased_fan",
+        "output": "minecraft:cooked_beef"
+      },
+      "hints": [
+        "Food uses a gentler heat source than metal.",
+        "Use Fire or a lit Campfire to create smoking airflow instead of Lava.",
+        "Process two Raw Beef beyond the smoking catalyst until both become Steak."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "heat_xp",
+        "type": "EXPERIENCE",
+        "amount": 30
+      }
+    ],
+    "optional": {
+      "smoking": [
+        {
+          "id": "smoking_xp",
+          "type": "EXPERIENCE",
+          "amount": 10
+        }
+      ]
+    }
+  }
+}

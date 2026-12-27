@@ -1,0 +1,106 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:factory_network_filling",
+  "title": "Fuel by the Drop",
+  "description": "Turn the fluid circuit into a production station. Compact a cake base, then add a measured amount of Lava with a Spout. This advanced fuel can superheat a Blaze Burner for future factory work.",
+  "objectives": [
+    {
+      "id": "cake_bases",
+      "description": "Compact two Blaze Cake Bases using a Mechanical Press and Basin.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_press",
+        "output": "create:blaze_cake_base"
+      },
+      "hints": [
+        "A stronger fuel begins with a solid mixture of ingredients.",
+        "Use a Mechanical Press above a Basin, not a Depot. The compacting recipe combines an Egg, Sugar and Cinder Flour.",
+        "Power the press, add two Eggs, two Sugar and two Cinder Flour to the Basin, and collect two Blaze Cake Bases. Reuse your Crushing Wheels to crush Netherrack into Cinder Flour, as in Chapter II."
+      ]
+    },
+    {
+      "id": "blaze_cakes",
+      "description": "Fill two Blaze Cake Bases into Blaze Cakes using a Spout.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:spout",
+        "output": "create:blaze_cake"
+      },
+      "hints": [
+        "A Spout can add a fluid directly to a workpiece.",
+        "Place a Spout above a Depot or belt. Supply Lava through a pipe using a tank and powered pump, then place a Blaze Cake Base beneath it.",
+        "Each cake needs 250 mB of Lava. Process both bases with at least 500 mB available. Keep the finished Blaze Cakes for a later heat source."
+      ]
+    },
+    {
+      "id": "spout",
+      "description": "Optional: craft a Spout.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:spout"
+      },
+      "ingredients": [
+        {
+          "item": "create:copper_casing",
+          "amount": 1
+        },
+        {
+          "item": "minecraft:dried_kelp",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "Copper is useful for both pipes and precise fluid dispensing.",
+        "Make a Copper Casing by applying a Copper Ingot to a stripped log, and obtain Dried Kelp.",
+        "Place the Copper Casing above the Dried Kelp in the crafting grid to create a Spout."
+      ]
+    },
+    {
+      "id": "honey",
+      "description": "Optional: fill a Glass Bottle with Honey using a Spout.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:spout",
+        "output": "minecraft:honey_bottle"
+      },
+      "hints": [
+        "A Spout works with food as well as industrial fluids.",
+        "Supply Honey to a clean Spout, using a separate fluid circuit if your first Spout still contains Lava.",
+        "Place an empty Glass Bottle on the Depot or belt under the Honey-fed Spout. The recipe uses 250 mB of Honey per bottle."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "filling_xp",
+        "type": "EXPERIENCE",
+        "amount": 60
+      }
+    ],
+    "optional": {
+      "spout": [
+        {
+          "id": "spout_xp",
+          "type": "EXPERIENCE",
+          "amount": 10
+        }
+      ],
+      "honey": [
+        {
+          "id": "honey_xp",
+          "type": "EXPERIENCE",
+          "amount": 10
+        }
+      ]
+    }
+  }
+}

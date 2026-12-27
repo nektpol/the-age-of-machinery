@@ -1,0 +1,77 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:movement_precision_saw",
+  "title": "Cutting with Purpose",
+  "description": "Your workshop can produce alloys and break down minerals. Now turn those supplies into the small mechanical parts used throughout a factory. A saw produces shafts more efficiently than hand crafting and gives you a repeatable source of transmission components.",
+  "objectives": [
+    {
+      "id": "shafts",
+      "description": "Produce twelve Shafts using a Mechanical Saw.",
+      "requiredAmount": 12,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_saw",
+        "output": "create:shaft"
+      },
+      "hints": [
+        "A shaft is a useful output of Andesite Alloy, not only a hand-crafted component.",
+        "Look up the cutting recipe for Shafts. Place a Mechanical Saw facing upward, connect rotation and select the shaft output if the saw offers multiple recipes.",
+        "Feed two Andesite Alloy into your powered, upward-facing saw. With the standard recipe each alloy yields six Shafts. Wait for the output and clear it if the machine stops. Existing owned saws work too."
+      ]
+    },
+    {
+      "id": "saw",
+      "description": "Optional: craft a Mechanical Saw.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:mechanical_saw"
+      },
+      "ingredients": [
+        {
+          "tag": "c:plates/iron",
+          "amount": 3
+        },
+        {
+          "tag": "c:ingots/iron",
+          "amount": 1
+        },
+        {
+          "item": "create:andesite_casing",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "The cutting machine needs a metal blade supported by a casing.",
+        "Use your Mechanical Press to make three Iron Sheets and prepare an Andesite Casing.",
+        "Follow the saw recipe: one Iron Sheet above and on either side of an Iron Ingot, with the Andesite Casing below. Craft the saw, then place it facing upward to process items."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "saw_xp",
+        "type": "EXPERIENCE",
+        "amount": 45
+      },
+      {
+        "id": "alloy_stock",
+        "type": "ITEM",
+        "item": "create:andesite_alloy",
+        "amount": 2
+      }
+    ],
+    "optional": {
+      "saw": [
+        {
+          "id": "new_saw_xp",
+          "type": "EXPERIENCE",
+          "amount": 15
+        }
+      ]
+    }
+  }
+}

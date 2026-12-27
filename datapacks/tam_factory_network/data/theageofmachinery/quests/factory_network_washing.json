@@ -1,0 +1,110 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:factory_network_washing",
+  "title": "Refining with Air",
+  "description": "Your Crushing Wheels can prepare ore for a second machine. Use air and water to separate valuable metal from crushed material, then explore other ways to change the airflow.",
+  "objectives": [
+    {
+      "id": "crushed_iron",
+      "description": "Crush two Raw Iron into Crushed Raw Iron.",
+      "requiredAmount": 2,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:crushing_wheel",
+        "output": "create:crushed_raw_iron"
+      },
+      "hints": [
+        "The Crushing Wheels from Chapter II can process more than stone.",
+        "Feed Raw Iron between the powered Crushing Wheels. Collect the crushed material below the wheels.",
+        "Crush two Raw Iron. Save both Crushed Raw Iron for washing; any experience nuggets are separate byproducts."
+      ]
+    },
+    {
+      "id": "washed_iron",
+      "description": "Wash Crushed Raw Iron into 18 Iron Nuggets.",
+      "requiredAmount": 18,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:encased_fan",
+        "output": "minecraft:iron_nugget"
+      },
+      "hints": [
+        "Water changes the effect of an Encased Fan’s airflow.",
+        "Use a powered Encased Fan blowing through Water. Place the crushed ore on a Depot or in the washing airflow beyond the Water.",
+        "Process two Crushed Raw Iron with washing airflow. Each gives nine Iron Nuggets; collect them and any random Redstone that appears."
+      ]
+    },
+    {
+      "id": "fan",
+      "description": "Optional: craft an Encased Fan.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:encased_fan"
+      },
+      "ingredients": [
+        {
+          "item": "create:shaft",
+          "amount": 1
+        },
+        {
+          "item": "create:andesite_casing",
+          "amount": 1
+        },
+        {
+          "item": "create:propeller",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "A fan needs a rotating shaft and a propeller.",
+        "Craft a Propeller from four Iron Sheets around an Andesite Alloy. Prepare an Andesite Casing.",
+        "Arrange the Shaft, Andesite Casing and Propeller vertically in the Crafting Table to craft one Encased Fan."
+      ]
+    },
+    {
+      "id": "haunting",
+      "description": "Optional: haunt two Sand into Soul Sand.",
+      "requiredAmount": 2,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:encased_fan",
+        "output": "minecraft:soul_sand"
+      },
+      "hints": [
+        "Air can carry more than water and heat.",
+        "Use Soul Fire or a lit Soul Campfire to make haunting airflow. Keep the Sand beyond the catalyst.",
+        "Pass a powered fan’s airflow through the soul catalyst and process two Sand into Soul Sand."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "washing_xp",
+        "type": "EXPERIENCE",
+        "amount": 45
+      }
+    ],
+    "optional": {
+      "fan": [
+        {
+          "id": "fan_xp",
+          "type": "EXPERIENCE",
+          "amount": 10
+        }
+      ],
+      "haunting": [
+        {
+          "id": "haunting_xp",
+          "type": "EXPERIENCE",
+          "amount": 10
+        }
+      ]
+    }
+  }
+}

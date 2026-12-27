@@ -1,0 +1,100 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:scale_heat_steel",
+  "title": "Stronger Stock",
+  "description": "Keep the heated Basin working. Alloyed lets the same Mixer turn iron and carbon into another useful construction material. Learn how changing ingredients changes the material rather than building a second Mixer.",
+  "objectives": [
+    {
+      "id": "steel",
+      "description": "Produce three Steel Ingots with a heated Mechanical Mixer.",
+      "requiredAmount": 3,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_mixer",
+        "output": "alloyed:steel_ingot"
+      },
+      "hints": [
+        "A hotter workshop can work with more than copper-based alloys.",
+        "Search for the Steel Ingot mixing recipe from Alloyed. Iron needs a carbon-rich ingredient.",
+        "Keep your Basin heated and Mixer powered. Insert three Iron Ingots and either one Coal or one Charcoal. One completed mixing batch produces three Steel Ingots."
+      ]
+    },
+    {
+      "id": "steel_sheet",
+      "description": "Optional: press one Steel Ingot into a Steel Sheet.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "MACHINE_PROCESS",
+        "machine": "create:mechanical_press",
+        "output": "alloyed:steel_sheet"
+      },
+      "hints": [
+        "A stronger ingot can also be formed into a sheet.",
+        "Look up the Alloyed Steel Sheet pressing recipe.",
+        "Use the same powered Mechanical Press to turn one Steel Ingot into one Steel Sheet."
+      ]
+    },
+    {
+      "id": "forge",
+      "description": "Optional: craft Alloyed’s Forge as an alternative workshop tool.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "alloyed:forge"
+      },
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot",
+          "amount": 5
+        },
+        {
+          "item": "minecraft:furnace",
+          "amount": 1
+        },
+        {
+          "item": "minecraft:deepslate",
+          "amount": 3
+        }
+      ],
+      "hints": [
+        "Metalworking also has a dedicated workshop tool.",
+        "Find Alloyed’s Forge recipe. Its operation is distinct from your heated Mixer.",
+        "Place three Iron Ingots in the top row, an Iron Ingot on each side of a Furnace in the middle row, and three Deepslate in the bottom row. This objective counts crafting the Forge, not its operation."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "steel_xp",
+        "type": "EXPERIENCE",
+        "amount": 50
+      },
+      {
+        "id": "iron_stock",
+        "type": "ITEM",
+        "amount": 2,
+        "item": "minecraft:iron_ingot"
+      }
+    ],
+    "optional": {
+      "steel_sheet": [
+        {
+          "id": "steel_sheet_xp",
+          "type": "EXPERIENCE",
+          "amount": 15
+        }
+      ],
+      "forge": [
+        {
+          "id": "forge_xp",
+          "type": "EXPERIENCE",
+          "amount": 15
+        }
+      ]
+    }
+  }
+}

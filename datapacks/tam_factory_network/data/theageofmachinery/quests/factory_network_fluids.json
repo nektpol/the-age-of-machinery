@@ -1,0 +1,135 @@
+{
+  "formatVersion": 1,
+  "id": "theageofmachinery:factory_network_fluids",
+  "title": "Water on Demand",
+  "description": "Not everything travels on a belt. Connect a source and a destination to a powered Mechanical Pump to move a real, measurable quantity of fluid. A small simple circuit is enough; later you can reuse it for mixing, filling or a boiler.",
+  "objectives": [
+    {
+      "id": "water_delivery",
+      "description": "Deliver 2,000 mB of Water using a Mechanical Pump.",
+      "requiredAmount": 2000,
+      "optional": false,
+      "trigger": {
+        "type": "MACHINE_FLUID_TRANSFER",
+        "machine": "create:mechanical_pump",
+        "fluid": "minecraft:water"
+      },
+      "hints": [
+        "A pump moves fluid through connected pipes. Rotation alone does not deliver Water.",
+        "Craft a Mechanical Pump from a Cogwheel and Fluid Pipe. Connect a source Fluid Tank to a second, empty Fluid Tank with pipes and your powered pump. Check the direction arrow.",
+        "Put two buckets of Water into the source tank. Use one unambiguous pipe route with the pump pointing toward the empty destination. Wait for 2,000 mB to actually enter the destination tank."
+      ]
+    },
+    {
+      "id": "pipes",
+      "description": "Optional: craft one batch of four Fluid Pipes.",
+      "requiredAmount": 4,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:fluid_pipe"
+      },
+      "ingredients": [
+        {
+          "tag": "c:plates/copper",
+          "amount": 2
+        },
+        {
+          "tag": "c:ingots/copper",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "Copper can carry liquids as well as being pressed into sheets.",
+        "Prepare two Copper Sheets with the Mechanical Press, and one Copper Ingot.",
+        "Place a Copper Sheet, Copper Ingot and Copper Sheet in a horizontal row to produce four Fluid Pipes."
+      ]
+    },
+    {
+      "id": "tank",
+      "description": "Optional: craft a Fluid Tank.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:fluid_tank"
+      },
+      "ingredients": [
+        {
+          "tag": "c:plates/copper",
+          "amount": 2
+        },
+        {
+          "tag": "c:barrels/wooden",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "A tank stores fluid so a pump can draw from a reserve.",
+        "Prepare a wooden Barrel and two Copper Sheets.",
+        "Place a Copper Sheet above and below the wooden Barrel in the crafting grid to create a Fluid Tank. Connect tanks of the same kind to enlarge a reservoir."
+      ]
+    },
+    {
+      "id": "steam_engine",
+      "description": "Optional: craft a Steam Engine for a future boiler.",
+      "requiredAmount": 1,
+      "optional": true,
+      "trigger": {
+        "type": "CRAFT_ITEM",
+        "item": "create:steam_engine"
+      },
+      "ingredients": [
+        {
+          "tag": "c:plates/gold",
+          "amount": 1
+        },
+        {
+          "item": "create:andesite_alloy",
+          "amount": 1
+        },
+        {
+          "tag": "c:storage_blocks/copper",
+          "amount": 1
+        }
+      ],
+      "hints": [
+        "Moving Water opens a path toward steam power.",
+        "Look up the Steam Engine recipe and its Ponder scene. A working boiler also needs tanks, heat and a Water supply.",
+        "Craft a Steam Engine using a Gold Sheet, Andesite Alloy and Copper Block in a vertical column. Use Ponder to explore a boiler if you wish; this objective only records crafting the engine."
+      ]
+    }
+  ],
+  "rewards": {
+    "main": [
+      {
+        "id": "fluids_xp",
+        "type": "EXPERIENCE",
+        "amount": 50
+      }
+    ],
+    "optional": {
+      "pipes": [
+        {
+          "id": "pipes_xp",
+          "type": "EXPERIENCE",
+          "amount": 10
+        }
+      ],
+      "tank": [
+        {
+          "id": "tank_xp",
+          "type": "EXPERIENCE",
+          "amount": 10
+        }
+      ],
+      "steam_engine": [
+        {
+          "id": "steam_engine_xp",
+          "type": "EXPERIENCE",
+          "amount": 10
+        }
+      ]
+    }
+  }
+}

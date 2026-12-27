@@ -217,6 +217,45 @@ class CampaignAuthoringTests(unittest.TestCase):
         for name, content in pack.items():
             self.assertEqual(archive[name].replace(b"\r\n", b"\n"), content.replace(b"\r\n", b"\n"))
 
+    def test_factory_network_preserves_existing_chapters_and_real_operation_goals(self):
+        previous = read_pack(ROOT / "datapacks/tam_movement_and_precision")
+        combined = read_pack(ROOT / "datapacks/tam_factory_network")
+        result = validate_pack(combined)
+        self.assertTrue(result.valid, result.format())
+        self.assertFalse(result.diagnostics, result.format())
+        self.assertEqual(len(result.quests), 19)
+        self.assertEqual(strict_json(combined[MANIFEST])["quests"][:13], strict_json(previous[MANIFEST])["quests"])
+        for name, contents in previous.items():
+            if "/quests/" in name:
+                self.assertEqual(combined[name], contents, name)
+        archive = read_pack(ROOT / "docs/datapacks/The_Age_of_Machinery_2.20.3_Factory_Network_Draft.zip")
+        self.assertEqual(archive.keys(), combined.keys())
+        for name, contents in combined.items():
+            self.assertEqual(archive[name].replace(b"\r\n", b"\n"), contents.replace(b"\r\n", b"\n"), name)
+        objectives = [o for quest in result.quests[-6:] for o in quest["objectives"]]
+        self.assertEqual(len(objectives), 21)
+        self.assertEqual(sum(not o["optional"] for o in objectives), 10)
+        self.assertTrue(all(len(o["hints"]) == 3 for o in objectives))
+        mandatory = [o for o in objectives if not o["optional"]]
+        mandatory_processing = {(o["trigger"]["machine"], o["trigger"]["output"], o["requiredAmount"]) for o in mandatory if o["trigger"]["type"] == "MACHINE_PROCESS"}
+        self.assertEqual(mandatory_processing, {
+            ("create:crushing_wheel", "create:crushed_raw_iron", 2),
+            ("create:encased_fan", "minecraft:iron_nugget", 18),
+            ("create:encased_fan", "minecraft:iron_ingot", 2),
+            ("create:mechanical_press", "create:blaze_cake_base", 2),
+            ("create:spout", "create:blaze_cake", 2),
+            ("create:mechanical_mixer", "create:pulp", 4),
+            ("create:mechanical_press", "create:cardboard", 4)})
+        self.assertEqual([(o["trigger"], o["requiredAmount"]) for o in mandatory if o["trigger"]["type"] == "MACHINE_FLUID_TRANSFER"],
+                         [({"type": "MACHINE_FLUID_TRANSFER", "machine": "create:mechanical_pump", "fluid": "minecraft:water"}, 2000)])
+        self.assertEqual([(o["trigger"], o["requiredAmount"]) for o in mandatory if o["trigger"]["type"] == "MACHINE_TRANSFER"],
+                         [({"type": "MACHINE_TRANSFER", "machine": "create:mechanical_arm", "item": "minecraft:iron_ingot"}, 8)])
+        self.assertEqual([(o["trigger"], o["requiredAmount"]) for o in mandatory if o["trigger"]["type"] == "CRAFT_ITEM"],
+                         [({"type": "CRAFT_ITEM", "item": "create:packager"}, 1)])
+        self.assertEqual({o["trigger"]["output"] for o in objectives if o["optional"] and o["trigger"]["type"] == "MACHINE_PROCESS"},
+                         {"minecraft:soul_sand", "minecraft:cooked_beef", "minecraft:honey_bottle"})
+        self.assertTrue(all(o["optional"] and o["trigger"]["type"] == "CRAFT_ITEM" for o in objectives if o["id"] in {"steam_engine", "stock_link", "stock_ticker"}))
+
     def test_cli_and_draft_workflow(self):
         with tempfile.TemporaryDirectory() as temp:
             draft = Path(temp) / "draft"
