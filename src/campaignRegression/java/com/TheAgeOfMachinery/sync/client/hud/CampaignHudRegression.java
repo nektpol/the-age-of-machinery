@@ -12,6 +12,7 @@ public final class CampaignHudRegression
 
     public static void main(String[] args)
     {
+        verifyCompactLayout();
         var before = active(1, 0, 0, 0, false);
         var tracker = CampaignHudModel.tracker(before, 2).orElseThrow();
         require(tracker.objectives().size() == 2 && tracker.remainingObjectives() == 1, "Tracker row limit failed.");
@@ -68,7 +69,33 @@ public final class CampaignHudRegression
         feedback.clear();
         require(feedback.visible(49_000_000_001L).isEmpty(), "Disconnect retained notice.");
 
-        System.out.println("PASS: authorized HUD objective priority, bounded tracker, earned reward reminders, committed snapshot milestones, batching, no partial/reconnect/reload replay and transient notice expiration.");
+        System.out.println("PASS: authorized HUD objective priority, bounded tracker, earned reward reminders, committed snapshot milestones, batching, no partial/reconnect/reload replay, transient notice expiration and compact right-centered layout.");
+    }
+
+    private static void verifyCompactLayout()
+    {
+        int screenWidth = 683;
+        int screenHeight = 273;
+        int width = CampaignHudLayout.width(screenWidth);
+        int height = CampaignHudLayout.trackerHeight(2, false, false);
+        int x = CampaignHudLayout.x(screenWidth, width, 8, true);
+        int y = CampaignHudLayout.y(screenHeight, height, true, 24);
+
+        require(width == 168 && height == 69, "Default tracker is not compact.");
+        require(x + width == screenWidth - 8 && Math.abs(2 * y + height - screenHeight) <= 1, "Right-center anchoring failed.");
+        require(CampaignHudLayout.maxRows(screenHeight) == 2, "Compact tracker row cap failed.");
+        require(CampaignHudLayout.noticeY(screenHeight, y, height, true, 24) == y + height + CampaignHudLayout.GAP, "Notice displaced or overlapped centered tracker.");
+        require(CampaignHudLayout.x(screenWidth, width, 8, false) == 8 && CampaignHudLayout.y(screenHeight, height, false, 24) == 24, "Existing left/top configuration was lost.");
+
+        int shortScreen = 180;
+        int clampedY = CampaignHudLayout.y(shortScreen, height, true, 24);
+        int above = CampaignHudLayout.noticeY(shortScreen, clampedY, height, true, 24);
+        require(clampedY + height <= CampaignHudLayout.bottom(shortScreen), "Tracker overlaps protected hotbar area.");
+        require(above >= CampaignHudLayout.TOP && above + CampaignHudLayout.NOTICE_HEIGHT + CampaignHudLayout.GAP == clampedY, "Notice did not move above constrained tracker.");
+        require(CampaignHudLayout.maxRows(120) == 0, "Tiny viewport did not reduce objective rows.");
+        require(CampaignHudLayout.y(120, CampaignHudLayout.trackerHeight(2, true, true), true, 24) == -1, "Oversized tracker rendered outside the safe area.");
+        require(CampaignHudLayout.width(100) < CampaignHudLayout.MIN_WIDTH, "Tiny viewport should hide tracker.");
+        require(CampaignHudLayout.noticeY(screenHeight, -1, 0, true, 24) == (screenHeight - CampaignHudLayout.NOTICE_HEIGHT) / 2, "Independent notice lost center anchoring.");
     }
 
     private static PlayerCampaignView active(long revision, int amount, int second, int optional, boolean ready)

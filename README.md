@@ -1,6 +1,8 @@
 # The Age of Machinery
 
-> **2.20.3 Encased Fan candidate:** developer confirmed Pump/Spout Windows build at `463b4ab`. Added actual washing, smoking, blasting and haunting output evidence on loose items, belts and depots, attributed to the finishing installed fan. Existing item processing trigger and editor; dedicated four-mode fixture; JDK-only and 12 Python tests passed. New Windows Gradle/live checks pending. [Fan acceptance](docs/tests/2.20.3-fan-processing.md). The 13-quest campaign is unchanged; Chapter IV next.
+> **Live acceptance UI correction:** developer confirmed Windows Gradle at `d092e0b`; initial Core Acceptance screenshots showed blurred custom Journal content and an oversized top-left tracker. Journal now renders its panel after vanilla background blur; compact 168-GUI-pixel tracker defaults to middle-right, with at most two unfinished objectives and independent notice placement. Existing client configs may retain `rightAligned = false`; close Minecraft and set `questHud.rightAligned = true` and `centerVertically = true` in `run-createplus/config/theageofmachinery-client.toml`. Standalone HUD regression passed; Windows build and visual retest pending. Feature development paused until live acceptance.
+
+> **2.20.3 Encased Fan candidate:** developer confirmed Pump/Spout Windows build at `463b4ab`. Added actual washing, smoking, blasting and haunting output evidence on loose items, belts and depots, attributed to the finishing installed fan. Existing item processing trigger and editor; dedicated four-mode fixture; JDK-only and 12 Python tests passed. Windows build confirmed at `d092e0b`; live checks pending. [Fan acceptance](docs/tests/2.20.3-fan-processing.md). The 13-quest campaign is unchanged; Chapter IV next.
 
 > **2.20.3 Mechanical Pump/Spout candidate:** developer confirmed Mechanical Arm Windows build at `25cf613`. Added `MACHINE_FLUID_TRANSFER` mB evidence from actual network destination fills with unambiguous upstream pump attribution, Spout item output commitment, and explicit nonkinetic Spout ownership. Schema/editor and focused acceptance pack updated; JDK-only and 11 Python tests passed. Windows build confirmed at `463b4ab`; live acceptance pending. [Fluid acceptance](docs/tests/2.20.3-fluid-processing.md). The 13-quest draft is unchanged; Fan candidate implemented; Chapter IV next.
 
@@ -60,7 +62,7 @@ The Age of Machinery is intended to guide players through a discovery-oriented C
 
 The complete [quest authoring schema](docs/schemas/quest.schema.json) supports optional `hints` (exactly three nonblank strings, up to 512 characters each). Use the updated full ZIP in place of the older workshop pack, not alongside it.
 
-**HUD controls:** Tracker enabled by default; `/tamclient hud` toggles and saves it. Bind **Toggle Quest Tracker** in Controls (unbound by default to avoid conflicts). Settings in `config/theageofmachinery-client.toml` also control notifications and HUD anchor/offsets. The HUD hides with F1, F3, player list and other screens.
+**HUD controls:** Tracker enabled by default; `/tamclient hud` toggles and saves it. Bind **Toggle Quest Tracker** in Controls (unbound by default to avoid conflicts). Settings in `config/theageofmachinery-client.toml` also control notifications and HUD anchor/offsets. The compact tracker defaults to right-center; set `rightAligned = true` and `centerVertically = true` in existing client configs to use that anchor. Disable centering to use the top offset. The HUD hides with F1, F3, player list and other screens.
 
 ## Current functionality
 

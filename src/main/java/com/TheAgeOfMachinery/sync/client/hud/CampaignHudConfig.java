@@ -8,6 +8,7 @@ public final class CampaignHudConfig
     public static final ModConfigSpec.BooleanValue TRACKER;
     public static final ModConfigSpec.BooleanValue NOTIFICATIONS;
     public static final ModConfigSpec.BooleanValue RIGHT_ALIGNED;
+    public static final ModConfigSpec.BooleanValue CENTER_VERTICALLY;
     public static final ModConfigSpec.IntValue HORIZONTAL_OFFSET;
     public static final ModConfigSpec.IntValue VERTICAL_OFFSET;
 
@@ -17,9 +18,10 @@ public final class CampaignHudConfig
         builder.push("questHud");
         TRACKER = builder.comment("Show the active quest tracker. Toggle in game via the configured key or /tamclient hud.").define("tracker", true);
         NOTIFICATIONS = builder.comment("Show brief notifications for observed quest milestones.").define("notifications", true);
-        RIGHT_ALIGNED = builder.comment("Anchor the tracker and notices to the right instead of the left.").define("rightAligned", false);
+        RIGHT_ALIGNED = builder.comment("Anchor the tracker and notices to the right instead of the left.").define("rightAligned", true);
+        CENTER_VERTICALLY = builder.comment("Center the tracker vertically. Disable to use verticalOffset from the top.").define("centerVertically", true);
         HORIZONTAL_OFFSET = builder.comment("Distance from the selected screen edge in GUI pixels.").defineInRange("horizontalOffset", 8, 0, 200);
-        VERTICAL_OFFSET = builder.comment("Distance from the top of the screen in GUI pixels.").defineInRange("verticalOffset", 24, 0, 200);
+        VERTICAL_OFFSET = builder.comment("Distance from the top in GUI pixels when centerVertically is disabled.").defineInRange("verticalOffset", 24, 0, 200);
         builder.pop();
         SPEC = builder.build();
     }

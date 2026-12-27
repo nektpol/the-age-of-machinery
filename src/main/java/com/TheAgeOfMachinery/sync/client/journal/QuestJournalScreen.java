@@ -373,9 +373,9 @@ public final class QuestJournalScreen extends Screen
     }
 
     @Override
-    public void render(@Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
+    public void renderBackground(@Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
     {
-        graphics.fill(0, 0, width, height, 0xB0101114);
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
         graphics.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, BORDER);
         graphics.fill(panelX + 1, panelY + 1, panelX + panelWidth - 1, panelY + panelHeight - 1, PANEL);
         graphics.fill(panelX + 1, panelY + 1, panelX + panelWidth - 1, panelY + 3, ACCENT);
@@ -401,7 +401,6 @@ public final class QuestJournalScreen extends Screen
 
         renderScrollbar(graphics);
         drawStatus(graphics);
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private void renderRow(GuiGraphics graphics, LayoutRow entry, int y)

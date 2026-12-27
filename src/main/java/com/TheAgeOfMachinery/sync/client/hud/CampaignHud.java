@@ -55,16 +55,14 @@ public final class CampaignHud
         GuiGraphics graphics = event.getGuiGraphics();
         int screenWidth = graphics.guiWidth();
         int screenHeight = graphics.guiHeight();
-        int width = Math.min(216, Math.max(0, screenWidth - 16));
-        if (width < 140 || screenHeight < 120) return;
+        int width = CampaignHudLayout.width(screenWidth);
+        if (width < CampaignHudLayout.MIN_WIDTH || screenHeight < 120) return;
 
-        int offset = Math.min(CampaignHudConfig.HORIZONTAL_OFFSET.get(), screenWidth - width);
-        int x = CampaignHudConfig.RIGHT_ALIGNED.get() ? screenWidth - width - offset : offset;
-        int y = Math.min(CampaignHudConfig.VERTICAL_OFFSET.get(), Math.max(0, screenHeight - 108));
-        int bottom = screenHeight - 56;
+        int x = CampaignHudLayout.x(screenWidth, width, CampaignHudConfig.HORIZONTAL_OFFSET.get(), CampaignHudConfig.RIGHT_ALIGNED.get());
+        boolean centered = CampaignHudConfig.CENTER_VERTICALLY.get();
+        int verticalOffset = CampaignHudConfig.VERTICAL_OFFSET.get();
         var notice = CampaignHudConfig.NOTIFICATIONS.get() ? ClientCampaignState.hudNotice().orElse(null) : null;
-        int trackerBottom = notice != null ? bottom - 38 : bottom;
-        int maxRows = Math.max(0, Math.min(3, (trackerBottom - y - 65) / 20));
+        int maxRows = CampaignHudLayout.maxRows(screenHeight);
 
         if (payload != cached || maxRows != cachedRows)
         {
@@ -74,69 +72,73 @@ public final class CampaignHud
         }
 
         Font font = client.font;
+        int trackerY = -1;
+        int trackerHeight = 0;
+
         if (CampaignHudConfig.TRACKER.get() && tracker.isPresent())
         {
-            int height = renderTracker(graphics, font, tracker.get(), x, y, width, trackerBottom);
-            if (height > 0) y += height + 4;
+            var model = tracker.get();
+            trackerHeight = CampaignHudLayout.trackerHeight(model.objectives().size(), model.remainingObjectives() > 0, model.unclaimedRewards() > 0);
+            trackerY = CampaignHudLayout.y(screenHeight, trackerHeight, centered, verticalOffset);
+
+            if (trackerY >= 0) renderTracker(graphics, font, model, x, trackerY, width, trackerHeight);
         }
 
-        if (notice != null && y + 34 <= bottom) renderNotice(graphics, font, notice, x, y, width);
+        if (notice != null)
+        {
+            int noticeY = CampaignHudLayout.noticeY(screenHeight, trackerY, trackerHeight, centered, verticalOffset);
+            if (noticeY >= 0) renderNotice(graphics, font, notice, x, noticeY, width);
+        }
     }
 
-    private static int renderTracker(GuiGraphics graphics, Font font, CampaignHudModel.Tracker tracker, int x, int y, int width, int bottom)
+    private static void renderTracker(GuiGraphics graphics, Font font, CampaignHudModel.Tracker tracker, int x, int y, int width, int h)
     {
-        int h = 43 + tracker.objectives().size() * 20;
-        if (tracker.remainingObjectives() > 0) h += 11;
-        if (tracker.unclaimedRewards() > 0) h += 11;
-        if (y + h > bottom) return 0;
-
         panel(graphics, x, y, width, h, ACCENT);
-        int left = x + 7;
-        int right = x + width - 7;
-        int line = y + 6;
+        int left = x + 6;
+        int right = x + width - 6;
+        int line = y + 4;
 
         drawTruncated(graphics, font, tracker.title(), left, line, right - left, TEXT);
-        line += 13;
+        line += 11;
         if (tracker.campaignComplete()) drawTruncated(graphics, font, "All quests completed", left, line, right - left, COMPLETE);
         else if (tracker.ready()) drawTruncated(graphics, font, "Ready to advance", left, line, right - left, COMPLETE);
         else drawTruncated(graphics, font, "Mandatory: " + tracker.completedMandatory() + "/" + tracker.totalMandatory(), left, line, right - left, MUTED);
-        line += 13;
+        line += 11;
 
         for (var objective : tracker.objectives())
         {
             String amount = objective.current() + "/" + objective.required();
             int amountX = right - font.width(amount);
-            String name = (objective.optional() ? "Optional: " : "") + objective.description();
+            String name = (objective.optional() ? "Opt. " : "") + objective.description();
             drawTruncated(graphics, font, name, left, line, amountX - left - 5, objective.optional() ? MUTED : TEXT);
             graphics.drawString(font, amount, amountX, line, TEXT, false);
-            graphics.fill(left, line + 12, right, line + 16, BORDER);
+            graphics.fill(left, line + 10, right, line + 13, BORDER);
             int filled = (int) Math.round((right - left) * ((double) objective.current() / objective.required()));
-            if (filled > 0) graphics.fill(left, line + 12, left + filled, line + 16, ACCENT);
-            line += 20;
+            if (filled > 0) graphics.fill(left, line + 10, left + filled, line + 13, ACCENT);
+            line += CampaignHudLayout.ROW_HEIGHT;
         }
 
         if (tracker.remainingObjectives() > 0)
         {
             drawTruncated(graphics, font, "+" + tracker.remainingObjectives() + " more in Journal", left, line, right - left, MUTED);
-            line += 11;
+            line += CampaignHudLayout.EXTRA_HEIGHT;
         }
 
         if (tracker.unclaimedRewards() > 0)
         {
             drawTruncated(graphics, font, tracker.unclaimedRewards() + " unclaimed reward(s)", left, line, right - left, COMPLETE);
-            line += 11;
+            line += CampaignHudLayout.EXTRA_HEIGHT;
         }
 
         String key = JournalKeyMappings.OPEN_JOURNAL.getTranslatedKeyMessage().getString();
         drawTruncated(graphics, font, "Journal [" + key + "]", left, line, right - left, MUTED);
-        return h;
     }
 
     private static void renderNotice(GuiGraphics graphics, Font font, CampaignHudModel.Notice notice, int x, int y, int width)
     {
-        panel(graphics, x, y, width, 34, COMPLETE);
+        panel(graphics, x, y, width, CampaignHudLayout.NOTICE_HEIGHT, COMPLETE);
         drawTruncated(graphics, font, notice.title(), x + 7, y + 6, width - 14, COMPLETE);
-        drawTruncated(graphics, font, notice.detail(), x + 7, y + 19, width - 14, TEXT);
+        drawTruncated(graphics, font, notice.detail(), x + 7, y + 17, width - 14, TEXT);
     }
 
     private static void panel(GuiGraphics graphics, int x, int y, int width, int height, int accent)
