@@ -2,6 +2,7 @@ package com.TheAgeOfMachinery.create;
 
 import com.TheAgeOfMachinery.create.ownership.MachineOwnership;
 import com.TheAgeOfMachinery.create.ownership.MachineOwnershipRegistry;
+import com.TheAgeOfMachinery.create.workshop.WorkshopRegistry;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -65,7 +66,8 @@ public final class CreateKineticStatusCommand
         success(source, "Theoretical speed: " + theoreticalSpeed + " RPM");
         success(source, "Overstressed: " + overstressed);
         success(source, "Create speed requirement fulfilled: " + meetsSpeedRequirement);
-        success(source, "Owners: " + ownership.owners());
+        success(source, "Personal owners: " + ownership.owners());
+        success(source, "Effective quest owners: " + WorkshopRegistry.effectiveOwners(level, ownership));
 
         return 1;
     }

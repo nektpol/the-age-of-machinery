@@ -2,6 +2,7 @@ package com.TheAgeOfMachinery.create;
 
 import com.TheAgeOfMachinery.create.ownership.MachineOwnership;
 import com.TheAgeOfMachinery.create.ownership.MachineOwnershipRegistry;
+import com.TheAgeOfMachinery.create.workshop.WorkshopRegistry;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.Objects;
@@ -31,7 +32,7 @@ public final class CreateEventAttribution
 
         if (!ownership.blockId().equals(event.machineBlockId())) return Optional.empty();
 
-        return Optional.of(new AttributedMachineEvent(event, ownership.installationId(), ownership.owners()));
+        return Optional.of(new AttributedMachineEvent(event, ownership.installationId(), WorkshopRegistry.effectiveOwners(level, ownership)));
     }
 }
 

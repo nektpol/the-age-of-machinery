@@ -1,6 +1,7 @@
 
 package com.TheAgeOfMachinery.create.ownership;
 
+import com.TheAgeOfMachinery.create.workshop.WorkshopRegistry;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
@@ -73,7 +74,8 @@ public final class MachineOwnershipTestCommand {
         context.getSource().sendSuccess(() -> message("Installation: " + ownership.installationId()), false);
         context.getSource().sendSuccess(() -> message("Block: " + ownership.blockId()), false);
         context.getSource().sendSuccess(() -> message("Dimension: " + ownership.location().dimension().location()), false);
-        context.getSource().sendSuccess(() -> message("Owners: " + ownership.owners()), false);
+        context.getSource().sendSuccess(() -> message("Personal owners: " + ownership.owners()), false);
+        context.getSource().sendSuccess(() -> message("Effective quest owners: " + WorkshopRegistry.effectiveOwners(player.serverLevel(), ownership)), false);
 
         return 1;
     }

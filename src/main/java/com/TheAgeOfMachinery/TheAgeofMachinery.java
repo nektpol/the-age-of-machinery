@@ -34,6 +34,7 @@ import com.TheAgeOfMachinery.runtime.CampaignItemPickupEvents;
 
 import com.TheAgeOfMachinery.create.ownership.MachineOwnershipTestCommand;
 import com.TheAgeOfMachinery.create.ownership.MachineOwnershipEvents;
+import com.TheAgeOfMachinery.create.workshop.WorkshopRegistration;
 import com.TheAgeOfMachinery.create.CreateObjectiveRouter;
 import com.TheAgeOfMachinery.create.CreateObjectiveTestCommand;
 import com.TheAgeOfMachinery.create.CreateKineticMonitor;
@@ -56,6 +57,7 @@ public class TheAgeofMachinery
         LOGGER.info("The Age of Machinery initialized.");
         modContainer.registerConfig(ModConfig.Type.CLIENT, CampaignHudConfig.SPEC);
         modEventBus.addListener(CampaignNetwork::register);
+        WorkshopRegistration.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(CampaignActionHandler::onLogout);
         NeoForge.EVENT_BUS.addListener(CampaignActionHandler::onServerStopped);
         NeoForge.EVENT_BUS.addListener(CampaignSyncService::onServerTick);

@@ -1,5 +1,7 @@
 # The Age of Machinery — fresh-chat continuation guide
 
+> **2.17 cooperative workshops candidate — 27 December 2026:** implemented voluntary area registration and equal membership, separate persistent workshop data, and membership-aware Create objective credit. Standalone Java 21 directory regression passed; Windows Gradle build (including workshop NBT regression) and combined live acceptance remain pending. [Workshop acceptance guide](tests/2.17-workshops.md).
+
 > **Build-verified playable checkpoint — 27 December 2026:** developer confirmed `git pull --ff-only` to `64f84b0` and Windows `gradlew.bat build`: BUILD SUCCESSFUL in 7s, all nine regression suites passed (16 actionable tasks: 13 executed, 3 up-to-date). Compilation reported two non-blocking removal warnings for the explicit MOD bus annotation in `JournalKeyMappings`, plus the existing Gradle 10 deprecation warning. Actual in-world Journal, hints, HUD, Create+ overlay compatibility and combined 2.15.6 acceptance remain pending; do not infer them from the build. No source changes were made to this verified checkpoint.
 
 > **2.16 HUD and notifications implementation candidate — 27 December 2026:** active quest tracker uses accepted authorized snapshots, with mandatory-first unfinished objective rows, quantities, progress bars, advancement readiness and earned unclaimed reward count. Routine progress/new-quest chat is replaced by brief observed-transition notices; Journal actions report inside the Journal, explicit diagnostic commands retain their result chat. Initial/reconnect and same-revision refreshes do not replay notices. Persisted client-only settings control tracker, notifications, anchor and offsets; `/tamclient hud` or remappable Toggle Quest Tracker controls the tracker. Standalone HUD, journal and hint regressions passed; full Windows Gradle build now confirmed at `64f84b0`; real Create+ rendering/overlay compatibility remains pending. [Grouped acceptance](tests/2.16-hud.md).
@@ -14,7 +16,7 @@
 
 > **Current work — 2.15.3 implemented, live acceptance pending (28 October 2026):** 2.15.2 was accepted, committed and pushed as `b2246eb`. New `CampaignActionPayload`, result packet, server policy/ledger/handler and `/tamclient advance` / `claim <questId> <rewardId>` route actions through the authoritative runtime. The player comes only from the packet context. Automatic codec/freshness/replay/rate/reply-correlation regressions and null analysis pass. Use [the short guide](tests/2.15.3-actions.md) to test early denial, valid client advancement and one-time claim after restarting the full Create+ client. Do not mark the new live path passed yet. No machines/datapack are needed. User authorizes commit/push after completed checks; include commit title/description after acceptance, then proceed to 2.16 after the combined 2.15.6 live gate. Campaign design remains deferred.
 
-**Checkpoint:** 2026-12-27 · **2.16 journal, hints, HUD and notifications candidate; all nine Gradle suites passed at `64f84b0`; 2.15.6 live acceptance deferred**
+**Checkpoint:** 2026-12-27 · **2.17 cooperative workshops candidate; standalone directory regression passed; latest full Windows build still `64f84b0`; grouped live acceptance deferred**
 **Working branch:** `feature/2.15.3-local-candidate` (do not switch to develop or merge until ready).
 **Repo (local):** `C:\the-age-of-machinery`  
 **Minecraft:** 1.21.1 · **NeoForge:** 21.1.233 · **Java:** 21  
@@ -143,7 +145,7 @@ For physical tests, place and power the press yourself, confirm ownership with `
 | Full Create+ after changes | Existing Mechanical Press and live kinetic tests still pass, no Mixin conflicts |
 | Save/restart and rejoin | No unexpected duplicate or lost quest progress; record precise limits of crash recovery |
 
-**Known deferred policy:** cooperative *area registration item* and any-owner open/close rule are **not** in 2.14.5. Internal owner sets still matter for the future, and two-real-player behavior remains an untested explicit acceptance gate.
+**2.17 ownership overlay:** cooperative area registration, equal member admission control and membership-aware attribution are implemented. The personal machine installation registry is unchanged. Read [workshop acceptance](tests/2.17-workshops.md). Full build and two-player behavior remain explicit pending gates.
 
 ## 4. Other roadmap and risks not to forget
 
@@ -172,6 +174,6 @@ See `docs/FUTURE_CORRECTIONS.md` for complete issue ledger; **preserve all exist
 
 ## 6. Suggested first user message in a fresh chat
 
-> Continue The Age of Machinery on branch `feature/2.15.3-local-candidate` from the 2.16 Quest Journal implementation. Read milestones.md, README and FUTURE_CORRECTIONS. The full 2.16 Gradle build passed at 64f84b0 (all nine regression suites). The developer deferred manual testing to a larger playable checkpoint. Continue in cohesive functional batches, preserve existing server authority and spoiler controls, and keep the Create+ Gradle setup. Graduated hints and HUD/notifications are implemented; next perform the grouped playable acceptance when the developer has time. Do not start a speculative rewrite or add more small tests without a concrete reason. Keep final campaign design separate. Use the full updated hint datapack and schema if needed.
+> Continue The Age of Machinery on branch `feature/2.15.3-local-candidate` from the 2.17 cooperative workshop candidate. Read milestones.md, README and FUTURE_CORRECTIONS. The 2.16 full Gradle build passed at 64f84b0 (nine suites); the standalone 2.17 directory regression passed, while the full Gradle/NBT and two-account checks remain pending. The developer deferred manual testing to a larger playable checkpoint. Preserve server authority, individual rewards, spoiler controls, the Create+ Gradle setup and personal machine ownership. Use cohesive functional batches, not speculative rewrites or debug-only checkpoints. Keep final campaign design separate. Confirm the latest build before further work.
 
-Combined acceptance instructions: [2.16 HUD and notifications](tests/2.16-hud.md), [2.16 hints](tests/2.16-hints.md), [2.16 journal](tests/2.16-journal.md) and [2.15.6 synchronization](tests/2.15.6-sync-acceptance.md). Do not mark either passed until confirmed.
+Combined acceptance instructions: [2.17 workshops](tests/2.17-workshops.md), [2.16 HUD and notifications](tests/2.16-hud.md), [2.16 hints](tests/2.16-hints.md), [2.16 journal](tests/2.16-journal.md) and [2.15.6 synchronization](tests/2.15.6-sync-acceptance.md). Do not mark either passed until confirmed.

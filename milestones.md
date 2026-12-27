@@ -48,3 +48,9 @@
 - [ ] Graduated hints — implemented candidate; server-disclosed progressive hints and full pack/schema regression passed; Windows Gradle passed at `64f84b0`; live acceptance pending.
 - [ ] Active quest HUD and player-facing milestone notifications — implemented candidate; functional HUD regression and full Windows Gradle passed at `64f84b0`. Actual GUI-scale, other overlay compatibility and visual polish remain.
 - [ ] Combined playable journal and synchronization acceptance — manual testing deferred by developer.
+
+
+### 2.17 — Cooperative Workshops
+- [ ] Bounded area registration item and explicit enrollment — implemented candidate; closed by default, equal member permissions and no overlapping areas.
+- [ ] Persistent workshop membership and effective Create ownership — implemented candidate; separate NBT, immediate departure revocation and individual campaign attribution. Standalone Java 21 directory regression passed; Gradle NBT regression pending.
+- [ ] Two-account acceptance (joining, closing, independent credit, restart, leaving and Crushing Wheel deduplication) — deferred; see `docs/tests/2.17-workshops.md`.

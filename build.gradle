@@ -282,6 +282,16 @@ tasks.named('check') {
     dependsOn tasks.named('journalContentRegression')
     dependsOn tasks.named('campaignHintRegression')
     dependsOn tasks.named('campaignHudRegression')
+    dependsOn tasks.named('workshopRegression')
+}
+
+tasks.register('workshopRegression', JavaExec) {
+    dependsOn tasks.named('campaignRegressionClasses')
+    classpath = sourceSets.campaignRegression.runtimeClasspath
+    mainClass = 'com.TheAgeOfMachinery.create.workshop.WorkshopPersistenceRegression'
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
 }
 
 tasks.register('campaignHudRegression', JavaExec) {

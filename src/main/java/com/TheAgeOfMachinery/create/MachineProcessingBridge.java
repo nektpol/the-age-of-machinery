@@ -1,6 +1,7 @@
 package com.TheAgeOfMachinery.create;
 
 import com.TheAgeOfMachinery.create.ownership.MachineOwnershipRegistry;
+import com.TheAgeOfMachinery.create.workshop.WorkshopRegistry;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlockEntity;
@@ -135,7 +136,7 @@ public final class MachineProcessingBridge
             UUID operationId = UUID.randomUUID();
             Set<UUID> creditedOwners = new HashSet<>();
             publish(first, outputs, operationId, Set.of());
-            MachineOwnershipRegistry.find(level, first.getBlockPos()).ifPresent(ownership -> creditedOwners.addAll(Objects.requireNonNull(ownership).owners()));
+            MachineOwnershipRegistry.find(level, first.getBlockPos()).ifPresent(ownership -> creditedOwners.addAll(WorkshopRegistry.effectiveOwners(level, Objects.requireNonNull(ownership))));
             publish(second, outputs, operationId, creditedOwners);
             return;
         }

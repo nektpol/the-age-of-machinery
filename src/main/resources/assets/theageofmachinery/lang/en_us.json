@@ -2,5 +2,9 @@
   "key.categories.theageofmachinery": "The Age of Machinery",
   "key.theageofmachinery.journal": "Open Quest Journal",
   "key.theageofmachinery.hud": "Toggle Quest Tracker",
-  "screen.theageofmachinery.journal": "Quest Journal"
+  "screen.theageofmachinery.journal": "Quest Journal",
+  "item.theageofmachinery.workshop_registrar": "Workshop Registrar",
+  "item.theageofmachinery.workshop_registrar.select": "Sneak-use on two opposite blocks to register a workshop.",
+  "item.theageofmachinery.workshop_registrar.join": "Use inside an open workshop to join.",
+  "item.theageofmachinery.workshop_registrar.manage": "Sneak-use in the air inside your workshop to toggle registration."
 }
