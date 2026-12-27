@@ -14,6 +14,7 @@ import com.TheAgeOfMachinery.reward.RewardManager;
 import com.TheAgeOfMachinery.sync.PlayerCampaignView;
 import com.TheAgeOfMachinery.sync.CampaignSyncService;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -141,9 +142,12 @@ public final class CampaignRuntime
 
         if (objectiveId.isBlank() || amount <= 0) return false;
 
-        boolean changed = advancementService.addObjectiveProgress(playerId, objectiveId, amount);
-        if (changed) CampaignSyncService.queue(player);
-        return changed;
+        var change = advancementService.addObjectiveProgressWithResult(playerId, objectiveId, amount);
+        if (change.isEmpty()) return false;
+
+        CampaignSyncService.queue(player);
+        CampaignProgressFeedback.completionMessage(change.get()).ifPresent(message -> player.sendSystemMessage(Objects.requireNonNull(Component.literal(Objects.requireNonNull(message)))));
+        return true;
     }
 
     public CampaignAdvancementResult advanceQuest(ServerPlayer player)

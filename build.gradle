@@ -278,6 +278,20 @@ tasks.named('check') {
     dependsOn tasks.named('playerViewRegression')
     dependsOn tasks.named('campaignNetworkRegression')
     dependsOn tasks.named('campaignActionRegression')
+    dependsOn tasks.named('campaignProgressFeedbackRegression')
+}
+
+tasks.register('campaignProgressFeedbackRegression', JavaExec) {
+    dependsOn tasks.named('campaignRegressionClasses')
+    classpath = sourceSets.campaignRegression.runtimeClasspath
+    mainClass = 'com.TheAgeOfMachinery.runtime.CampaignProgressFeedbackRegression'
+    workingDir layout.buildDirectory.dir('campaignProgressFeedbackRegressionRun')
+    doFirst {
+        workingDir.mkdirs()
+    }
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
 }
 
 tasks.register('campaignActionRegression', JavaExec) {

@@ -1,5 +1,7 @@
 # The Age of Machinery — Future Corrections & Implementation Guide
 
+> **2.15.5 implementation candidate — 27 December 2026:** removed per-item progress chat; all runtime objective sources now announce only a committed incomplete-to-complete transition, while progress continues to synchronize normally. Standalone policy checks and Java syntax passed; full Gradle and combined live checks remain pending. The 2.15.6 acceptance guide is [ready](tests/2.15.6-sync-acceptance.md); preserve the prior successful build evidence without claiming subsequent candidates are fully validated.
+
 > **2.15.4 implementation candidate — 27 December 2026:** continued from the developer’s build-passing 2.15.3 checkpoint `a5e565f`. Client state now reconciles action replies with authoritative revisions, blocks overlapping requests, rejects revision rollback and clears invalid sessions. Java syntax/source review passed; full build and updated regressions remain pending. The developer deferred manual checks until the combined 2.15.6 acceptance. See [the consistency guide](tests/2.15.4-consistency.md). Do not mark either live gate passed yet.
 
 > **2.15.3 implemented — 28 October 2026:** server-validated client Advance/Claim packets, per-connection replay/rate controls and correlated replies are implemented. Build/regressions and null analysis pass; new live request-path acceptance is pending. 2.15.2 was user-confirmed and pushed as `b2246eb`. No client progress amount or target-player UUID is accepted. The bounded session ledger does not close reward crash atomicity, multiplayer or large-history work. Campaign content remains provisional.
@@ -417,9 +419,11 @@ These are agreed product rules; `[x]` below means **decision confirmed**, not ne
 
 ### I-012 — Replace per-item quest chat spam with UI-driven progress feedback
 
-**Status:** `[ ]` **P1** (current behavior accepted temporarily during UI-less development)
+**Status:** `[~]` **P1** — 2.15.5 implementation candidate; live acceptance at 2.15.6.
 
 **Observed (2.13.6):** `CampaignObjectiveRouter` currently sends quest-update chat/system messages when each matching ground-item pickup or craft event advances an objective. Rapid pickups can flood the player's chat even though progression itself is correct.
+
+**Implemented in candidate 2.15.5:** Ordinary progress remains visible via authorized snapshots. `CampaignRuntime` now emits one completion message from the successfully committed transition result returned by `QuestManager`, including for Create and optional objectives. No chat on partial/no-op/failed commits, no replay from initial snapshots; diagnostics and action results remain intact.
 
 **Required behavior:** When the Quest Journal/client state sync is implemented (2.15), **stop sending a chat line for each item pickup**. Present current objective quantities and completed states in journal/HUD UI using authorized server-to-client state or deltas. Optionally send one restrained notification on objective completion or significant milestones, not on every item event. Make verbose progress chat developer-only/configurable if it remains useful for testing. Preserve separate `LOGGER` error/warning output for administrators; disabling chat feedback must **not** suppress validation diagnostics.
 

@@ -92,21 +92,43 @@ public class QuestManager
 
     public boolean addObjectiveProgress(UUID playerId, String objectiveId, int amount)
     {
-        Optional<CampaignSavedData.PlayerSnapshot> snapshotResult = savedData.getPlayerSnapshot(playerId);
+        return addObjectiveProgressWithResult(playerId, objectiveId, amount).isPresent();
+    }
 
-        if (snapshotResult.isEmpty()) return false;
+    public Optional<ObjectiveProgressChange> addObjectiveProgressWithResult(UUID playerId, String objectiveId, int amount)
+    {
+        if (amount <= 0) return Optional.empty();
+
+        Optional<CampaignSavedData.PlayerSnapshot> snapshotResult = savedData.getPlayerSnapshot(playerId);
+        if (snapshotResult.isEmpty()) return Optional.empty();
 
         CampaignSavedData.PlayerSnapshot snapshot = snapshotResult.get();
         PlayerQuestProgress progress = snapshot.quests();
-
-        if (progress == null || !progress.hasActiveQuest()) return false;
+        if (progress == null || !progress.hasActiveQuest()) return Optional.empty();
 
         QuestDefinition definition = questDefinitions.get(progress.getActiveQuestId());
+        if (definition == null) return Optional.empty();
 
-        if (definition == null) return false;
-        if (!progress.addObjectiveProgress(definition, objectiveId, amount)) return false;
+        var activeResult = progress.getActiveQuestProgress();
+        if (activeResult.isEmpty()) return Optional.empty();
 
-        return savedData.tryStorePlayerQuestProgress(playerId, snapshot.revision(), progress);
+        QuestProgress active = activeResult.get();
+
+        for (QuestObjective objective : definition.objectives())
+        {
+            if (!objective.id().equals(objectiveId)) continue;
+
+            int previous = active.getObjectiveProgress(objectiveId);
+            if (previous >= objective.requiredAmount()) return Optional.empty();
+            if (!progress.addObjectiveProgress(definition, objectiveId, amount)) return Optional.empty();
+
+            var change = new ObjectiveProgressChange(definition.id(), objective.id(), objective.description(), objective.optional(), previous, active.getObjectiveProgress(objectiveId), objective.requiredAmount());
+            if (!savedData.tryStorePlayerQuestProgress(playerId, snapshot.revision(), progress)) return Optional.empty();
+
+            return Optional.of(change);
+        }
+
+        return Optional.empty();
     }
 
     public boolean canAdvanceQuest(UUID playerId)

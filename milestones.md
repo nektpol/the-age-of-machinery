@@ -40,8 +40,8 @@
 - [x] 2.15.2 — Server-to-Client Synchronization: player-scoped delivery, batching, join/rejoin and reload refresh (automatic and full Create+ live checks passed; user confirmed 2026-10-28).
 - [ ] 2.15.3 — Client Action Requests: server-validated Advance and Claim requests bound to the packet sender; no client-supplied progress or target UUID. Implemented; automatic checks passed, live acceptance deferred to 2.15.6 by developer.
 - [ ] 2.15.4 — Client State Consistency: monotonic revisions, correlated action/snapshot reconciliation, connection clearing. Implementation candidate; expanded automatic checks pending build, grouped live acceptance at 2.15.6.
-- [ ] 2.15.5 — Restrained Progress Feedback: replace per-item chat spam with state updates and one-time completion feedback; keep administrator diagnostics.
-- [ ] 2.15.6 — Practical Synchronization Tests: check authorized visibility, progress updates, advance/claim, duplicate rejection and reconnect using small fixtures. Two-account testing remains a separate gate until available.
+- [ ] 2.15.5 — Restrained Progress Feedback: shared committed objective-completion feedback; ordinary progress stays in synced state. Implementation candidate; standalone policy checks passed, full Gradle/live checks pending.
+- [ ] 2.15.6 — Practical Synchronization Tests: check authorized visibility, progress updates, advance/claim, duplicate rejection and reconnect using small fixtures. Combined test guide prepared; build and live acceptance pending. Two-account testing remains a separate gate until available.
 
 ### 2.16 — Quest and Reward UI
 - [ ] Implement the player-facing journal, ingredient lists, manual advancement, and reward claiming.

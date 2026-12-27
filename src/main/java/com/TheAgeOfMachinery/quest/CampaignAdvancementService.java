@@ -121,12 +121,15 @@ public class CampaignAdvancementService
     
     public boolean addObjectiveProgress(UUID playerId, String objectiveId, int amount)
     {
+        return addObjectiveProgressWithResult(playerId, objectiveId, amount).isPresent();
+    }
+
+    public Optional<ObjectiveProgressChange> addObjectiveProgressWithResult(UUID playerId, String objectiveId, int amount)
+    {
         Objects.requireNonNull(playerId, "Player ID cannot be null.");
         Objects.requireNonNull(objectiveId, "Objective ID cannot be null.");
 
-        if (amount <= 0) return false;
-
-        return questManager.addObjectiveProgress(playerId, objectiveId, amount);
+        return questManager.addObjectiveProgressWithResult(playerId, objectiveId, amount);
     }
 
     public Optional<QuestDefinition> getActiveQuestDefinition(UUID playerId)

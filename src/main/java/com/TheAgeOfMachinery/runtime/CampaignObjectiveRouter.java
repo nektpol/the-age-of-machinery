@@ -8,7 +8,6 @@ import com.TheAgeOfMachinery.quest.QuestObjective;
 import com.TheAgeOfMachinery.quest.QuestProgress;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -66,12 +65,7 @@ public final class CampaignObjectiveRouter
 
             int progressAmount = Math.min(amount, remainingAmount);
 
-            if (!runtime.addObjectiveProgress(player, objective.id(), progressAmount)) continue;
-
-            int updatedAmount = currentAmount + progressAmount;
-            Component message = Objects.requireNonNull(Component.literal("Quest objective updated: " + objective.description() + " (" + updatedAmount + "/" + objective.requiredAmount() + ")"));
-
-            player.sendSystemMessage(message);
+            runtime.addObjectiveProgress(player, objective.id(), progressAmount);
         }
     }
 }
