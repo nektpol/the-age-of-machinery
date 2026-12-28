@@ -26,6 +26,18 @@ repositories {
     maven {
         url = 'https://maven.ithundxr.dev/snapshots'
     }
+
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeModule 'maven.modrinth', 'lfHFW1mp'
+        }
+    }
 }
 
 base {
@@ -44,6 +56,16 @@ def createPlusRunDirectory = file('run-createplus')
 def createPlusServerProfilePath = providers.gradleProperty('createPlusServerProfile').orNull
 def createPlusServerProfileDirectory = createPlusServerProfilePath == null || createPlusServerProfilePath.isBlank() ? null : file(createPlusServerProfilePath)
 def createPlusServerRunDirectory = file('run-createplus-server')
+
+// Optional player-facing map; resolved only for the isolated Create+ client.
+def createPlusMapEnabled = providers.gradleProperty('tamMap').map { it.toBoolean() }.orElse(true).get()
+def createPlusMapMods = configurations.create('createPlusMapMods') {
+    canBeConsumed = false
+    canBeResolved = true
+    transitive = false
+}
+// JourneyMap 6.0.0, Minecraft 1.21.1 / NeoForge (exact Modrinth release).
+dependencies.add('createPlusMapMods', 'maven.modrinth:lfHFW1mp:edtgHsxe@jar')
 
 def createPlusModsDirectory = new File(createPlusRunDirectory, 'mods')
 def connectorCleanMinecraft = layout.buildDirectory.file('moddev/artifacts/minecraft-clean.jar')
@@ -74,6 +96,12 @@ tasks.register('syncCreatePlusMods', Sync) {
         }
     }
 
+    if (createPlusMapEnabled) {
+        from(createPlusMapMods) {
+            rename { 'journeymap-neoforge-1.21.1-6.0.0.jar' }
+        }
+    }
+
     into createPlusModsDirectory
 
     doFirst {
@@ -85,6 +113,13 @@ tasks.register('syncCreatePlusMods', Sync) {
 
         if (!sourceModsDirectory.isDirectory()) {
             throw new GradleException("Create+ mods directory not found: ${sourceModsDirectory}")
+        }
+
+        if (createPlusMapEnabled && sourceModsDirectory.listFiles()?.any { entry ->
+            String name = entry.name.toLowerCase(java.util.Locale.ROOT)
+            entry.isFile() && name.endsWith('.jar') && (name.startsWith('journeymap-') || name == 'journeymap.jar')
+        }) {
+            throw new GradleException('The source Create+ profile already contains JourneyMap. Run with -PtamMap=false to use the profile copy instead of the pinned addon.')
         }
     }
 }

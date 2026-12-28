@@ -194,6 +194,10 @@ cd C:\the-age-of-machinery
 .\gradlew.bat runClient
 ```
 
+**Optional Create+ client addon — JourneyMap:** Gradle downloads the pinned [JourneyMap 6.0.0 NeoForge release for Minecraft 1.21.1](https://modrinth.com/mod/journeymap/version/1.21.1-6.0.0%2Bneoforge) and synchronizes its JAR into `run-createplus/mods` during `runClient`. It provides a minimap, world map and waypoints. The original Create+ profile (including Map Atlases), existing saves, server profile and published TAM JAR are unchanged. The first launch needs access to Modrinth Maven.
+
+In Minecraft's Controls → Key Binds, change JourneyMap's fullscreen map from J to M (or another free key), keeping J for the TAM Journal and K for its HUD toggle. Confirm the map and Journal both open in the existing world. To launch without the Gradle-managed addon, use `.\gradlew.bat runClient "-PtamMap=false"` (an existing JourneyMap JAR in the source profile is still copied normally). Do not manually copy the addon into `run-createplus/mods`: synchronization removes untracked runtime copies.
+
 Use your IDE's Gradle run/debug configuration to debug source code. `run-createplus/` is an isolated generated runtime and should remain excluded from Git. Back up valuable worlds before testing incompatible packs or persistent campaign/schema changes.
 
 ## Operator-only development commands
