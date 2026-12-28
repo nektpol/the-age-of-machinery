@@ -21,6 +21,7 @@ import net.minecraft.nbt.StringTag;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.TheAgeOfMachinery.persistence.ReleaseStorageRegression.check;
@@ -85,7 +86,44 @@ public final class CampaignReleaseRegression
         invalid.put("Players", wrongType);
         reject(() -> CampaignSavedData.compoundList(invalid, "Players"));
 
-        System.out.println("PASS: structural fingerprints, snapshot capacity, compatible text, ordered history, actual advancement/claim entitlement validation, orphan/overcap rejection and malformed saved lists.");
+        verifyAppendProgress(campaign);
+        System.out.println("PASS: structural fingerprints, snapshot capacity, compatible text, ordered history, actual advancement/claim entitlement validation, orphan/overcap rejection, malformed saved lists and append-only player resumption.");
+    }
+
+    private static void verifyAppendProgress(CampaignDefinition original)
+    {
+        var third = new QuestRewardDefinition(new QuestDefinition("tam:third", "New chapter", "New chapter", List.of(new QuestObjective("next", "Next", 1, false))), List.of(), Map.of());
+        CampaignDefinition extended = new CampaignDefinition(List.of(original.quests().get(0), original.quests().get(1), third));
+        check(CampaignStructuralFingerprint.prefixes(extended).get(1).equals(CampaignStructuralFingerprint.of(original)), "Old fingerprint cannot be matched against the exact prefix.");
+
+        CampaignSavedData data = new CampaignSavedData();
+        CampaignAdvancementService advancement = new CampaignAdvancementService(data);
+        original.quests().forEach(advancement::registerQuest);
+        UUID active = UUID.randomUUID(), completed = UUID.randomUUID();
+        check(advancement.startFirstQuest(active) && advancement.startFirstQuest(completed), "Append regression players failed initialization.");
+        advancement.addObjectiveProgress(active, "required", 1);
+        advancement.addObjectiveProgress(completed, "required", 2);
+        check(advancement.advanceQuest(completed) == CampaignAdvancementResult.NEXT_QUEST_STARTED, "Append regression first quest failed.");
+        check(data.executeRewardClaim(completed, FIRST, "main", ignored -> true) == RewardClaimResult.SUCCESS, "Append regression reward claim failed.");
+        advancement.addObjectiveProgress(completed, "finish", 1);
+        check(advancement.advanceQuest(completed) == CampaignAdvancementResult.CAMPAIGN_COMPLETED, "Append regression campaign did not finish.");
+        var before = data.getPlayerRewardInventory(completed).orElseThrow().getRewardGroupsSnapshot();
+        var activeBefore = data.getPlayerQuestProgress(active).orElseThrow().getQuestProgress(FIRST).orElseThrow().getObjectiveProgressSnapshot();
+        long revision = data.getPlayerRevision(active);
+        reject(() -> data.prepareCampaignProgress(extended, 3, Set.of()));
+
+        data.prepareCampaignProgress(extended, 2, Set.of());
+        check(!data.getPlayerQuestProgress(completed).orElseThrow().hasActiveQuest(), "Staging prematurely changed player.");
+        // Simulate reopening after the lock is committed but before the staged SavedData is written.
+        Runnable recovered = data.prepareCampaignProgress(extended, 3, Set.of(2));
+        recovered.run();
+        check(data.getPlayerQuestProgress(completed).orElseThrow().getActiveQuestId().equals("tam:third"), "Finished player did not resume at first appended quest.");
+        check(data.getPlayerRewardInventory(completed).orElseThrow().getRewardGroupsSnapshot().equals(before), "Append changed earned or claimed rewards.");
+        check(data.getPlayerRevision(active) == revision && data.getPlayerQuestProgress(active).orElseThrow().getQuestProgress(FIRST).orElseThrow().getObjectiveProgressSnapshot().equals(activeBefore), "Append modified active player.");
+        data.validateCampaignProgress(extended);
+        long resumedRevision = data.getPlayerRevision(completed);
+        data.prepareCampaignProgress(extended, 3, Set.of(2)).run();
+        check(data.getPlayerRevision(completed) == resumedRevision, "Reopen replayed an already resumed quest.");
     }
 
     private static CampaignDefinition campaign(String title, int quantity, int reward)

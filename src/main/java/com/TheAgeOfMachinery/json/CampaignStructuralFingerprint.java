@@ -20,12 +20,20 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.IntStream;
 
 /** Canonical version-1 structural digest. Presentation text is deliberately excluded. */
 public final class CampaignStructuralFingerprint
 {
     private CampaignStructuralFingerprint()
     {
+    }
+
+    public static List<String> prefixes(CampaignDefinition campaign)
+    {
+        Objects.requireNonNull(campaign);
+        return IntStream.rangeClosed(1, campaign.questCount())
+                .mapToObj(count -> of(new CampaignDefinition(campaign.quests().subList(0, count)))).toList();
     }
 
     public static String of(CampaignDefinition campaign)

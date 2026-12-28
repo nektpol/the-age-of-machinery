@@ -213,6 +213,7 @@ neoForge {
             // Development runs retain test commands; distributed installations default to disabled.
             systemProperty 'theageofmachinery.devCommands', providers.gradleProperty('tamDevCommands').orElse('true').get()
             systemProperty 'theageofmachinery.adoptLegacyCampaign', providers.gradleProperty('tamAdoptLegacyCampaign').orElse('false').get()
+            systemProperty 'theageofmachinery.appendCampaign', providers.gradleProperty('tamAppendCampaign').orElse('false').get()
 
             systemProperty 'forge.logging.markers', 'REGISTRIES'
 

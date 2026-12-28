@@ -156,6 +156,42 @@ public class CampaignSavedData extends SavedData
         }
     }
 
+    /** Stage any completed-prefix resumptions without mutating saved progress before the contract is committed. */
+    public Runnable prepareCampaignProgress(CampaignDefinition campaign, int lockedQuestCount, Set<Integer> earlierCompletedPrefixes)
+    {
+        if (lockedQuestCount < 1 || lockedQuestCount > campaign.questCount()) throw new IllegalArgumentException("Invalid locked campaign length.");
+        if (earlierCompletedPrefixes.stream().anyMatch(count -> count < 1 || count >= lockedQuestCount)) throw new IllegalArgumentException("Invalid earlier completed campaign length.");
+        CampaignDefinition locked = new CampaignDefinition(campaign.quests().subList(0, lockedQuestCount));
+        Map<UUID, PlayerState> resumed = new HashMap<>();
+
+        for (var entry : players.entrySet())
+        {
+            UUID playerId = entry.getKey();
+            PlayerState state = entry.getValue();
+            PlayerQuestProgress quests = state.quests();
+            int count = quests == null ? 0 : quests.getQuestProgressSnapshot().size();
+            boolean completedPrefix = quests != null && !quests.hasActiveQuest() && count > 0 && (count == lockedQuestCount || earlierCompletedPrefixes.contains(count));
+            CampaignDefinition validation = completedPrefix ? new CampaignDefinition(campaign.quests().subList(0, count)) : locked;
+
+            CampaignProgressCompatibility.validate(playerId, quests, state.rewards(), validation);
+
+            if (completedPrefix && count < campaign.questCount())
+            {
+                PlayerQuestProgress copy = copyQuests(quests);
+                if (!copy.activateQuest(campaign.quests().get(count).quest())) throw new IllegalStateException("Could not resume completed campaign for " + playerId);
+                CampaignProgressCompatibility.validate(playerId, copy, state.rewards(), campaign);
+                resumed.put(playerId, new PlayerState(copy, state.rewards(), state.revision() + 1));
+            }
+        }
+
+        return () ->
+        {
+            if (resumed.isEmpty()) return;
+            players.putAll(resumed);
+            setDirty();
+        };
+    }
+
     @Override
     public CompoundTag save(@Nonnull CompoundTag tag, @Nonnull HolderLookup.Provider registries)
     {

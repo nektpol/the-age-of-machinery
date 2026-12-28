@@ -60,12 +60,13 @@ public final class CampaignRuntime
         CampaignCapacity.requireFits(campaign);
 
         savedData = CampaignSavedData.get(server);
-        savedData.validateCampaignProgress(campaign);
         Path directory = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(CampaignWorldContract.DIRECTORY);
         try
         {
-            Path receipts = CampaignWorldContract.bind(directory, CampaignStructuralFingerprint.of(campaign), savedData.hasCampaignProgress(), Boolean.getBoolean("theageofmachinery.adoptLegacyCampaign"));
-            claimJournal = new RewardClaimJournal(receipts);
+            var binding = CampaignWorldContract.prepare(directory, CampaignStructuralFingerprint.prefixes(campaign), savedData.hasCampaignProgress(), Boolean.getBoolean("theageofmachinery.adoptLegacyCampaign"), Boolean.getBoolean("theageofmachinery.appendCampaign"));
+            Runnable resume = savedData.prepareCampaignProgress(campaign, binding.lockedQuestCount(), binding.earlierCompletedPrefixes());
+            claimJournal = new RewardClaimJournal(binding.commit());
+            resume.run();
         }
         catch (IOException exception)
         {

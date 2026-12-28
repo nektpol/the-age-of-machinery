@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -79,7 +81,8 @@ public final class ReleaseStorageRegression
             reject(() -> corruptedJournal.clearVerified(success));
             check(effects.get() == 4, "malformed intent blocks delivery and unsafe clearing");
 
-            System.out.println("PASS: real filesystem contract lock, explicit legacy adoption, durable claim intents, refused retry, crash/reopen replay protection, recovery and corrupt storage rejection.");
+            verifyAppend(temp);
+            System.out.println("PASS: real filesystem contract lock, explicit legacy adoption, durable claim intents, refused retry, crash/reopen replay protection, recovery, corrupt storage rejection and explicit append-only contract lineage.");
         }
         finally
         {
@@ -88,6 +91,39 @@ public final class ReleaseStorageRegression
                 for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(path);
             }
         }
+    }
+
+    private static void verifyAppend(Path temp) throws IOException
+    {
+        String first = "1".repeat(64), second = "2".repeat(64), third = "3".repeat(64), fourth = "4".repeat(64);
+        Path world = temp.resolve("append");
+        Path receipts = CampaignWorldContract.prepare(world, List.of(first, second), false, false, false).commit();
+        Path contract = world.resolve("campaign.contract");
+        String original = Files.readString(contract);
+        var key = new RewardClaimJournal.Key(UUID.randomUUID(), "tam:first", "reward");
+        new RewardClaimJournal(receipts).deliver(key, () -> true);
+
+        reject(() -> CampaignWorldContract.prepare(world, List.of(first, second, third), true, false, false));
+        reject(() -> CampaignWorldContract.prepare(world, List.of(first, third, fourth), true, false, true));
+        check(Files.readString(contract).equals(original), "Refused extension changed contract.");
+
+        var plan = CampaignWorldContract.prepare(world, List.of(first, second, third), true, false, true);
+        check(plan.lockedQuestCount() == 2 && plan.earlierCompletedPrefixes().isEmpty(), "Incorrect initial extension boundary.");
+        check(Files.readString(contract).equals(original), "Preparation committed before progress validation.");
+        check(plan.commit().equals(receipts), "Extension relocated claim intents.");
+        check(new RewardClaimJournal(receipts).hasIntent(key), "Extension lost durable reward receipt.");
+        reject(() -> new RewardClaimJournal(receipts).deliver(key, () -> true));
+
+        var reopened = CampaignWorldContract.prepare(world, List.of(first, second, third), true, false, false);
+        check(reopened.lockedQuestCount() == 3 && reopened.earlierCompletedPrefixes().equals(Set.of(2)), "Previous completed prefix lost on reopen.");
+        reopened.commit();
+        reject(() -> CampaignWorldContract.prepare(world, List.of(first, second), true, true, true));
+        var again = CampaignWorldContract.prepare(world, List.of(first, second, third, fourth), true, false, true);
+        check(again.lockedQuestCount() == 3 && again.earlierCompletedPrefixes().equals(Set.of(2)), "Subsequent extension lost history.");
+        again.commit();
+        check(CampaignWorldContract.prepare(world, List.of(first, second, third, fourth), true, false, false).earlierCompletedPrefixes().equals(Set.of(2, 3)), "Multiple extension lineage lost.");
+        Files.writeString(contract, Files.readString(contract) + "\n");
+        reject(() -> CampaignWorldContract.prepare(world, List.of(first, second, third, fourth), true, false, true));
     }
 
     private interface CheckedAction
